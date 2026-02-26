@@ -1,0 +1,30 @@
+<p>login works!</p>
+<div class="login-container" style="padding: 20px; max-width: 400px; margin: auto;">
+  <h2>Iniciar Sesión</h2>
+  
+  <div *ngIf="errorMessage" style="color: red; margin-bottom: 10px;">
+    {{ errorMessage }}
+  </div>
+
+  <form (ngSubmit)="login()">
+    <div style="margin-bottom: 15px;">
+      <label>Correo:</label>
+      <input type="email" [(ngModel)]="correo" name="correo" required style="width: 100%; padding: 8px;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <label>Contraseña:</label>
+      <input type="password" [(ngModel)]="password" name="password" required style="width: 100%; padding: 8px;">
+    </div>
+
+    <button type="submit" 
+            [disabled]="isLoading"
+            style="padding: 10px 20px; background: blue; color: white; border: none; cursor: pointer;"
+            [style.opacity]="isLoading ? '0.7' : '1'"> 
+      
+      {{ isLoading ? 'Entrando...' : 'Entrar' }}
+      
+    </button>
+
+  </form>
+</div>

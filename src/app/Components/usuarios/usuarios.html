@@ -1,0 +1,71 @@
+<p>usuarios works!</p>
+<div class="container-usuarios">
+  
+  <div class="card-registro">
+    <h2>👤 Registrar Personal Administrativo</h2>
+    <p class="subtitle">Da de alta a directivos, secretarias o personal de control escolar.</p>
+
+    <div *ngIf="mensaje" class="alert success">
+      {{ mensaje }}
+    </div>
+    <div *ngIf="error" class="alert error">
+      {{ error }}
+    </div>
+
+    <form (ngSubmit)="registrar()">
+      
+      <div class="form-group">
+        <label>Nombre Completo:</label>
+        <input type="text" 
+               [(ngModel)]="nuevoUsuario.nombre" 
+               name="nombre" 
+               required 
+               placeholder="Ej. Lic. María González">
+      </div>
+
+      <div class="form-group">
+        <label>Correo Institucional:</label>
+        <input type="email" 
+               [(ngModel)]="nuevoUsuario.correo" 
+               name="correo" 
+               required 
+               placeholder="usuario@prepa.edu.mx">
+      </div>
+
+      <div class="form-group">
+        <label>Contraseña Inicial:</label>
+        <input type="password" 
+               [(ngModel)]="nuevoUsuario.password" 
+               name="pass" 
+               required 
+               placeholder="********">
+      </div>
+
+      <div class="form-group">
+        <label>Rol de Sistema:</label>
+        <select [(ngModel)]="nuevoUsuario.rol" name="rol" class="input-disabled">
+          <option value="ADMIN">ADMINISTRADOR</option>
+        </select>
+      </div>
+
+      <div class="form-group" *ngIf="nuevoUsuario.rol === 'ADMIN'">
+        <label class="label-destacado">📂 Cargo / Puesto:</label>
+        <select [(ngModel)]="nuevoUsuario.puesto" name="puesto" required class="select-puesto">
+          <option value="" disabled selected>-- Seleccione el cargo --</option>
+          <option value="DIRECTOR">Director(a)</option>
+          <option value="SUBDIRECTOR">Subdirector(a)</option>
+          <option value="CONTROL_ESCOLAR">Jefe de Control Escolar</option>
+          <option value="SECRETARIA">Secretaria / Recepción</option>
+          <option value="FINANZAS">Caja / Finanzas</option>
+          <option value="SISTEMAS">Soporte Técnico</option>
+        </select>
+        <small>Este cargo aparecerá en la bitácora de operaciones.</small>
+      </div>
+
+      <button type="submit" [disabled]="cargando" class="btn-guardar">
+        {{ cargando ? 'Guardando...' : 'Registrar Usuario' }}
+      </button>
+
+    </form>
+  </div>
+</div>

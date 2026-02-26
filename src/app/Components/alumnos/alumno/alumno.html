@@ -1,0 +1,55 @@
+<p>alumno works!</p>
+<div class="container-registro">
+  <div class="card">
+    <h2>🎓 Inscribir Nuevo Alumno</h2>
+    <p class="subtitle">Esto creará su usuario, perfil escolar y generará sus adeudos automáticamente.</p>
+
+    <div *ngIf="mensajeExito" class="alert success">
+      {{ mensajeExito }}
+    </div>
+    <div *ngIf="mensajeError" class="alert error">
+      {{ mensajeError }}
+    </div>
+
+    <form (ngSubmit)="registrarAlumno()">
+      
+      <div class="form-group">
+        <label>Matrícula / No. Control:</label>
+        <input type="text" 
+               [(ngModel)]="nuevoAlumno.matricula" 
+               name="matricula" 
+               required 
+               placeholder="Ej. 20240050"
+               class="input-grande">
+        <small>⚠️ Esta será su contraseña inicial para entrar.</small>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label>Nombre(s):</label>
+          <input type="text" [(ngModel)]="nuevoAlumno.nombre" name="nombre" required>
+        </div>
+        <div class="col">
+          <label>Apellidos:</label>
+          <input type="text" [(ngModel)]="nuevoAlumno.apellido" name="apellido" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Asignar Generación:</label>
+        <select [(ngModel)]="nuevoAlumno.id_generacion" name="generacion" required>
+          <option [ngValue]="null" disabled selected>-- Seleccione una generación --</option>
+          <option *ngFor="let gen of listaGeneraciones" [value]="gen.id">
+            {{ gen.nombre }} ({{ gen.fecha_inicio }} - {{ gen.fecha_fin }})
+          </option>
+        </select>
+        <small>Esto determinará qué pagos se le deben cobrar.</small>
+      </div>
+
+      <button type="submit" [disabled]="cargando || !nuevoAlumno.id_generacion">
+        {{ cargando ? 'Inscribiendo y Generando Pagos...' : 'Inscribir Alumno' }}
+      </button>
+
+    </form>
+  </div>
+</div>

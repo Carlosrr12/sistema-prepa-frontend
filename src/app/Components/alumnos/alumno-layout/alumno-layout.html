@@ -1,0 +1,25 @@
+<p>alumno-layout works!</p>
+<div class="alumno-layout">
+  <header class="alumno-header">
+    <div class="brand">
+      <h2>PORTAL ALUMNO</h2>
+    </div>
+    <div class="user-info">
+      <button (click)="salir()" class="btn-logout">Cerrar Sesión</button>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <aside class="alumno-sidebar">
+      <nav>
+        <a routerLink="/alumno/estado-cuenta" routerLinkActive="active">
+          <span class="icon">💰</span> Mi Estado de Cuenta
+        </a>
+      </nav>
+    </aside>
+
+    <main class="alumno-content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>
