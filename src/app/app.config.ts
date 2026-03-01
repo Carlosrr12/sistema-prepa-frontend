@@ -6,7 +6,7 @@ import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/
 import { routes } from './app.routes';
 // 2. Importa tu interceptor (ajusta la ruta según donde lo hayas creado)
 // Si seguiste mi recomendación anterior, la ruta sería esta:
-import { authInterceptor } from './Components/auth/auth.interceptor'; 
+import { authInterceptor } from './core/interceptors/auth.interceptor'; 
 
 export const appConfig: ApplicationConfig = {
   providers: [

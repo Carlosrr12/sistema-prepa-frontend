@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { LoginComponent } from './Components/auth/login/login';
 import { AdminComponent } from './Components/admin/admin';
 import { AlumnoComponent } from './Components/alumnos/alumno/alumno';
-import { authGuard } from './Components/auth/login/auth.guard';
+import { authGuard } from './Components/auth/auth.guard';
 import { UsuariosComponent } from './Components/usuarios/usuarios';
 import { DashboardComponent } from './Components/dashboard/dashboard';
 import { EstadoCuentaComponent } from './Components/alumnos/estado-cuenta/estado-cuenta';
