@@ -1,0 +1,14 @@
+<div class="student-item-card">
+  <div class="student-main-info">
+    <div class="header-row">
+      <h4>{{ nombre }}</h4>
+      <span *ngIf="tieneAdeudo" class="badge-adeudo">Con Adeudo</span>
+    </div>
+    <p class="details">No. Control: {{ matricula }} | Generación: {{ generacion }} | Grupo: {{ grupo }}</p>
+    <div class="debt-info">
+      <span class="mensualidades">28 mensualidad(es) pendiente(s)</span>
+      <span class="eee">1 E.E.E. pendiente(s)</span>
+    </div>
+  </div>
+  <button class="btn-detalles">Ver Detalles</button>
+</div>

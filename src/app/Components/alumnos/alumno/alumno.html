@@ -1,4 +1,140 @@
-<p>alumno works!</p>
+<div class="page-wrapper">
+  
+  <div class="page-header">
+    <div class="header-titles">
+      <h1>Directorio de Alumnos</h1>
+      <p>Control de inscripciones y trayectoria académica</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-primary" (click)="abrirModalNuevo()">
+        <i class="fa-solid fa-user-plus"></i> Inscribir Alumno
+      </button>
+    </div>
+  </div>
+
+  <div class="table-card">
+    
+    <div class="table-toolbar">
+      <div class="filter-main">
+        <label>Selecciona la Generación:</label>
+        <select class="filter-select main-select" [(ngModel)]="filtroGeneracion">
+          <option [value]="0">-- Selecciona un ciclo escolar --</option>
+          @for (gen of listaGeneraciones; track gen.id) {
+            <option [value]="gen.id">{{ gen.nombre }}</option>
+          }
+        </select>
+      </div>
+      
+      @if (filtroGeneracion !== 0) {
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" placeholder="Buscar por matrícula o nombre..." [(ngModel)]="textoBusqueda">
+        </div>
+      }
+    </div>
+
+    @if (filtroGeneracion !== 0) {
+      <div class="tabs-container">
+        @for (sem of semestres; track sem) {
+          <button class="tab-btn" 
+                  [class.active]="semestreActivo === sem" 
+                  (click)="cambiarSemestre(sem)">
+            <i class="fa-solid fa-graduation-cap"></i> Semestre {{ sem }}
+          </button>
+        }
+      </div>
+
+      <div class="table-scroll">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th>Matrícula</th>
+              <th>Nombre Completo</th> 
+              <th>Grupo</th>
+              <th>Estatus</th>
+              <th class="text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (alumno of alumnosFiltrados; track alumno.matricula) {
+              <tr>
+                <td class="font-bold text-blue">{{ alumno.matricula }}</td>
+                <td class="font-medium">{{ alumno.nombre }} {{ alumno.apellido }}</td> 
+                <td><span class="stat-badge stat-neutral">Grupo {{ alumno.letra_grupo || '?' }}</span></td>
+                <td>
+                  <span class="badge" 
+                        [class.badge-active]="alumno.estatus === 'ACTIVO'"
+                        [class.badge-baja]="alumno.estatus === 'BAJA'"
+                        [class.badge-egresado]="alumno.estatus === 'EGRESADO'">
+                    <i class="fa-solid" 
+                       [class.fa-check]="alumno.estatus === 'ACTIVO'"
+                       [class.fa-arrow-down]="alumno.estatus === 'BAJA'"></i>
+                    {{ alumno.estatus }}
+                  </span>
+                </td>
+                <td class="actions-col text-right">
+                  <button class="btn-action-icon" title="Editar Estatus"><i class="fa-solid fa-pen"></i></button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="empty-table">
+                  <i class="fa-solid fa-users-slash"></i>
+                  <p>No hay alumnos registrados en el Semestre {{ semestreActivo }}.</p>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="no-selection-state">
+        <i class="fa-solid fa-layer-group"></i>
+        <h3>Consulta de Trayectoria</h3>
+        <p>Por favor, selecciona una <b>Generación</b> en la parte superior para visualizar los semestres y la lista de alumnos.</p>
+      </div>
+    }
+  </div>
+
+  @if (mostrarModal) {
+    <div class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2>Inscribir Alumno</h2>
+          <button class="btn-modal-close" (click)="cerrarModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        @if (mensajeAlerta) { <div class="alert-box"><span>{{ mensajeAlerta }}</span></div> }
+        <div class="modal-body">
+          <div class="form-group"><label>Matrícula</label><input type="text" class="form-control" [(ngModel)]="nuevoAlumno.matricula"></div>
+          <div class="form-row">
+            <div class="form-group" style="flex: 1;"><label>Nombre</label><input type="text" class="form-control" [(ngModel)]="nuevoAlumno.nombre"></div>
+            <div class="form-group" style="flex: 1;"><label>Apellidos</label><input type="text" class="form-control" [(ngModel)]="nuevoAlumno.apellido"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="flex: 1;">
+              <label>Generación</label>
+              <select class="form-control" [(ngModel)]="nuevoAlumno.id_generacion">
+                @for (gen of listaGeneraciones; track gen.id) { <option [value]="gen.id">{{ gen.nombre }}</option> }
+              </select>
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>Grupo</label>
+              <select class="form-control" [(ngModel)]="nuevoAlumno.id_grupo">
+                @for (grupo of listaGrupos; track grupo.id_grupo) { <option [value]="grupo.id_grupo">Grupo {{ grupo.nombre_grupo }}</option> }
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" (click)="cerrarModal()">Cancelar</button>
+          <button class="btn-primary" (click)="registrarAlumno()">Inscribir</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- <p>alumno works!</p>
 <div class="container-registro">
   <div class="card">
     <h2>🎓 Inscribir Nuevo Alumno</h2>
@@ -52,4 +188,4 @@
 
     </form>
   </div>
-</div>
+</div> -->

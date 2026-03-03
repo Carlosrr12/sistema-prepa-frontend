@@ -1,0 +1,91 @@
+<div class="dashboard-wrapper">
+  
+  <div class="page-header">
+    <div class="header-titles">
+      <h1>Panel Ejecutivo</h1>
+      <p>Resumen operativo y financiero de la institución</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-refresh" (click)="cargarResumen()" [disabled]="cargando">
+        <i class="fa-solid fa-rotate-right" [class.fa-spin]="cargando"></i> Actualizar
+      </button>
+    </div>
+  </div>
+
+  <div class="metrics-grid">
+    <app-stat-card 
+      titulo="Matrícula Activa" 
+      [valor]="totalAlumnos" 
+      icono="group" 
+      colorFondoIcono="#eff6ff">
+    </app-stat-card>
+
+    <app-stat-card 
+      titulo="Alumnos con Adeudo" 
+      [valor]="conAdeudo" 
+      icono="payments" 
+      colorFondoIcono="#fef2f2">
+    </app-stat-card>
+
+    <app-stat-card 
+      titulo="Alumnos al Corriente" 
+      [valor]="alCorriente" 
+      icono="verified" 
+      colorFondoIcono="#f0fdf4">
+    </app-stat-card>
+  </div>
+
+  <div class="dashboard-panels">
+    
+  <div class="panel-card warning-panel">
+  <div class="panel-header">
+    <div class="panel-title">
+      <i class="fa-solid fa-bell" style="color: #8b5cf6; font-size: 1.2rem;"></i>
+      <h3>Recordatorios de Pago</h3>
+    </div>
+    <span class="badge-count">{{ alumnosConAdeudo.length }} recientes</span>
+  </div>
+
+      <div class="panel-body list-body">
+        @if (cargando) {
+          <div class="empty-state">
+            <i class="fa-solid fa-circle-notch fa-spin"></i>
+            <p>Cargando información...</p>
+          </div>
+        } @else {
+          @for (estudiante of alumnosConAdeudo; track estudiante.id_alumno) {
+            <app-student-card 
+              [nombre]="estudiante.nombre + ' ' + estudiante.apellido" 
+              [matricula]="estudiante.matricula" 
+              [generacion]="estudiante.nombre_gen || 'Sin Gen'" 
+              [grupo]="estudiante.nombre_grupo || 'Sin Grupo'" 
+              [tieneAdeudo]="true">
+            </app-student-card>
+          } @empty {
+            <div class="empty-state success-state">
+              <i class="fa-solid fa-shield-check"></i>
+              <p>Excelente. No hay alumnos con adeudos registrados.</p>
+            </div>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="panel-card locked-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <i class="fa-solid fa-chart-line icon-finance"></i>
+          <h3>Ingresos del Mes</h3>
+        </div>
+      </div>
+      <div class="panel-body empty-state">
+        <div class="lock-icon-wrapper">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        <h4>Módulo en Construcción</h4>
+        <p>Este espacio mostrará la gráfica de ingresos una vez que conectemos la tabla de pagos de la base de datos.</p>
+      </div>
+    </div>
+
+  </div>
+</div>

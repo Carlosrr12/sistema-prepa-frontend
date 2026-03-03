@@ -1,0 +1,146 @@
+.dashboard-wrapper {
+  padding: 30px;
+  background-color: transparent; /* Hereda el fondo limpio del admin-layout */
+}
+
+/* Encabezado con botón de recarga */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 30px;
+}
+
+.header-titles h1 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+  letter-spacing: -0.5px;
+}
+
+.header-titles p {
+  color: #64748b;
+  font-size: 0.95rem;
+  margin: 5px 0 0 0;
+}
+
+.btn-refresh {
+  background: white;
+  border: 1px solid #e2e8f0;
+  padding: 8px 16px;
+  border-radius: 8px;
+  color: #475569;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.btn-refresh:hover:not([disabled]) {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+/* Rejilla de Tarjetas (Top) */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-bottom: 35px;
+}
+
+/* Área de Paneles Inferiores */
+.dashboard-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 24px;
+}
+
+.panel-card {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  min-height: 400px; /* Asegura que ambos paneles midan igual */
+}
+
+.panel-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #f8fafc;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.panel-title h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #1e293b;
+  font-weight: 700;
+}
+
+.icon-warning { color: #f59e0b; font-size: 1.2rem; }
+.icon-finance { color: #3b82f6; font-size: 1.2rem; }
+
+.badge-count {
+  background: #fef2f2;
+  color: #ef4444;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.panel-body {
+  padding: 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.list-body {
+  padding: 20px;
+  gap: 12px;
+}
+
+/* Estados vacíos y bloqueados */
+.empty-state {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.empty-state i { font-size: 2.5rem; margin-bottom: 15px; color: #cbd5e1; }
+.empty-state h4 { margin: 0 0 10px 0; color: #475569; font-size: 1.1rem; }
+.empty-state p { margin: 0; font-size: 0.9rem; max-width: 300px; line-height: 1.5; }
+
+.locked-panel {
+  background: repeating-linear-gradient(45deg, #f8fafc, #f8fafc 10px, #ffffff 10px, #ffffff 20px);
+}
+
+.lock-icon-wrapper {
+  width: 60px;
+  height: 60px;
+  background: #f1f5f9;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.lock-icon-wrapper i { margin: 0; font-size: 1.5rem; color: #94a3b8; }

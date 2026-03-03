@@ -1,0 +1,155 @@
+<div class="page-wrapper">
+  
+  <div class="page-header">
+    <div class="header-titles">
+      <h1>Administración de Grupos</h1>
+      <p>Gestiona los salones académicos</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-primary" (click)="abrirModalNuevo()">
+        <i class="fa-solid fa-plus"></i> Nuevo Grupo
+      </button>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-toolbar">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" placeholder="Buscar grupo o generación..." [(ngModel)]="textoBusqueda">
+      </div>
+
+      <div class="filters-area">
+        <select class="filter-select" [(ngModel)]="filtroGeneracion">
+          <option [value]="0">Todas las Generaciones</option>
+          @for (gen of generacionesDisponibles; track gen.id) {
+            <option [value]="gen.id">{{ gen.nombre }}</option>
+          }
+        </select>
+
+        <select class="filter-select" [(ngModel)]="filtroLetra">
+          <option value="">Todas las letras</option>
+          <option value="A">Grupo A</option>
+          <option value="B">Grupo B</option>
+        </select>
+      </div>
+
+      <div class="table-stats">
+        <span>Mostrando: {{ gruposFiltrados.length }}</span>
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table class="modern-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Letra de Grupo</th> 
+            <th>Generación</th>
+            <th>Turno</th>
+            <th>Alumnos Inscritos</th>
+            <th class="text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (cargando) {
+            <tr>
+              <td colspan="6" class="empty-table">
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                <p>Cargando información...</p>
+              </td>
+            </tr>
+          } @else {
+            @for (grupo of gruposFiltrados; track grupo.id_grupo) {
+              <tr>
+                <td class="id-col">#{{ grupo.id_grupo }}</td>
+                <td class="font-bold text-blue">Grupo {{ grupo.nombre_grupo }}</td> 
+                <td class="font-medium">{{ grupo.nombre_gen || 'Sin asignar' }}</td>
+                <td>
+                  <span class="badge badge-evening">
+                    <i class="fa-solid fa-moon"></i> 
+                    {{ grupo.turno }}
+                  </span>
+                </td>
+                <td>
+                  <span class="stat-badge stat-neutral">
+                    <i class="fa-solid fa-users"></i> {{ grupo.total_alumnos || 0 }} alumnos
+                  </span>
+                </td>
+                <td class="actions-col text-right">
+                  <button class="btn-icon" title="Ver Alumnos" routerLink="/admin/alumnos" [queryParams]="{ grupo: grupo.id_grupo }">
+                    <i class="fa-solid fa-users-viewfinder" style="color: #8b5cf6;"></i>
+                  </button>
+                  <button class="btn-icon" title="Editar" (click)="abrirModalEditar(grupo)">
+                    <i class="fa-solid fa-pen"></i>
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-table">
+                  <i class="fa-solid fa-users-rectangle"></i>
+                  <p>No hay grupos que coincidan.</p>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @if (mostrarModal) {
+    <div class="modal-backdrop">
+      <div class="modal-box">
+        
+        <div class="modal-header">
+          <h2>{{ modoEdicion ? 'Editar' : 'Crear' }} Grupo</h2>
+          <button class="btn-modal-close" (click)="cerrarModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        @if (mensajeAlerta) {
+          <div class="alert-box">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span>{{ mensajeAlerta }}</span>
+          </div>
+        }
+        
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group" style="flex: 1;">
+              <label>Letra del Grupo</label>
+              <select class="form-control" [(ngModel)]="nuevoGrupo.nombre_grupo">
+                <option value="">-- Selecciona --</option>
+                <option value="A">Grupo A</option>
+                <option value="B">Grupo B</option>
+              </select>
+            </div>
+            
+            <div class="form-group" style="flex: 1;">
+              <label>Turno Académico</label>
+              <select class="form-control" [(ngModel)]="nuevoGrupo.turno" disabled>
+                <option value="Vespertino">Vespertino</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group mt-3">
+            <label>Asignar a Generación</label>
+            <select class="form-control" [(ngModel)]="nuevoGrupo.id_generacion">
+              <option value="0" disabled>-- Selecciona el ciclo escolar --</option>
+              @for (gen of generacionesDisponibles; track gen.id) {
+                <option [value]="gen.id">{{ gen.nombre }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-secondary" (click)="cerrarModal()">Cancelar</button>
+          <button class="btn-primary" (click)="guardarGrupo()">Guardar cambios</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

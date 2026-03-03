@@ -1,0 +1,24 @@
+<div class="filter-container">
+  <h3>Búsqueda y Filtros</h3>
+  
+  <div class="filter-controls">
+    <div class="search-box">
+      <span class="material-icons">search</span>
+      <input 
+        type="text" 
+        placeholder="Buscar por nombre o número de control..." 
+        [(ngModel)]="filtros.busqueda"
+        (input)="aplicarFiltros()">
+    </div>
+
+    <select [(ngModel)]="filtros.generacion" (change)="aplicarFiltros()" class="custom-select">
+      <option value="">Todas las generaciones</option>
+      <option *ngFor="let gen of generaciones" [value]="gen">{{ gen }}</option>
+    </select>
+
+    <select [(ngModel)]="filtros.grupo" (change)="aplicarFiltros()" class="custom-select">
+      <option value="">Todos los grupos</option>
+      <option *ngFor="let grupo of grupos" [value]="grupo">{{ grupo }}</option>
+    </select>
+  </div>
+</div>

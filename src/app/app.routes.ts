@@ -1,13 +1,16 @@
 import { Routes } from '@angular/router';
 import { LoginComponent } from './Components/auth/login/login';
-import { AdminComponent } from './Components/admin/admin';
+import { AdminComponent } from './Components/Menu-lateral/admin/admin';
 import { AlumnoComponent } from './Components/alumnos/alumno/alumno';
-import { authGuard } from './Components/auth/auth.guard';
+import { authGuard } from './core/guards/auth.guard'
 import { UsuariosComponent } from './Components/usuarios/usuarios';
-import { DashboardComponent } from './Components/dashboard/dashboard';
+import { DashboardComponent } from './Components/Menu-lateral/dashboard/dashboard';
 import { EstadoCuentaComponent } from './Components/alumnos/estado-cuenta/estado-cuenta';
-// 🚩 IMPORTA EL NUEVO LAYOUT
 import { AlumnoLayoutComponent } from './Components/alumnos/alumno-layout/alumno-layout';
+import { GruposComponent } from './Components/Menu-lateral/grupos/grupos';
+// 🚩 1. IMPORTA TU NUEVO COMPONENTE DE GENERACIONES
+// (Verifica que la ruta coincida con donde se guardó tu archivo)
+import { GeneracionesComponent } from './Components/Menu-lateral/generaciones/generaciones'; 
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -20,16 +23,21 @@ export const routes: Routes = [
     data: { rol: 'ADMIN' },
     children: [
       { path: 'dashboard', component: DashboardComponent }, 
+      
+      // 🚩 2. AGREGA LA RUTA DE GENERACIONES AQUÍ
+      { path: 'generaciones', component: GeneracionesComponent },
+      
       { path: 'usuarios', component: UsuariosComponent },
       { path: 'alumnos', component: AlumnoComponent },
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'grupos', component: GruposComponent }
     ]
   },
 
-  // 🛡️ SECCIÓN ALUMNO (CORREGIDA)
+  // 🛡️ SECCIÓN ALUMNO
   {
     path: 'alumno',
-    component: AlumnoLayoutComponent, // 🚩 Cambiado de AdminComponent a AlumnoLayoutComponent
+    component: AlumnoLayoutComponent, 
     canActivate: [authGuard],
     data: { rol: 'ALUMNO' },
     children: [
@@ -41,15 +49,3 @@ export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: '**', redirectTo: 'login' }
 ];
-  /* {
-    path: 'admin',
-    loadChildren: () =>
-      import('./admin/admin.routes').then(m => m.ADMIN_ROUTES)
-  },
-
-  {
-    path: 'alumno',
-    loadChildren: () =>
-      import('./alumno/alumno.routes').then(m => m.ALUMNO_ROUTES)
-  } */
-

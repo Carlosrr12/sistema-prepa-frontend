@@ -2,6 +2,142 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { RouterModule } from '@angular/router';
+
+export interface Alumno {
+  matricula: string;
+  nombre: string;
+  apellido: string;
+  id_generacion: number | null;
+  id_grupo: number | null;
+  semestre_actual: number; 
+  estatus: 'ACTIVO' | 'BAJA' | 'EGRESADO';
+}
+
+@Component({
+  selector: 'app-alumnos',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterModule],
+  templateUrl: './alumno.html',
+  styleUrls: ['./alumno.css']
+})
+export class AlumnoComponent implements OnInit {
+  
+  private http = inject(HttpClient);
+  private apiUrl = 'http://localhost:5000/alumnos';
+
+  listaGeneraciones: any[] = [];
+  listaGrupos: any[] = []; 
+  alumnos: any[] = []; 
+
+  // ✅ FILTROS: Generación empieza en 0 (Ninguna seleccionada)
+  filtroGeneracion: number = 0; 
+  semestres = [1, 2, 3, 4, 5, 6];
+  semestreActivo: number = 1; 
+  textoBusqueda: string = ''; 
+
+  mostrarModal: boolean = false;
+  cargando: boolean = false;
+  mensajeAlerta: string = '';
+
+  nuevoAlumno: Alumno = {
+    matricula: '', nombre: '', apellido: '',
+    id_generacion: null, id_grupo: null,
+    semestre_actual: 1, estatus: 'ACTIVO'   
+  };
+
+  ngOnInit() {
+    this.cargarGeneraciones();
+    this.cargarGrupos();
+    this.cargarAlumnos(); 
+  }
+
+  mostrarAlerta(mensaje: string) {
+    this.mensajeAlerta = mensaje;
+    setTimeout(() => this.mensajeAlerta = '', 4000);
+  }
+
+  cambiarSemestre(semestre: number) {
+    this.semestreActivo = semestre;
+  }
+
+  // ✅ FILTRADO: Solo funciona si hay una generación elegida
+  get alumnosFiltrados() {
+    if (this.filtroGeneracion === 0) return [];
+
+    return this.alumnos.filter(a => {
+      const coincideGen = a.id_generacion == this.filtroGeneracion;
+      const enSemestre = a.semestre_actual === this.semestreActivo;
+      const busqueda = this.textoBusqueda.toLowerCase();
+      const coincideBusqueda = !this.textoBusqueda || 
+                               a.matricula.toLowerCase().includes(busqueda) ||
+                               a.nombre.toLowerCase().includes(busqueda);
+
+      return coincideGen && enSemestre && coincideBusqueda;
+    });
+  }
+
+  cargarAlumnos() {
+    this.cargando = true;
+    this.http.get<any[]>(this.apiUrl).subscribe({
+      next: (res) => { this.alumnos = res; this.cargando = false; },
+      error: (err) => { console.error('Error:', err); this.cargando = false; }
+    });
+  }
+
+  cargarGeneraciones() {
+    this.http.get<any[]>('http://localhost:5000/generaciones').subscribe({
+      next: (res) => this.listaGeneraciones = res.filter(g => g.estado === 'ACTIVA'),
+      error: (err) => console.error('Error:', err)
+    });
+  }
+
+  cargarGrupos() {
+    this.http.get<any[]>('http://localhost:5000/grupos').subscribe({
+      next: (res) => this.listaGrupos = res,
+      error: (err) => console.error('Error:', err)
+    });
+  }
+
+  abrirModalNuevo() {
+    this.limpiarFormulario();
+    if (this.filtroGeneracion !== 0) this.nuevoAlumno.id_generacion = this.filtroGeneracion;
+    this.mostrarModal = true;
+  }
+
+  cerrarModal() { this.mostrarModal = false; this.mensajeAlerta = ''; }
+
+  registrarAlumno() {
+    if (!this.nuevoAlumno.id_generacion || !this.nuevoAlumno.id_grupo || !this.nuevoAlumno.matricula) {
+      this.mostrarAlerta("⚠️ Campos incompletos.");
+      return;
+    }
+    this.http.post(this.apiUrl, this.nuevoAlumno).subscribe({
+      next: () => { this.cargarAlumnos(); this.cerrarModal(); },
+      error: (err) => this.mostrarAlerta(err.error?.error || 'Error al inscribir.')
+    });
+  }
+
+  limpiarFormulario() {
+    this.nuevoAlumno = {
+      matricula: '', nombre: '', apellido: '',
+      id_generacion: null, id_grupo: null,
+      semestre_actual: 1, estatus: 'ACTIVO'
+    };
+  }
+}
+
+
+
+
+
+
+
+
+/* import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-alumno-registro',
@@ -80,4 +216,4 @@ export class AlumnoComponent implements OnInit {
       id_grupo: null
     };
   }
-}
+} */

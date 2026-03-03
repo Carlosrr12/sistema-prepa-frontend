@@ -1,0 +1,44 @@
+.stat-card {
+  background: white;
+  border-radius: 16px; /* Bordes redondeados de Figma */
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04); /* Sombra sutil */
+  transition: transform 0.2s ease;
+  border: 1px solid #f0f2f5;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px); /* Efecto al pasar el mouse */
+}
+
+.icon-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #3498db;
+}
+
+.stat-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-label {
+  color: #8c9196;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.stat-value {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: #1a1d1f;
+}
