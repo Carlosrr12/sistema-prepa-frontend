@@ -8,9 +8,11 @@ import { DashboardComponent } from './Components/Menu-lateral/dashboard/dashboar
 import { EstadoCuentaComponent } from './Components/alumnos/estado-cuenta/estado-cuenta';
 import { AlumnoLayoutComponent } from './Components/alumnos/alumno-layout/alumno-layout';
 import { GruposComponent } from './Components/Menu-lateral/grupos/grupos';
-// 🚩 1. IMPORTA TU NUEVO COMPONENTE DE GENERACIONES
-// (Verifica que la ruta coincida con donde se guardó tu archivo)
 import { GeneracionesComponent } from './Components/Menu-lateral/generaciones/generaciones'; 
+
+// 🚩 IMPORTAMOS LOS NUEVOS MÓDULOS FINANCIEROS (ADMIN)
+import { EstructuraPagosComponent } from './Components/pagos/estructura-pagos/estructura-pagos';
+import { CajaComponent } from './Components/pagos/caja-admin/caja-admin';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -23,14 +25,16 @@ export const routes: Routes = [
     data: { rol: 'ADMIN' },
     children: [
       { path: 'dashboard', component: DashboardComponent }, 
-      
-      // 🚩 2. AGREGA LA RUTA DE GENERACIONES AQUÍ
       { path: 'generaciones', component: GeneracionesComponent },
-      
       { path: 'usuarios', component: UsuariosComponent },
       { path: 'alumnos', component: AlumnoComponent },
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      { path: 'grupos', component: GruposComponent }
+      { path: 'grupos', component: GruposComponent },
+      
+      // 💰 NUEVAS RUTAS FINANCIERAS
+      { path: 'costos', component: EstructuraPagosComponent }, // Configurar precios por generación
+      { path: 'caja', component: CajaComponent },               // Buscar alumno y cobrar
+
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },
 
@@ -41,6 +45,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: { rol: 'ALUMNO' },
     children: [
+      // 💰 EL ESTADO DE CUENTA (Ya lo tenías creado)
       { path: 'estado-cuenta', component: EstadoCuentaComponent }, 
       { path: '', redirectTo: 'estado-cuenta', pathMatch: 'full' }
     ]

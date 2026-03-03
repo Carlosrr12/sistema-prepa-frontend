@@ -1,30 +1,91 @@
-<p>login works!</p>
-<div class="login-container" style="padding: 20px; max-width: 400px; margin: auto;">
-  <h2>Iniciar Sesión</h2>
-  
-  <div *ngIf="errorMessage" style="color: red; margin-bottom: 10px;">
-    {{ errorMessage }}
+<div class="login-wrapper">
+  <div class="login-card">
+
+    <!-- LADO IZQUIERDO -->
+    <div class="login-visual">
+      <div class="visual-content">
+        <h1>Sistema de Control Escolar</h1>
+        <p>Gestión administrativa y financiera integral.</p>
+      </div>
+    </div>
+
+    <!-- LADO DERECHO -->
+    <div class="login-form-container">
+
+      <div class="form-header">
+        <div class="cap-icon">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <h2>Bienvenido</h2>
+        <p>Ingresa tus credenciales para acceder</p>
+      </div>
+
+      <form (ngSubmit)="login()" #loginForm="ngForm">
+
+        @if (errorMessage) {
+          <div class="error-banner">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            {{ errorMessage }}
+          </div>
+        }
+
+        <div class="input-group">
+          <label>USUARIO O CORREO</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-envelope icon-left"></i>
+            <input
+              type="text"
+              [(ngModel)]="correo"
+              name="correo"
+              placeholder="nombre@ejemplo.com"
+              required>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>CONTRASEÑA</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-lock icon-left"></i>
+            <input
+              [type]="verPassword ? 'text' : 'password'"
+              [(ngModel)]="password"
+              name="password"
+              placeholder="••••••••"
+              required>
+            <button
+              type="button"
+              class="btn-toggle-pass"
+              (click)="togglePassword()">
+              <i class="fa-solid"
+                 [class.fa-eye]="!verPassword"
+                 [class.fa-eye-slash]="verPassword">
+              </i>
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="btn-login"
+          [disabled]="isLoading || !loginForm.valid">
+
+          @if (isLoading) {
+            <i class="fa-solid fa-circle-notch fa-spin"></i>
+            Cargando...
+          } @else {
+            Entrar al Sistema
+          }
+
+        </button>
+
+        <div class="form-footer">
+          <p>¿Problemas con tu acceso?
+            <a href="#">Contactar a soporte</a>
+          </p>
+        </div>
+
+      </form>
+    </div>
+
   </div>
-
-  <form (ngSubmit)="login()">
-    <div style="margin-bottom: 15px;">
-      <label>Correo:</label>
-      <input type="email" [(ngModel)]="correo" name="correo" required style="width: 100%; padding: 8px;">
-    </div>
-
-    <div style="margin-bottom: 15px;">
-      <label>Contraseña:</label>
-      <input type="password" [(ngModel)]="password" name="password" required style="width: 100%; padding: 8px;">
-    </div>
-
-    <button type="submit" 
-            [disabled]="isLoading"
-            style="padding: 10px 20px; background: blue; color: white; border: none; cursor: pointer;"
-            [style.opacity]="isLoading ? '0.7' : '1'"> 
-      
-      {{ isLoading ? 'Entrando...' : 'Entrar' }}
-      
-    </button>
-
-  </form>
 </div>
