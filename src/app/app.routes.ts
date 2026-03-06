@@ -29,10 +29,9 @@ export const routes: Routes = [
       { path: 'usuarios', component: UsuariosComponent },
       { path: 'alumnos', component: AlumnoComponent },
       { path: 'grupos', component: GruposComponent },
-      
-      // 💰 NUEVAS RUTAS FINANCIERAS
       { path: 'costos', component: EstructuraPagosComponent }, // Configurar precios por generación
-      { path: 'caja', component: CajaComponent },               // Buscar alumno y cobrar
+      { path: 'caja', component: CajaComponent },
+                     // Buscar alumno y cobrar
 
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]

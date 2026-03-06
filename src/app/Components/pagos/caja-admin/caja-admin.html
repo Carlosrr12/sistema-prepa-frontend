@@ -1,1 +1,50 @@
-<p>caja-admin works!</p>
+<div class="page-wrapper">
+  
+  <div class="page-header">
+    <div class="header-titles">
+      <h1>Caja y Cobranza</h1>
+      <p>Gestión de pagos y estado de cuenta de alumnos</p>
+    </div>
+  </div>
+
+  <div class="filter-card card-modern mb-4">
+    <div class="filter-flex">
+      <select class="main-select" [(ngModel)]="filtroGeneracion" (change)="buscarAlumnos()">
+        <option [value]="0">-- Selecciona Generación --</option>
+        @for (gen of listaGeneraciones; track gen.id) { <option [value]="gen.id">{{ gen.nombre }}</option> }
+      </select>
+      
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" placeholder="Buscar por nombre o matrícula..." [(ngModel)]="textoBusqueda">
+      </div>
+    </div>
+  </div>
+
+  <div class="cards-stack">
+    @for (alumno of alumnosFiltrados; track alumno.matricula) {
+      <div class="student-card animate-in">
+        <div class="card-info">
+          <div class="name-row">
+            <h2>{{ alumno.nombre }}</h2>
+            <span class="status-badge" [class.badge-danger]="alumno.tiene_adeudo">
+              {{ alumno.tiene_adeudo ? 'Con Adeudo' : 'Al Corriente' }}
+            </span>
+          </div>
+          <p>Control: {{ alumno.matricula }} | Grupo: {{ alumno.grupo }}</p>
+          @if (alumno.tiene_adeudo) {
+            <span class="text-red">{{ alumno.m_pendientes }} mensualidades pendientes</span>
+          }
+        </div>
+        <button class="btn-detail-link" (click)="alumnoSeleccionado = alumno">Ver Detalles</button>
+      </div>
+    }
+  </div>
+
+  @if (alumnoSeleccionado) {
+    <app-registrar-pago 
+      [alumno]="alumnoSeleccionado" 
+      (cerrar)="cerrarDetalle()">
+    </app-registrar-pago>
+  }
+</div>

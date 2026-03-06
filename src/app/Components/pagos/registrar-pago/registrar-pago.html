@@ -1,0 +1,281 @@
+<div class="modal-overlay" (click)="cerrar.emit()">
+  <div class="modal-content compact-view" (click)="$event.stopPropagation()">
+    
+    <div class="modal-header">
+      <div class="header-info">
+        <h2 class="st-name">{{ alumno?.nombre }}</h2>
+        <p class="st-meta">Control: {{ alumno?.matricula }} | Grupo: {{ alumno?.grupo || '1' }}</p>
+      </div>
+      <button class="btn-close-modal" (click)="cerrar.emit()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="modal-body">
+      <div class="dashboard-alumno">
+        <div class="dash-item blue"><span>Inscripciones</span><h3>{{resumen.ins | currency}}</h3></div>
+        <div class="dash-item purple"><span>Mensualidades</span><h3>{{resumen.men | currency}}</h3></div>
+        <div class="dash-item orange"><span>Extras / EEE</span><h3>{{resumen.ext | currency}}</h3></div>
+        <div class="dash-item red"><span>TOTAL DEUDA</span><h3>{{resumen.total | currency}}</h3></div>
+      </div>
+
+      <div class="category-tabs mt-3">
+        <button [class.active]="categoriaActiva === 'INS'" (click)="categoriaActiva = 'INS'">Inscripciones</button>
+        <button [class.active]="categoriaActiva === 'MEN'" (click)="categoriaActiva = 'MEN'">Mensualidades</button>
+        <button [class.active]="categoriaActiva === 'EXT'" (click)="categoriaActiva = 'EXT'">Extras / EEE</button>
+      </div>
+
+      <div class="filter-section mt-3">
+        <div class="select-group">
+          <label>Filtrar por periodo:</label>
+          <select class="modern-select" [(ngModel)]="semestreSeleccionado">
+            @for (s of semestres; track s) { <option [value]="s">{{ s }}° Semestre</option> }
+          </select>
+        </div>
+        <button class="btn-add-black" (click)="abrirModalAgregar()">+ Agregar {{ categoriaActiva }}</button>
+      </div>
+
+      <div class="payments-stack mt-3 animate-in">
+        <p class="results-info">{{ itemsAMostrar.length }} registros en el {{ semestreSeleccionado }}° Semestre</p>
+        
+        <div [ngClass]="{'grid-mensualidades': categoriaActiva === 'MEN'}">
+          @for (p of itemsAMostrar; track p.id) {
+            <div class="detail-card compact-card" [class.is-paid]="p.pagado" [class.mini-card]="categoriaActiva === 'MEN'">
+              
+              <div class="card-status" *ngIf="categoriaActiva !== 'MEN'">
+                <i class="fa-solid" [class.fa-check-circle]="p.pagado" [class.fa-circle-dot]="!p.pagado"></i>
+              </div>
+              
+              <div class="card-main">
+                <div class="card-row">
+                  
+                  <div class="title-group">
+                    <h4>{{ p.concepto }}</h4>
+                    <button class="icon-action edit" (click)="abrirModalEditar(p)"><i class="fa-solid fa-pen"></i></button>
+                    <button class="icon-action delete" (click)="eliminarCobro(p.id)"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+
+                  <span class="status-badge" [class.badge-paid]="p.pagado">{{ p.pagado ? 'Pagado' : 'Pendiente' }}</span>
+                </div>
+                <p class="monto-val">${{ p.monto }}</p>
+                
+                <div class="card-meta" [class.mini-meta]="categoriaActiva === 'MEN'" *ngIf="p.pagado">
+                  <span><i class="fa-solid fa-calendar"></i> {{ p.fecha_pago }}</span>
+                  <span><i class="fa-solid fa-receipt"></i> Folio: {{ p.folio }}</span>
+                </div>
+              </div>
+
+              <div class="card-action">
+                <label class="toggle-ui" [class.mini-toggle]="categoriaActiva === 'MEN'">
+                  <input type="checkbox" [checked]="p.pagado" (click)="prepararPago($event, p)">
+                  <span class="slider-ui"></span>
+                </label>
+              </div>
+            </div>
+          } @empty { <div class="empty-state">No hay cargos registrados para este periodo.</div> }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub-modal-overlay" *ngIf="modalAgregarVisible" (click)="modalAgregarVisible = false">
+    <div class="sub-modal" (click)="$event.stopPropagation()">
+      <div class="sm-header">
+        <h3>Agregar {{ categoriaActiva === 'INS' ? 'Inscripción' : (categoriaActiva === 'MEN' ? 'Mensualidad' : 'Examen Extraordinario') }}</h3>
+        <button class="sm-close" (click)="modalAgregarVisible = false"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="sm-body">
+        <div class="input-group">
+          <label>{{ categoriaActiva === 'EXT' ? 'Materia *' : 'Concepto / Mes *' }}</label>
+          <input type="text" [(ngModel)]="nuevoCobro.concepto" placeholder="Ej: {{ categoriaActiva === 'EXT' ? 'Cálculo' : 'Inscripción 1' }}">
+        </div>
+        <div class="input-group mt-3" *ngIf="categoriaActiva === 'EXT'">
+          <label>Oportunidad *</label>
+          <select class="modern-select" [(ngModel)]="nuevoCobro.oportunidad">
+            <option>1ra Oportunidad</option>
+            <option>2da Oportunidad</option>
+          </select>
+        </div>
+        <div class="input-group mt-3">
+          <label>Monto (MXN) *</label>
+          <input type="number" [(ngModel)]="nuevoCobro.monto">
+        </div>
+        <div class="sm-actions mt-4">
+          <button class="btn-cancel" (click)="modalAgregarVisible = false">Cancelar</button>
+          <button class="btn-add-black" (click)="guardarNuevoCobro()">Guardar Deuda</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub-modal-overlay" *ngIf="modalEditarVisible" (click)="modalEditarVisible = false">
+    <div class="sub-modal" (click)="$event.stopPropagation()">
+      <div class="sm-header">
+        <h3>Editar Adeudo</h3>
+        <button class="sm-close" (click)="modalEditarVisible = false"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="sm-body">
+        <div class="input-group">
+          <label>Concepto</label>
+          <input type="text" [(ngModel)]="datosEdicion.concepto">
+        </div>
+        <div class="input-group mt-3">
+          <label>Monto (MXN)</label>
+          <input type="number" [(ngModel)]="datosEdicion.monto">
+        </div>
+
+        @if (datosEdicion.pagado) {
+          <hr style="margin: 20px 0; border: 0; border-top: 1px dashed #cbd5e1;">
+          <div class="input-group">
+            <label>Fecha de Pago</label>
+            <input type="date" [(ngModel)]="datosEdicion.fecha">
+          </div>
+          <div class="input-group mt-3">
+            <label>Folio del Recibo</label>
+            <input type="text" [(ngModel)]="datosEdicion.folio">
+          </div>
+        }
+
+        <div class="sm-actions mt-4">
+          <button class="btn-cancel" (click)="modalEditarVisible = false">Cancelar</button>
+          <button class="btn-add-black" style="background:#2563eb;" (click)="guardarEdicion()">Actualizar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub-modal-overlay" *ngIf="modalPagarVisible" (click)="modalPagarVisible = false">
+    <div class="sub-modal" (click)="$event.stopPropagation()">
+      <div class="sm-header">
+        <h3>Asentar Cobro: {{ pagoSeleccionado?.concepto }}</h3>
+        <button class="sm-close" (click)="modalPagarVisible = false"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="sm-body">
+        <div class="payment-summary">
+          <p>Monto a recibir:</p>
+          <h2>${{ pagoSeleccionado?.monto }} MXN</h2>
+        </div>
+        <div class="input-group mt-3">
+          <label>Fecha de Pago *</label>
+          <input type="date" [(ngModel)]="datosCobro.fecha">
+        </div>
+        <div class="input-group mt-3">
+          <label>Folio del Recibo Físico *</label>
+          <input type="text" [(ngModel)]="datosCobro.folio" placeholder="Ej: REC-1025">
+        </div>
+        <div class="sm-actions mt-4">
+          <button class="btn-cancel" (click)="modalPagarVisible = false">Cancelar</button>
+          <button class="btn-add-black" style="background: #22c55e; border-color: #22c55e;" (click)="confirmarCobroFisico()">Confirmar Pago</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<!-- <div class="modal-overlay" (click)="cerrar.emit()">
+  <div class="modal-content compact-view" (click)="$event.stopPropagation()">
+    
+    <div class="modal-header">
+      <div class="header-info">
+        <h2 class="st-name">{{ alumno?.nombre }}</h2>
+        <p class="st-meta">Control: {{ alumno?.matricula }} | Grupo: {{ alumno?.grupo || '1' }}</p>
+      </div>
+      <button class="btn-close-modal" (click)="cerrar.emit()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="modal-body">
+      <div class="dashboard-alumno">
+        <div class="dash-item blue"><span>Inscripciones</span><h3>{{resumen.ins | currency}}</h3></div>
+        <div class="dash-item purple"><span>Mensualidades</span><h3>{{resumen.men | currency}}</h3></div>
+        <div class="dash-item orange"><span>Extras / EEE</span><h3>{{resumen.ext | currency}}</h3></div>
+        <div class="dash-item red"><span>TOTAL DEUDA</span><h3>{{resumen.total | currency}}</h3></div>
+      </div>
+
+      <div class="category-tabs mt-3">
+        <button [class.active]="categoriaActiva === 'INS'" (click)="categoriaActiva = 'INS'">Inscripciones</button>
+        <button [class.active]="categoriaActiva === 'MEN'" (click)="categoriaActiva = 'MEN'">Mensualidades</button>
+        <button [class.active]="categoriaActiva === 'EXT'" (click)="categoriaActiva = 'EXT'">Extras / EEE</button>
+      </div>
+
+      <div class="filter-section mt-3">
+        <div class="select-group">
+          <label>Filtrar por periodo:</label>
+          <select class="modern-select" [(ngModel)]="semestreSeleccionado">
+            @for (s of semestres; track s) { <option [value]="s">{{ s }}° Semestre</option> }
+          </select>
+        </div>
+        <button class="btn-add-black" (click)="abrirModalAgregar()">+ Agregar {{ categoriaActiva }}</button>
+      </div>
+
+      <div class="payments-stack mt-3 animate-in">
+        <p class="results-info">{{ itemsAMostrar.length }} registros en el {{ semestreSeleccionado }}° Semestre</p>
+        
+        <div [ngClass]="{'grid-mensualidades': categoriaActiva === 'MEN'}">
+          @for (p of itemsAMostrar; track p.id) {
+            <div class="detail-card compact-card" [class.is-paid]="p.pagado" [class.mini-card]="categoriaActiva === 'MEN'">
+              
+              <div class="card-status" *ngIf="categoriaActiva !== 'MEN'">
+                <i class="fa-solid" [class.fa-check-circle]="p.pagado" [class.fa-circle-dot]="!p.pagado"></i>
+              </div>
+              
+              <div class="card-main">
+                <div class="card-row">
+                  <h4>{{ p.concepto }}</h4>
+                  <span class="status-badge" [class.badge-paid]="p.pagado">{{ p.pagado ? 'Pagado' : 'Pendiente' }}</span>
+                </div>
+                <p class="monto-val">${{ p.monto }}</p>
+                
+                <div class="card-meta" *ngIf="categoriaActiva !== 'MEN'">
+                  @if (p.pagado) {
+                    <span><i class="fa-solid fa-calendar"></i> {{ p.fecha_pago }}</span>
+                    <span><i class="fa-solid fa-receipt"></i> Folio: {{ p.folio }}</span>
+                  } @else { <span><i class="fa-solid fa-hourglass-start"></i> Pendiente de cobro</span> }
+                </div>
+              </div>
+
+              <div class="card-action">
+                <label class="toggle-ui" [class.mini-toggle]="categoriaActiva === 'MEN'">
+                  <input type="checkbox" [checked]="p.pagado" [disabled]="p.pagado" (change)="registrar(p)">
+                  <span class="slider-ui"></span>
+                </label>
+              </div>
+            </div>
+          } @empty { <div class="empty-state">No hay cargos registrados para este periodo.</div> }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub-modal-overlay" *ngIf="modalAgregarVisible" (click)="modalAgregarVisible = false">
+    <div class="sub-modal" (click)="$event.stopPropagation()">
+      <div class="sm-header">
+        <h3>Agregar {{ categoriaActiva === 'INS' ? 'Inscripción' : (categoriaActiva === 'MEN' ? 'Mensualidad' : 'Examen Extraordinario') }}</h3>
+        <button class="sm-close" (click)="modalAgregarVisible = false"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="sm-body">
+        
+        <div class="input-group">
+          <label>{{ categoriaActiva === 'EXT' ? 'Materia *' : 'Concepto / Mes *' }}</label>
+          <input type="text" [(ngModel)]="nuevoCobro.concepto" placeholder="Ej: {{ categoriaActiva === 'EXT' ? 'Cálculo' : 'Inscripción 1' }}">
+        </div>
+
+        <div class="input-group mt-3" *ngIf="categoriaActiva === 'EXT'">
+          <label>Oportunidad *</label>
+          <select class="modern-select" [(ngModel)]="nuevoCobro.oportunidad">
+            <option>1ra Oportunidad</option>
+            <option>2da Oportunidad</option>
+          </select>
+        </div>
+
+        <div class="input-group mt-3">
+          <label>Monto (MXN) *</label>
+          <input type="number" [(ngModel)]="nuevoCobro.monto">
+        </div>
+
+        <div class="sm-actions mt-4">
+          <button class="btn-cancel" (click)="modalAgregarVisible = false">Cancelar</button>
+          <button class="btn-add-black" (click)="guardarNuevoCobro()">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+ -->

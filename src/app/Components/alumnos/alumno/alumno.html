@@ -73,7 +73,7 @@
                 <td style="text-align: center;"><input type="checkbox" [(ngModel)]="alumno.seleccionado" class="custom-checkbox"></td>
                 <td class="font-bold text-blue">{{ alumno.matricula }}</td>
                 <td class="font-medium">{{ alumno.nombre }} {{ alumno.apellido }}</td> 
-                <td><span class="stat-badge">Grupo {{ alumno.letra_grupo || 'S/G' }}</span></td>
+                <td><span class="stat-badge">Grupo {{ alumno.nombre_grupo || 'S/G' }}</span></td>
                 <td>
                   <span class="badge" 
                         [class.badge-active]="alumno.estatus === 'ACTIVO'"
@@ -152,11 +152,35 @@
     <div class="modal-backdrop">
       <div class="modal-box">
         <div class="modal-header">
-          <h2><i class="fa-solid fa-pen-to-square"></i> Trayectoria: {{ alumnoAEditar?.nombre }}</h2>
+          <h2><i class="fa-solid fa-pen-to-square"></i> Editar: {{ alumnoAEditar?.nombre }}</h2>
           <button class="custom-close-btn" (click)="cerrarModalEditar()"><i class="fa-solid fa-xmark"></i></button>
         </div>
         @if (mensajeAlerta) { <div class="alert-box" [class.alert-box-success]="tipoAlerta === 'success'"><span>{{ mensajeAlerta }}</span></div> }
         <div class="modal-body">
+          
+         <div class="form-group">
+            <label>Matrícula (Identificador único)</label>
+            <div style="position: relative;">
+              <i class="fa-solid fa-lock" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
+              
+              <input type="text" class="form-control" [(ngModel)]="alumnoAEditar.matricula" disabled 
+                     style="background-color: #f8fafc; color: #94a3b8; cursor: not-allowed; padding-left: 40px; border: 1.5px solid #e2e8f0; font-weight: 700;">
+            </div>
+          </div>
+          
+          <div class="form-row mt-3" style="display: flex; gap: 15px;">
+            <div class="form-group" style="flex: 1;">
+              <label>Nombre</label>
+              <input type="text" class="form-control" [(ngModel)]="alumnoAEditar.nombre">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>Apellidos</label>
+              <input type="text" class="form-control" [(ngModel)]="alumnoAEditar.apellido">
+            </div>
+          </div>
+
+          <hr style="margin: 20px 0; border: 0; border-top: 1px dashed #cbd5e1;">
+
           <div class="form-group"><label>Estatus Académico</label>
             <select class="form-control" [(ngModel)]="alumnoAEditar.estatus">
               <option value="ACTIVO">ACTIVO</option><option value="BAJA">BAJA</option><option value="SUSPENDIDO">SUSPENDIDO</option><option value="EGRESADO">EGRESADO</option>
@@ -176,8 +200,9 @@
             </div>
           </div>
         </div>
+        
         <div class="modal-footer">
-          <button class="btn-secondary" (click)="cerrarModalEditar()">Cerrar</button>
+          <button class="btn-secondary" (click)="cerrarModalEditar()">Cancelar</button>
           <button class="btn-primary" (click)="actualizarTrayectoria()">Guardar Cambios</button>
         </div>
       </div>

@@ -14,7 +14,7 @@ export interface Alumno {
   semestre_actual: number; 
   estatus: 'ACTIVO' | 'BAJA' | 'SUSPENDIDO' | 'EGRESADO';
   nombre_gen?: string;
-  letra_grupo?: string;
+  nombre_grupo?: string; // ✅ CORRECCIÓN: ahora coincide con lo que manda Flask
   seleccionado?: boolean;
 }
 
@@ -78,7 +78,6 @@ export class AlumnoComponent implements OnInit {
     });
   }
 
-  // ✅ Propiedad limpia para validar la interfaz sin errores de compilador
   get hayAlumnosSeleccionados(): boolean {
     return this.alumnosFiltrados.some(a => a.seleccionado);
   }
@@ -111,12 +110,20 @@ export class AlumnoComponent implements OnInit {
   }
   cerrarModal() { this.mostrarModal = false; }
 
+  // ✅ CORRECCIÓN: Forzar IDs a números antes de mandarlos a Flask
   registrarAlumno() {
     if (!this.nuevoAlumno.id_generacion || !this.nuevoAlumno.id_grupo || !this.nuevoAlumno.matricula) {
       this.mostrarAlerta("⚠️ Completa los campos obligatorios.", "error"); return;
     }
     this.cargando = true;
-    this.http.post(this.apiUrl, this.nuevoAlumno).subscribe({
+
+    const payload = {
+      ...this.nuevoAlumno,
+      id_generacion: Number(this.nuevoAlumno.id_generacion),
+      id_grupo: Number(this.nuevoAlumno.id_grupo)
+    };
+
+    this.http.post(this.apiUrl, payload).subscribe({
       next: () => { 
         this.cargarAlumnos(); this.mostrarAlerta("Alumno inscrito correctamente", "success");
         setTimeout(() => this.cerrarModal(), 1500); this.cargando = false;
@@ -130,7 +137,14 @@ export class AlumnoComponent implements OnInit {
 
   actualizarTrayectoria() {
     this.cargando = true;
-    this.http.put(`${this.apiUrl}/${this.alumnoAEditar.matricula}`, this.alumnoAEditar).subscribe({
+    
+    // Forzamos también el id_grupo en la edición a número
+    const payloadEdicion = {
+      ...this.alumnoAEditar,
+      id_grupo: this.alumnoAEditar.id_grupo ? Number(this.alumnoAEditar.id_grupo) : null
+    };
+
+    this.http.put(`${this.apiUrl}/${this.alumnoAEditar.matricula}`, payloadEdicion).subscribe({
       next: () => {
         this.cargarAlumnos(); this.mostrarAlerta("Trayectoria actualizada", "success");
         setTimeout(() => this.cerrarModalEditar(), 1000); this.cargando = false;
@@ -139,7 +153,6 @@ export class AlumnoComponent implements OnInit {
     });
   }
 
-  // ✅ NUEVO MÉTODO PARA ELIMINAR
   eliminarAlumno(matricula: string) {
     const confirmacion = confirm(`🚨 ¿Estás seguro de eliminar definitivamente al alumno ${matricula}? \nSe borrará su cuenta y todo su historial de pagos. Esta acción no se puede deshacer.`);
     

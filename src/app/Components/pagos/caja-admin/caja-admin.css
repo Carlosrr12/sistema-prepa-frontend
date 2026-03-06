@@ -1,0 +1,62 @@
+:root {
+  --text-main: #1e293b; --text-sub: #64748b;
+  --bg-page: #f1f5f9; --border: #e2e8f0;
+  --red-main: #e11d48; --red-light: #fff1f2;
+  --green-main: #16a34a; --green-light: #f0fdf4;
+  --blue-main: #2563eb;
+}
+
+.page-wrapper { padding: 30px; background: var(--bg-page); min-height: 100vh; font-family: 'Inter', sans-serif; }
+.mb-4 { margin-bottom: 1.5rem; } .mt-3 { margin-top: 1rem; }
+
+/* HEADER */
+.header-titles h1 { font-size: 1.8rem; font-weight: 850; color: var(--text-main); margin: 0; }
+.header-titles p { color: var(--text-sub); margin-top: 5px; font-size: 0.95rem; }
+
+/* FILTROS (Basado en image_5567b9) */
+.filter-card { background: white; padding: 22px 28px; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+.filter-flex { display: flex; gap: 20px; align-items: center; }
+
+.main-select { border: 1px solid var(--border); background-color: white; padding: 12px 18px; border-radius: 12px; font-weight: 600; font-size: 0.95rem; outline: none; min-width: 280px; cursor: pointer; transition: 0.2s; }
+.main-select:focus { border-color: var(--blue-main); }
+
+.search-box { position: relative; flex: 1; }
+.search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-sub); }
+.search-box input { width: 100%; padding: 12px 16px 12px 48px; border: 1px solid var(--border); border-radius: 12px; font-weight: 500; outline: none; }
+
+/* TARJETAS DE ALUMNOS */
+.results-header h3 { font-size: 1.3rem; font-weight: 850; color: var(--text-main); margin: 0; }
+.results-header p { font-size: 0.9rem; color: var(--text-sub); margin-top: 4px; }
+
+.cards-stack { display: flex; flex-direction: column; gap: 15px; }
+
+.student-card { 
+  background: white; border: 1px solid var(--border); border-radius: 16px; 
+  padding: 24px 32px; display: flex; justify-content: space-between; 
+  align-items: center; transition: 0.25s ease; 
+}
+.student-card:hover { border-color: #cbd5e1; transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); }
+
+.name-badge-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.student-name { font-size: 1.25rem; font-weight: 850; color: var(--text-main); margin: 0; }
+
+.status-badge { padding: 4px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; }
+.badge-danger { background: var(--red-main); color: white; }
+.badge-success { background: var(--green-main); color: white; }
+
+.student-meta { font-size: 0.9rem; color: var(--text-sub); margin-bottom: 12px; }
+
+/* ALERTAS ROJAS DE ADEUDO (image_9bd0e5) */
+.debt-indicators { display: flex; gap: 20px; }
+.tag-debt { font-size: 0.85rem; font-weight: 700; color: var(--red-main); }
+.tag-eee { font-size: 0.85rem; font-weight: 700; color: #f97316; }
+
+.btn-detail-link { 
+  background: transparent; border: none; color: var(--text-main); 
+  font-weight: 850; font-size: 0.95rem; cursor: pointer; 
+}
+.btn-detail-link:hover { color: var(--blue-main); text-decoration: underline; }
+
+.state-box { padding: 60px; text-align: center; color: var(--text-sub); font-weight: 600; }
+.animate-in { animation: slideUp 0.4s ease-out; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
