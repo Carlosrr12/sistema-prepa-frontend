@@ -1,7 +1,8 @@
 <header class="header-container">
+  
   <div class="header-brand">
     <div class="logo-wrapper">
-      <img src="assets/logo.png" alt="Logo Prepa" class="institution-logo">
+      <img src="/logo.jpg" alt="Logo Prepa" class="institution-logo" onerror="this.style.display='none'">
     </div>
     <div class="institution-details">
       <h1 class="school-name">Preparatoria Juan Miranda Uresti N°16</h1>
@@ -9,20 +10,39 @@
     </div>
   </div>
 
-  <div class="header-system">
+  <div class="header-system hide-on-mobile">
     <div class="system-badge">
       <span class="material-icons">payments</span>
-      <span class="system-text">CONTROL DE PAGOS</span>
+      <span class="system-text">Control de Pagos</span>
     </div>
   </div>
 
-  <div class="header-user">
-    <div class="user-info">
-      <span class="user-name">{{ nombreUsuario }}</span>
-      <span class="user-status">Sesión Activa</span>
+  <div class="header-user-wrapper" style="position: relative;">
+    
+    <div class="header-user" (click)="toggleMenu($event)" style="cursor: pointer;">
+      <div class="user-info hide-on-mobile">
+        <span class="user-name">{{ nombreUsuario }}</span>
+        <span class="user-status">Sesión Activa</span>
+      </div>
+      <div class="user-avatar">
+        <span class="avatar-initials">{{ iniciales }}</span>
+      </div>
+      <i class="fa-solid fa-chevron-down arrow-icon"></i>
     </div>
-    <div class="user-avatar">
-      <span class="avatar-initials">{{ iniciales }}</span>
+
+    <div *ngIf="menuAbierto" 
+         style="position: absolute !important; top: 60px !important; right: 0 !important; background: white !important; width: 200px !important; border-radius: 12px !important; box-shadow: 0px 15px 40px rgba(0,0,0,0.3) !important; z-index: 2147483647 !important; border: 2px solid #cbd5e1 !important; display: block !important; padding: 8px 0;">
+      
+      <button (click)="irAPerfil()" style="width: 100%; text-align: left; background: none; border: none; padding: 14px 18px; font-size: 0.95rem; font-weight: 600; color: #475569; cursor: pointer; display: flex; align-items: center;" onmouseover="this.style.backgroundColor='#f1f5f9'" onmouseout="this.style.backgroundColor='transparent'">
+        <i class="fa-solid fa-user-gear" style="margin-right: 12px; font-size: 1.1rem;"></i> Mi Perfil
+      </button>
+      
+      <button (click)="cerrarSesion()" style="width: 100%; text-align: left; background: none; border: none; padding: 14px 18px; font-size: 0.95rem; font-weight: 600; color: #ef4444; cursor: pointer; display: flex; align-items: center;" onmouseover="this.style.backgroundColor='#fef2f2'" onmouseout="this.style.backgroundColor='transparent'">
+        <i class="fa-solid fa-arrow-right-from-bracket" style="margin-right: 12px; font-size: 1.1rem;"></i> Cerrar Sesión
+      </button>
+
     </div>
+
   </div>
+  
 </header>

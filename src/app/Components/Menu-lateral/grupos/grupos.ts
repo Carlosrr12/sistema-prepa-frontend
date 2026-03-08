@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
+// ✅ 1. IMPORTACIÓN DEL ENTORNO
+import { environment } from '../../../../environments/environment';
 
 export interface Grupo {
   id_grupo?: number;
@@ -23,8 +25,11 @@ export interface Grupo {
 export class GruposComponent implements OnInit {
   
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:5000/grupos'; 
-  private apiGen = 'http://localhost:5000/generaciones'; 
+
+  // ✅ 2. ASIGNACIÓN DINÁMICA DE URLS
+  // Centralizamos las rutas usando environment.apiUrl
+  private apiUrl = `${environment.apiUrl}/grupos`; 
+  private apiGen = `${environment.apiUrl}/generaciones`; 
 
   grupos: Grupo[] = [];
   generacionesDisponibles: any[] = []; 
@@ -36,8 +41,6 @@ export class GruposComponent implements OnInit {
   mostrarModal: boolean = false;
   modoEdicion: boolean = false;
   cargando: boolean = true;
-  
-  // ✅ NUEVAS VARIABLES PARA EL MENSAJE DE ADVERTENCIA
   mensajeAlerta: string = '';
 
   nuevoGrupo: Grupo = {
@@ -51,10 +54,9 @@ export class GruposComponent implements OnInit {
     this.cargarGeneraciones();
   }
 
-  // ✅ FUNCIÓN PARA MOSTRAR LA ALERTA VISUAL
   mostrarAlerta(mensaje: string) {
     this.mensajeAlerta = mensaje;
-    setTimeout(() => this.mensajeAlerta = '', 4000); // Se borra a los 4 segundos
+    setTimeout(() => this.mensajeAlerta = '', 4000);
   }
 
   cargarGrupos() {
@@ -72,6 +74,7 @@ export class GruposComponent implements OnInit {
   }
 
   cargarGeneraciones() {
+    // ✅ Usamos la variable centralizada apiGen
     this.http.get<any[]>(this.apiGen).subscribe({
       next: (data) => {
         this.generacionesDisponibles = data.filter(g => g.estado === 'ACTIVA');
@@ -101,14 +104,14 @@ export class GruposComponent implements OnInit {
   abrirModalNuevo() {
     this.modoEdicion = false;
     this.nuevoGrupo = { nombre_grupo: '', turno: 'Vespertino', id_generacion: 0 };
-    this.mensajeAlerta = ''; // Limpiar alertas previas
+    this.mensajeAlerta = ''; 
     this.mostrarModal = true;
   }
 
   abrirModalEditar(grupo: Grupo) {
     this.modoEdicion = true;
     this.nuevoGrupo = { ...grupo }; 
-    this.mensajeAlerta = ''; // Limpiar alertas previas
+    this.mensajeAlerta = ''; 
     this.mostrarModal = true;
   }
 
@@ -120,32 +123,31 @@ export class GruposComponent implements OnInit {
   guardarGrupo() {
     this.nuevoGrupo.id_generacion = Number(this.nuevoGrupo.id_generacion);
 
-    // ✅ VALIDACIÓN 1: CAMPOS VACÍOS (Usa el nuevo estilo)
     if (!this.nuevoGrupo.nombre_grupo || this.nuevoGrupo.id_generacion === 0) {
       this.mostrarAlerta("Por favor, selecciona una Letra y una Generación.");
       return;
     }
 
     if (this.modoEdicion) {
+      // ✅ PUT dinámico
       this.http.put(`${this.apiUrl}/${this.nuevoGrupo.id_grupo}`, this.nuevoGrupo).subscribe({
         next: () => {
           this.cargarGrupos();
           this.cerrarModal();
         },
         error: (err) => {
-          // ✅ VALIDACIÓN 2: ERROR DE FLASK (ej. Duplicado)
           const errorMsg = err.error?.error || "Error al actualizar el grupo";
           this.mostrarAlerta(errorMsg);
         }
       });
     } else {
+      // ✅ POST dinámico
       this.http.post(this.apiUrl, this.nuevoGrupo).subscribe({
         next: () => {
           this.cargarGrupos();
           this.cerrarModal();
         },
         error: (err) => {
-          // ✅ VALIDACIÓN 2: ERROR DE FLASK (ej. Duplicado)
           const errorMsg = err.error?.error || "Error al crear el grupo";
           this.mostrarAlerta(errorMsg);
         }

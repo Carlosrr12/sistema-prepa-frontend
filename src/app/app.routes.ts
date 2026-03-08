@@ -13,6 +13,7 @@ import { GeneracionesComponent } from './Components/Menu-lateral/generaciones/ge
 // 🚩 IMPORTAMOS LOS NUEVOS MÓDULOS FINANCIEROS (ADMIN)
 import { EstructuraPagosComponent } from './Components/pagos/estructura-pagos/estructura-pagos';
 import { CajaComponent } from './Components/pagos/caja-admin/caja-admin';
+import { PerfilComponent } from './Components/pagos/perfil/perfil';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -31,6 +32,7 @@ export const routes: Routes = [
       { path: 'grupos', component: GruposComponent },
       { path: 'costos', component: EstructuraPagosComponent }, // Configurar precios por generación
       { path: 'caja', component: CajaComponent },
+      { path: 'perfil', component: PerfilComponent },
                      // Buscar alumno y cobrar
 
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }

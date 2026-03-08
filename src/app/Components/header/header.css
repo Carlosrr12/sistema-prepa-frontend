@@ -1,18 +1,45 @@
+:host {
+  display: block;
+  position: relative;
+  z-index: 999999;
+}
+
 .header-container {
-  height: 75px;
+  height: 80px; /* Un poco más alto para el logo circular */
   background: white;
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 0 30px;
   border-bottom: 1px solid #e2e8f0;
-  box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+  box-shadow: 0 3px 15px rgba(0,0,0,0.02);
+  position: relative; 
 }
 
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+/* 🔥 LOGO CIRCULAR (Borde elegante y encuadre perfecto) */
+.institution-logo {
+  height: 52px;
+  width: 52px;
+  border-radius: 50%; /* Esto lo vuelve circular */
+  object-fit: cover;
+  border: 2px solid #e2e8f0;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  background-color: #f8fafc;
+}
+
+/* 🔥 NOMBRE DE LA PREPA (Más grande y bold) */
 .school-name {
-  font-size: 1rem;
+  font-size: 1.1rem; 
   font-weight: 800;
   color: #0f172a;
+  margin: 0;
+  letter-spacing: -0.5px;
 }
 
 .location-tag {
@@ -20,36 +47,93 @@
   font-weight: 700;
   color: #64748b;
   text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
+/* 🔥 NUEVO ESTILO: CONTROL DE PAGOS (Más moderno y limpio) */
 .system-badge {
-  background: linear-gradient(135deg, #38bdf8, #2563eb);
-  color: white;
-  padding: 6px 15px;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+  background: #eff6ff; 
+  color: #1d4ed8; 
+  border: 1px solid #bfdbfe; 
+  padding: 8px 16px; 
+  border-radius: 10px; 
+  display: flex;
+  align-items: center;
+  gap: 8px; 
+}
+
+.system-badge .material-icons {
+  font-size: 20px; 
+}
+
+.system-badge .system-text {
+  font-size: 0.95rem; 
+  font-weight: 700;
+}
+
+/* ZONA DEL USUARIO */
+.header-user-wrapper {
+  position: relative; 
 }
 
 .header-user {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 12px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  transition: background 0.2s;
+  cursor: pointer;
+}
+
+.header-user:hover {
+  background: #f1f5f9;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+}
+
+.user-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #0f172a;
+}
+
+.user-status {
+  font-size: 0.7rem;
+  color: #10b981;
+  font-weight: 600;
 }
 
 .user-avatar {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   background: linear-gradient(135deg, #334155, #1e293b);
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: bold;
-  transition: 0.3s ease;
+  color: white;
 }
 
-.user-avatar:hover {
-  transform: scale(1.05);
+.arrow-icon {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .header-container {
+    padding: 0 15px;
+  }
+  .hide-on-mobile {
+    display: none !important;
+  }
+  .school-name {
+    font-size: 1rem;
+  }
 }

@@ -1,8 +1,9 @@
 .pro-footer {
-  background: #0f172a;
-  color: #cbd5e1;
-  padding: 18px 30px;
-  border-top: 1px solid rgba(255,255,255,0.05);
+  background: #f8fafc; /* Color clarito que se funde con el fondo */
+  color: #64748b; /* Texto gris sutil */
+  padding: 15px 30px;
+  border-top: 1px solid #e2e8f0;
+  font-family: 'Inter', system-ui, sans-serif;
 }
 
 .footer-content {
@@ -14,9 +15,9 @@
 
 .footer-left h5 {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  color: #38bdf8;
+  color: #475569; /* Gris un poco más oscuro para el título */
 }
 
 .footer-left span {
@@ -27,34 +28,35 @@
 .footer-center {
   display: flex;
   align-items: center;
-  gap: 15px;
-  font-size: 0.8rem;
+  gap: 10px;
+  font-size: 0.75rem;
 }
 
 .status-badge {
-  background: #10b981;
-  padding: 4px 10px;
+  background: #e2e8f0; /* Fondo gris claro */
+  padding: 3px 8px;
   border-radius: 12px;
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   font-weight: 700;
-  color: white;
+  color: #64748b;
 }
 
 .footer-right {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   color: #94a3b8;
 }
 
-/* RESPONSIVE */
-
+/* RESPONSIVE PARA TELÉFONOS */
 @media (max-width: 768px) {
-  .sidebar-menu {
-    width: 220px;
+  .pro-footer {
+    padding: 15px;
   }
-
   .footer-content {
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
     text-align: center;
+  }
+  .footer-center {
+    justify-content: center;
   }
 }

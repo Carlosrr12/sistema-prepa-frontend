@@ -1,0 +1,162 @@
+.perfil-wrapper {
+  /* Le quitamos el padding de arriba (0px) para que pegue más arriba */
+  padding: 0px 30px 30px 30px; 
+  max-width: 1000px; 
+  margin: 0 auto;
+}
+
+.page-header {
+  margin-top: 0; /* Aseguramos que el texto no tenga margen fantasma arriba */
+  margin-bottom: 25px;
+}
+
+.page-header h1 {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+  letter-spacing: -0.5px;
+}
+/* 🔥 ESTRUCTURA PRINCIPAL RESPONSIVA */
+.perfil-grid {
+  display: grid;
+  grid-template-columns: 350px 1fr; /* Columna izquierda fija, derecha flexible */
+  gap: 25px;
+}
+
+.perfil-card {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03);
+  padding: 30px;
+}
+
+/* TARJETA IZQUIERDA (INFO) */
+.info-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.avatar-gigante {
+  width: 100px;
+  height: 100px;
+  background: linear-gradient(135deg, #38bdf8, #2563eb);
+  color: white;
+  font-size: 2.5rem;
+  font-weight: 800;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 15px;
+  box-shadow: 0 10px 20px rgba(37,99,235,0.2);
+}
+
+.user-name-large {
+  font-size: 1.25rem;
+  color: #0f172a;
+  margin: 0 0 10px 0;
+  font-weight: 800;
+}
+
+.role-badge {
+  background: #f1f5f9;
+  color: #475569;
+  padding: 6px 15px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 30px;
+}
+
+.info-list { width: 100%; text-align: left; }
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px 0;
+  border-top: 1px solid #f1f5f9;
+}
+.info-item i { font-size: 1.2rem; color: #94a3b8; width: 20px; text-align: center; }
+.info-label { margin: 0; font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 700; }
+.info-value { margin: 0; font-size: 0.9rem; color: #0f172a; font-weight: 600; word-break: break-all; }
+
+/* TARJETA DERECHA (FORMULARIOS) */
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.card-header i { font-size: 1.4rem; color: #3b82f6; }
+.card-header h3 { margin: 0; font-size: 1.1rem; color: #0f172a; font-weight: 700; }
+
+.divider { border: 0; border-top: 1px solid #e2e8f0; margin: 30px 0; }
+.security-desc { color: #64748b; font-size: 0.85rem; margin-top: -10px; margin-bottom: 20px; }
+
+/* REJILLA INTERNA PARA CAMPOS DE TEXTO */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* Dos columnas para los inputs */
+  gap: 20px;
+}
+.full-width { grid-column: 1 / -1; } /* Hace que el input ocupe todo el ancho */
+
+.form-group label { display: block; font-size: 0.85rem; font-weight: 700; color: #475569; margin-bottom: 8px; }
+.input-moderno {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  color: #0f172a;
+  transition: all 0.2s;
+  box-sizing: border-box; /* Crucial para evitar que se desborden */
+}
+.input-moderno:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+
+/* PIE DE TARJETA Y BOTONES */
+.action-footer { margin-top: 30px; display: flex; justify-content: flex-end; }
+.btn-guardar {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  padding: 12px 28px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: background 0.2s;
+}
+.btn-guardar:hover:not([disabled]) { background: #2563eb; }
+.btn-guardar[disabled] { opacity: 0.7; cursor: not-allowed; }
+
+.mensaje-alerta {
+  padding: 12px 15px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-top: 20px;
+}
+.mensaje-alerta.success { background: #f0fdf4; color: #10b981; border: 1px solid #bbf7d0; }
+
+/* 🔥 DISEÑO RESPONSIVO PARA CELULARES Y TABLETS 🔥 */
+@media (max-width: 900px) {
+  .perfil-wrapper { padding: 15px; }
+  
+  /* Las tarjetas pasan de estar lado a lado a estar una sobre otra */
+  .perfil-grid { grid-template-columns: 1fr; }
+  
+  /* Los campos de texto dobles se vuelven de una sola columna */
+  .form-grid { grid-template-columns: 1fr; gap: 15px; }
+  
+  .perfil-card { padding: 20px; }
+  .action-footer { justify-content: center; }
+  .btn-guardar { width: 100%; justify-content: center; } /* Botón ancho en celular */
+}
