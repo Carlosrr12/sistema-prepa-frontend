@@ -18,6 +18,7 @@ export const authGuard: CanActivateFn = (route, state) => {
   if (rolEsperado && auth.obtenerRol() !== rolEsperado) {
     // Si no tiene permiso, lo mandamos a su dashboard correspondiente
     const redirection = auth.obtenerRol() === 'ADMIN' ? '/admin/dashboard' : '/alumno/estado-cuenta';
+
     router.navigate([redirection]);
     return false;
   }

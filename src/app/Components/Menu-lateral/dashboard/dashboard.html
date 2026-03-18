@@ -37,14 +37,14 @@
 
   <div class="dashboard-panels">
     
-  <div class="panel-card warning-panel">
-  <div class="panel-header">
-    <div class="panel-title">
-      <i class="fa-solid fa-bell" style="color: #8b5cf6; font-size: 1.2rem;"></i>
-      <h3>Recordatorios de Pago</h3>
-    </div>
-    <span class="badge-count">{{ alumnosConAdeudo.length }} recientes</span>
-  </div>
+    <div class="panel-card info-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <i class="fa-solid fa-school" style="color: #3b82f6; font-size: 1.2rem;"></i>
+          <h3>Resumen Académico</h3>
+        </div>
+        <span class="badge-count info-badge">{{ totalGeneraciones }} Generaciones</span>
+      </div>
 
       <div class="panel-body list-body">
         @if (cargando) {
@@ -53,37 +53,36 @@
             <p>Cargando información...</p>
           </div>
         } @else {
-          @for (estudiante of alumnosConAdeudo; track estudiante.id_alumno) {
-            <app-student-card 
-              [nombre]="estudiante.nombre + ' ' + estudiante.apellido" 
-              [matricula]="estudiante.matricula" 
-              [generacion]="estudiante.nombre_gen || 'Sin Gen'" 
-              [grupo]="estudiante.nombre_grupo || 'Sin Grupo'" 
-              [tieneAdeudo]="true">
-            </app-student-card>
-          } @empty {
-            <div class="empty-state success-state">
-              <i class="fa-solid fa-shield-check"></i>
-              <p>Excelente. No hay alumnos con adeudos registrados.</p>
-            </div>
-          }
+          <div class="grupos-list">
+            @for (grupo of resumenGrupos; track grupo.id) {
+              <div class="grupo-item">
+                <div class="grupo-icon">
+                  <i class="fa-solid fa-users"></i>
+                </div>
+                <div class="grupo-info">
+                  <h4>Grupo {{ grupo.nombre }}</h4>
+                </div>
+              </div>
+            } @empty {
+              <div class="empty-state">
+                <i class="fa-solid fa-folder-open"></i>
+                <p>No hay grupos registrados aún.</p>
+              </div>
+            }
+          </div>
         }
       </div>
     </div>
 
-    <div class="panel-card locked-panel">
+    <div class="panel-card chart-panel">
       <div class="panel-header">
         <div class="panel-title">
           <i class="fa-solid fa-chart-line icon-finance"></i>
-          <h3>Ingresos del Mes</h3>
+          <h3>Ingresos de los Últimos 6 Meses</h3>
         </div>
       </div>
-      <div class="panel-body empty-state">
-        <div class="lock-icon-wrapper">
-          <i class="fa-solid fa-lock"></i>
-        </div>
-        <h4>Módulo en Construcción</h4>
-        <p>Este espacio mostrará la gráfica de ingresos una vez que conectemos la tabla de pagos de la base de datos.</p>
+      <div class="panel-body">
+        <canvas id="ingresosChart"></canvas>
       </div>
     </div>
 

@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
-// ✅ 1. IMPORTACIÓN DEL ENTORNO
 import { environment } from '../../../../environments/environment';
 
 export interface Grupo {
@@ -26,8 +25,6 @@ export class GruposComponent implements OnInit {
   
   private http = inject(HttpClient);
 
-  // ✅ 2. ASIGNACIÓN DINÁMICA DE URLS
-  // Centralizamos las rutas usando environment.apiUrl
   private apiUrl = `${environment.apiUrl}/grupos`; 
   private apiGen = `${environment.apiUrl}/generaciones`; 
 
@@ -74,7 +71,6 @@ export class GruposComponent implements OnInit {
   }
 
   cargarGeneraciones() {
-    // ✅ Usamos la variable centralizada apiGen
     this.http.get<any[]>(this.apiGen).subscribe({
       next: (data) => {
         this.generacionesDisponibles = data.filter(g => g.estado === 'ACTIVA');
@@ -101,6 +97,11 @@ export class GruposComponent implements OnInit {
     });
   }
 
+  // ✅ Candado de seguridad para el botón
+  get formularioValido(): boolean {
+    return !!(this.nuevoGrupo.nombre_grupo && this.nuevoGrupo.id_generacion > 0);
+  }
+
   abrirModalNuevo() {
     this.modoEdicion = false;
     this.nuevoGrupo = { nombre_grupo: '', turno: 'Vespertino', id_generacion: 0 };
@@ -123,13 +124,12 @@ export class GruposComponent implements OnInit {
   guardarGrupo() {
     this.nuevoGrupo.id_generacion = Number(this.nuevoGrupo.id_generacion);
 
-    if (!this.nuevoGrupo.nombre_grupo || this.nuevoGrupo.id_generacion === 0) {
+    if (!this.formularioValido) {
       this.mostrarAlerta("Por favor, selecciona una Letra y una Generación.");
       return;
     }
 
     if (this.modoEdicion) {
-      // ✅ PUT dinámico
       this.http.put(`${this.apiUrl}/${this.nuevoGrupo.id_grupo}`, this.nuevoGrupo).subscribe({
         next: () => {
           this.cargarGrupos();
@@ -141,7 +141,6 @@ export class GruposComponent implements OnInit {
         }
       });
     } else {
-      // ✅ POST dinámico
       this.http.post(this.apiUrl, this.nuevoGrupo).subscribe({
         next: () => {
           this.cargarGrupos();

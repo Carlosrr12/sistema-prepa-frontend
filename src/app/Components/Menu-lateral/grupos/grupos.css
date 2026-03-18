@@ -1,10 +1,17 @@
-.page-wrapper { padding: 30px; background-color: transparent; min-height: 100%; }
+/* ✅ Contenedor principal ajustado */
+.page-wrapper {
+  padding: 15px 30px 30px 30px;
+  background-color: transparent;
+  min-height: 100%;
+  max-width: 1100px; 
+  margin: 0 auto;    
+}
 
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
 }
 
 .header-titles h1 { font-size: 1.6rem; font-weight: 800; color: #0f172a; margin: 0; }
@@ -13,105 +20,106 @@
 .btn-primary {
   background: #2563eb; color: white; border: none; padding: 10px 20px;
   border-radius: 8px; font-weight: 600; cursor: pointer; display: flex;
-  align-items: center; gap: 8px; transition: background 0.2s;
+  align-items: center; gap: 8px; transition: all 0.2s;
 }
-.btn-primary:hover { background: #1d4ed8; }
+.btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+
+.btn-disabled { opacity: 0.5; cursor: not-allowed; }
 
 .btn-secondary {
   background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;
   padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer;
 }
+.btn-secondary:hover { background: #e2e8f0; }
 
 .table-toolbar {
-  padding: 20px;
-  border-bottom: 1px solid #e2e8f0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 15px;
-  align-items: center;
-  background-color: #ffffff;
+  padding: 20px; border-bottom: 1px solid #e2e8f0; display: flex;
+  flex-wrap: wrap; gap: 15px; align-items: center; background-color: #ffffff;
 }
 
 .search-box { position: relative; width: 250px; }
 .search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
 .search-box input {
   width: 100%; padding: 10px 10px 10px 40px; border: 1px solid #e2e8f0;
-  border-radius: 8px; font-size: 0.9rem; outline: none; transition: 0.2s;
+  border-radius: 8px; font-size: 0.9rem; outline: none; transition: 0.2s; box-sizing: border-box;
 }
+.search-box input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
 
 .filters-area { display: flex; gap: 10px; flex: 1; }
-
-.filter-select {
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
-  font-size: 0.85rem;
-  color: #475569;
-  outline: none;
-  background-color: #f8fafc;
-  cursor: pointer;
-}
+.filter-select { padding: 8px 12px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 0.85rem; color: #475569; outline: none; background-color: #f8fafc; cursor: pointer; }
+.filter-select:focus { border-color: #3b82f6; }
 
 .table-stats { font-size: 0.85rem; font-weight: 600; color: #64748b; background: #f1f5f9; padding: 6px 12px; border-radius: 20px; }
-
 .table-card { background: white; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03); overflow: hidden; }
-.table-scroll { max-height: 450px; overflow-y: auto; }
-.table-scroll::-webkit-scrollbar { width: 6px; }
-.table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
 
-.modern-table { width: 100%; border-collapse: collapse; text-align: left; }
-.modern-table th { background: #f8fafc; color: #64748b; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; padding: 15px 20px; border-bottom: 1px solid #e2e8f0; }
-.modern-table td { padding: 15px 20px; border-bottom: 1px solid #f1f5f9; color: #334155; font-size: 0.95rem; }
-.modern-table tbody tr:hover { background: #f8fafc; }
+/* Scroll nativo optimizado */
+.table-scroll { max-height: 450px; overflow-y: auto; position: relative; will-change: transform; -webkit-overflow-scrolling: touch; }
+.table-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+.table-scroll::-webkit-scrollbar-track { background: transparent; }
+.table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; border: 3px solid #ffffff; }
+.table-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
+/* Tabla principal */
+.modern-table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; }
+.modern-table th { 
+  position: sticky; top: 0; z-index: 10; background: #f8fafc; color: #64748b; 
+  font-size: 0.8rem; font-weight: 700; text-transform: uppercase; padding: 15px 20px; 
+  border-bottom: none; box-shadow: inset 0 -1px 0 #e2e8f0; 
+}
+
+/* 🔥 MAGIA DE ALINEACIÓN EQUITATIVA 🔥 */
+/* Obligamos a la tabla a repartir el espacio en partes proporcionadas */
+.modern-table th:nth-child(1) { width: 20%; } /* Letra de Grupo */
+.modern-table th:nth-child(2) { width: 25%; } /* Generación */
+.modern-table th:nth-child(3) { width: 15%; } /* Turno */
+.modern-table th:nth-child(4) { width: 25%; } /* Alumnos Activos */
+.modern-table th:nth-child(5) { width: 15%; } /* Acciones */
+
+.modern-table td { padding: 15px 20px; border-bottom: 1px solid #f1f5f9; color: #334155; font-size: 0.95rem; white-space: nowrap; }
+.modern-table tbody tr:hover td { background: #f8fafc; }
+
+.text-center { text-align: center; }
+.text-right { text-align: right; }
 .font-bold { font-weight: 700; }
 .text-blue { color: #2563eb; }
 
 .badge { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
 .badge-evening { background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; }
 
-.stat-badge { padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.stat-badge { padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .stat-neutral { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
 
 .btn-icon { background: none; border: none; color: #94a3b8; font-size: 1rem; cursor: pointer; padding: 5px 10px; transition: color 0.2s; }
 .btn-icon:hover { color: #2563eb; }
 
+.empty-table { text-align: center; padding: 60px; color: #94a3b8; border-bottom: none; }
+.empty-table i { font-size: 2.5rem; margin-bottom: 15px; color: #cbd5e1; }
+
 .modal-backdrop { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px); display: flex; justify-content: center; align-items: center; z-index: 2000; }
 .modal-box { background: white; border-radius: 16px; width: 100%; max-width: 500px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
 .modal-header { padding: 20px 24px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+.modal-header h2 { margin: 0; font-size: 1.25rem; color: #0f172a; }
 .modal-body { padding: 24px; }
 .form-group { margin-bottom: 15px; }
 .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 8px; }
 .form-control { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; box-sizing: border-box; }
+.form-control:focus { outline: none; border-color: #3b82f6; }
 .form-row { display: flex; gap: 15px; }
 .modal-footer { padding: 16px 24px; background: #f8fafc; border-top: 1px solid #e2e8f0; border-radius: 0 0 16px 16px; display: flex; justify-content: flex-end; gap: 12px; }
 
-/* =========================================
-   ✅ NUEVOS ESTILOS AGREGADOS AQUÍ 
-   ========================================= */
-
-/* 1. Botón de cierre para evitar la "X" doble de Bootstrap */
-.btn-modal-close {
-  background: transparent; 
-  border: none; 
-  color: #64748b;
-  font-size: 1.2rem;
-  cursor: pointer;
-  padding: 5px;
-}
+/* Botón de cierre modal y Alertas */
+.btn-modal-close { background: transparent; border: none; color: #64748b; font-size: 1.2rem; cursor: pointer; padding: 5px; }
 .btn-modal-close:hover { color: #ef4444; }
+.alert-box { background-color: #fef2f2; color: #b91c1c; border: 1px solid #fee2e2; margin: 15px 24px 0 24px; padding: 10px 15px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
 
-/* 2. Estilo de la advertencia si faltan datos o hay repetidos */
-.alert-box {
-  background-color: #fef2f2;
-  color: #b91c1c;
-  border: 1px solid #fee2e2;
-  margin: 15px 24px 0 24px;
-  padding: 10px 15px;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 10px;
+/* Responsive */
+@media screen and (max-width: 768px) {
+  .page-wrapper { padding: 15px; }
+  .page-header { flex-direction: column; align-items: flex-start; gap: 15px; }
+  .btn-primary { width: 100%; justify-content: center; }
+  .table-toolbar { flex-direction: column; gap: 15px; align-items: stretch; }
+  .filters-area { flex-direction: column; }
+  .search-box, .filter-select { width: 100%; }
+  .table-stats { text-align: center; }
+  .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 }

@@ -1,4 +1,150 @@
 <div class="page-wrapper">
+  <div class="page-header">
+    <div class="header-titles">
+      <h1>Configuración de Ciclos y Grupos</h1>
+      <p>Administra los ciclos escolares y grupos de la institución</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-primary" (click)="abrirModalNuevo()">
+        <i class="fa-solid fa-plus"></i> Nuevo Registro
+      </button>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-toolbar">
+      
+      <div class="filters-container">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" placeholder="Buscar por ciclo..." [(ngModel)]="textoBusqueda">
+        </div>
+        
+        <select class="filter-select" [(ngModel)]="filtroGrupo">
+          <option value="">Todos los Grupos</option>
+          <option value="A">Mostrar Grupo A</option>
+          <option value="B">Mostrar Grupo B</option>
+        </select>
+      </div>
+
+      <div class="table-stats">
+        <span>Total: {{ datosFiltrados.length }}</span>
+      </div>
+    </div>
+
+    <div class="table-scroll table-responsive">
+      <table class="modern-table">
+        <thead>
+          <tr>
+            <th>Generación y Grupo</th>
+            <th class="text-center">Estadística de Alumnos</th>
+            <th>Fecha de Inicio</th>
+            <th>Fecha de Fin</th>
+            <th>Estado</th>
+            <th class="text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (cargando) {
+            <tr>
+              <td colspan="6" class="empty-table">
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                <p>Cargando datos desde la base de datos...</p>
+              </td>
+            </tr>
+          } @else {
+            @for (gen of datosFiltrados; track gen.id_grupo) {
+              <tr>
+                <td class="font-bold">{{ gen.nombre_generacion }} - Grupo {{ gen.nombre_grupo }}</td>
+                <td class="text-center">
+                  <div class="stats-group">
+                    <span class="stat-badge stat-active" title="Alumnos Activos">
+                      <i class="fa-solid fa-user-check"></i> {{ gen.activos || 0 }}
+                    </span>
+                    <span class="stat-badge stat-inactive" title="Bajas Definitivas">
+                      <i class="fa-solid fa-user-minus"></i> {{ gen.bajas || 0 }}
+                    </span>
+                  </div>
+                </td>
+                <td>{{ gen.fecha_inicio | date:'dd/MM/yyyy' }}</td>
+                <td>{{ gen.fecha_fin | date:'dd/MM/yyyy' }}</td>
+                <td>
+                  <span class="badge" [class.badge-active]="gen.estado === 'ACTIVA'" [class.badge-closed]="gen.estado === 'CERRADA'">
+                    {{ gen.estado }}
+                  </span>
+                </td>
+                <td class="actions-col text-right">
+                  <button class="btn-icon" title="Ver Alumnos" routerLink="/admin/alumnos" [queryParams]="{ generacion: gen.id_generacion }">
+                    <i class="fa-solid fa-users-viewfinder" style="color: #8b5cf6;"></i>
+                  </button>
+                  <button class="btn-icon" title="Editar" (click)="abrirModalEditar(gen)">
+                    <i class="fa-solid fa-pen"></i>
+                  </button>
+                  <button class="btn-icon" [title]="gen.estado === 'ACTIVA' ? 'Cerrar Ciclo' : 'Reabrir Ciclo'" (click)="cambiarEstado(gen)">
+                    <i class="fa-solid fa-power-off" [style.color]="gen.estado === 'ACTIVA' ? '#ef4444' : '#10b981'"></i>
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-table">
+                  <i class="fa-solid fa-folder-open"></i>
+                  <p>No se encontraron registros.</p>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @if (mostrarModal) {
+    <div class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2>{{ modoEdicion ? 'Editar' : 'Registrar' }} Ciclo y Grupo</h2>
+          <button class="btn-close" (click)="cerrarModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group" style="flex: 2;">
+              <label>Ciclo (Ej. 2025-2028) *</label>
+              <input type="text" class="form-control" [(ngModel)]="nuevoRegistro.nombre_generacion" placeholder="2025-2028">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>Grupo *</label>
+              <select class="form-control" [(ngModel)]="nuevoRegistro.nombre_grupo">
+                <option value="A">A</option>
+                <option value="B">B</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label>Fecha de Inicio *</label>
+              <input type="date" class="form-control" [(ngModel)]="nuevoRegistro.fecha_inicio">
+            </div>
+            <div class="form-group">
+              <label>Fecha de Fin *</label>
+              <input type="date" class="form-control" [(ngModel)]="nuevoRegistro.fecha_fin">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-secondary" (click)="cerrarModal()">Cancelar</button>
+          <button class="btn-primary" (click)="guardarRegistro()" [disabled]="!formularioValido" [class.btn-disabled]="!formularioValido">
+            Guardar Registro
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+<!-- <div class="page-wrapper">
   
   <div class="page-header">
     <div class="header-titles">
@@ -125,4 +271,4 @@
       </div>
     </div>
   }
-</div>
+</div> -->

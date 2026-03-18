@@ -6,21 +6,19 @@
       <p>Gestión de inscripciones y trayectoria académica</p>
     </div>
     <div class="header-actions">
-      @if (filtroGeneracion !== 0) {
-        
+      @if (filtroGeneracion != 0) {
         @if (hayAlumnosSeleccionados) {
-          <div class="promo-tool-box animate-in">
+          <div class="promo-tool-box">
             <span class="promo-txt">Promover a:</span>
             <select class="mini-select" [(ngModel)]="semestreDestino">
               @for (s of [1,2,3,4,5,6]; track s) { <option [value]="s">Semestre {{s}}</option> }
               <option [value]="7">EGRESADO</option>
             </select>
-            <button class="btn-promo-execute" (click)="confirmarPromocion()" [disabled]="cargando">
+            <button class="btn-promo-execute" (click)="abrirModalPromover()" [disabled]="cargando">
               <i class="fa-solid fa-person-circle-check"></i> Enviar ({{ totalSeleccionados }})
             </button>
           </div>
         }
-
         <button class="btn-primary" (click)="abrirModalNuevo()">
           <i class="fa-solid fa-user-plus"></i> Inscribir Alumno
         </button>
@@ -30,23 +28,40 @@
 
   <div class="table-card">
     <div class="table-toolbar">
-      <div class="filter-main">
-        <label>Generación:</label>
-        <select class="main-select" [(ngModel)]="filtroGeneracion">
-          <option [value]="0">-- Selecciona ciclo --</option>
-          @for (gen of listaGeneraciones; track gen.id) { <option [value]="gen.id">{{ gen.nombre }}</option> }
-        </select>
-      </div>
       
-      @if (filtroGeneracion !== 0) {
+      <div class="filter-flex-row" style="display: flex; gap: 20px; align-items: center;">
+        
+        <div class="filter-main">
+          <label>Generación:</label>
+          <select class="main-select" [(ngModel)]="filtroGeneracion" (change)="alCambiarGeneracion()">
+            <option value="0">-- Selecciona ciclo --</option>
+            @for (gen of listaGeneraciones; track gen.id) { <option [value]="gen.id">{{ gen.nombre }}</option> }
+          </select>
+        </div>
+
+        @if (filtroGeneracion != 0) {
+          <div class="filter-main animate-in">
+            <label>Grupo:</label>
+            <select class="main-select" [(ngModel)]="filtroGrupo">
+              <option value="0">-- Todos los grupos --</option>
+              @for (g of gruposFiltroMain; track g.id_grupo) { 
+                <option [value]="g.id_grupo">Grupo {{ g.nombre_grupo }}</option> 
+              }
+            </select>
+          </div>
+        }
+
+      </div>
+
+      @if (filtroGeneracion != 0) {
         <div class="search-box">
           <i class="fa-solid fa-magnifying-glass search-icon"></i>
-          <input type="text" placeholder="Buscar alumno..." [(ngModel)]="textoBusqueda">
+          <input type="text" placeholder="Buscar por nombre o matrícula..." [(ngModel)]="textoBusqueda">
         </div>
       }
     </div>
 
-    @if (filtroGeneracion !== 0) {
+    @if (filtroGeneracion != 0) {
       <div class="tabs-container">
         @for (sem of semestresVisibles; track sem) {
           <button class="tab-btn" [class.active]="semestreActivo === sem" (click)="cambiarSemestre(sem)">
@@ -55,60 +70,52 @@
         }
       </div>
 
-      <div class="table-scroll">
+      <div class="table-scroll table-responsive">
         <table class="modern-table">
           <thead>
             <tr>
-              <th style="width: 50px; text-align: center;"><input type="checkbox" (change)="seleccionarTodos($event)" class="custom-checkbox"></th>
+              <th style="width: 45px;"></th>
               <th>Matrícula</th>
               <th>Nombre Completo</th> 
               <th>Grupo</th>
               <th>Estatus</th>
-              <th class="text-right">Acciones</th>
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
             @for (alumno of alumnosFiltrados; track alumno.matricula) {
               <tr [class.row-selected]="alumno.seleccionado">
-                <td style="text-align: center;"><input type="checkbox" [(ngModel)]="alumno.seleccionado" class="custom-checkbox"></td>
+                <td><input type="checkbox" [(ngModel)]="alumno.seleccionado" class="custom-checkbox"></td>
                 <td class="font-bold text-blue">{{ alumno.matricula }}</td>
-                <td class="font-medium">{{ alumno.nombre }} {{ alumno.apellido }}</td> 
+                
+                <td class="font-medium">
+                  {{ alumno.apellido }} {{ alumno.nombre }}
+                </td> 
+
                 <td><span class="stat-badge">Grupo {{ alumno.nombre_grupo || 'S/G' }}</span></td>
                 <td>
-                  <span class="badge" 
-                        [class.badge-active]="alumno.estatus === 'ACTIVO'"
-                        [class.badge-baja]="alumno.estatus === 'BAJA'"
-                        [class.badge-egresado]="alumno.estatus === 'EGRESADO'">
+                  <span class="badge" [class.badge-active]="alumno.estatus === 'ACTIVO'" [class.badge-baja]="alumno.estatus === 'BAJA'" [class.badge-egresado]="alumno.estatus === 'EGRESADO'">
                     {{ alumno.estatus }}
                   </span>
                 </td>
-                <td class="text-right">
+                <td>
                   <div class="actions-group">
-                    <button class="btn-action-icon btn-edit" (click)="abrirModalEditar(alumno)" title="Editar">
-                      <i class="fa-solid fa-pen"></i>
-                    </button>
-                    <button class="btn-action-icon btn-delete" (click)="eliminarAlumno(alumno.matricula)" title="Eliminar Alumno">
-                      <i class="fa-solid fa-trash-can"></i>
-                    </button>
+                    <button class="btn-action-icon btn-edit" (click)="abrirModalEditar(alumno)" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn-action-icon btn-delete" (click)="abrirModalEliminar(alumno.matricula)" title="Eliminar"><i class="fa-solid fa-trash-can"></i></button>
                   </div>
                 </td>
               </tr>
             } @empty {
-              <tr>
-                <td colspan="6" class="empty-table">
-                  <i class="fa-solid fa-users-slash"></i>
-                  <p>Sin alumnos en esta etapa.</p>
-                </td>
-              </tr>
+              <tr><td colspan="6" class="empty-table"><i class="fa-solid fa-users-slash"></i><p>Sin resultados.</p></td></tr>
             }
           </tbody>
         </table>
       </div>
     } @else {
-      <div class="no-selection-state">
-        <i class="fa-solid fa-users-viewfinder"></i>
-        <h3>Consulta de Trayectoria</h3>
-        <p>Selecciona una generación para ver el avance escolar.</p>
+      <div class="empty-dashboard-state">
+        <div class="empty-icon-wrapper"><i class="fa-solid fa-users-viewfinder"></i></div>
+        <h3>Directorio Académico</h3>
+        <p>Selecciona un ciclo para gestionar los alumnos.</p>
       </div>
     }
   </div>
@@ -120,30 +127,43 @@
           <h2><i class="fa-solid fa-user-plus"></i> Inscribir Alumno</h2>
           <button class="custom-close-btn" (click)="cerrarModal()"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        @if (mensajeAlerta) { <div class="alert-box" [class.alert-box-success]="tipoAlerta === 'success'"><span>{{ mensajeAlerta }}</span></div> }
+        @if (mensajeAlerta) { <div class="alert-box"><span>{{ mensajeAlerta }}</span></div> }
         <div class="modal-body">
-          <div class="form-group"><label>Matrícula</label><input type="text" class="form-control" [(ngModel)]="nuevoAlumno.matricula"></div>
-          <div class="form-row mt-3" style="display: flex; gap: 15px;">
-            <div class="form-group" style="flex: 1;"><label>Nombre</label><input type="text" class="form-control" [(ngModel)]="nuevoAlumno.nombre"></div>
-            <div class="form-group" style="flex: 1;"><label>Apellidos</label><input type="text" class="form-control" [(ngModel)]="nuevoAlumno.apellido"></div>
+          <div class="form-group">
+            <label>Matrícula</label>
+            <input type="text" class="form-control" [ngModel]="nuevoAlumno.matricula" (keydown)="validarNumeros($event)" (ngModelChange)="nuevoAlumno.matricula = formatearNumeros($event)">
+            @if (alertaMatricula) { <span class="error-hint">Solo números</span> }
           </div>
-          <div class="form-row mt-3" style="display: flex; gap: 15px;">
+          <div style="display: flex; gap: 15px;">
+            <div class="form-group" style="flex: 1;">
+              <label>Nombre(s)</label>
+              <input type="text" class="form-control" [ngModel]="nuevoAlumno.nombre" (keydown)="validarLetras($event, 'nombre')" (ngModelChange)="nuevoAlumno.nombre = formatearLetras($event)">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>Apellidos</label>
+              <input type="text" class="form-control" [ngModel]="nuevoAlumno.apellido" (keydown)="validarLetras($event, 'apellido')" (ngModelChange)="nuevoAlumno.apellido = formatearLetras($event)">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Fecha de Nacimiento</label>
+            <input type="date" class="form-control" [(ngModel)]="nuevoAlumno.fecha_nacimiento">
+          </div>
+          <div style="display: flex; gap: 15px;">
             <div class="form-group" style="flex: 1;"><label>Generación</label>
               <select class="form-control" [(ngModel)]="nuevoAlumno.id_generacion">
+                <option [ngValue]="null">-- Selecciona --</option>
                 @for (gen of listaGeneraciones; track gen.id) { <option [value]="gen.id">{{ gen.nombre }}</option> }
               </select>
             </div>
             <div class="form-group" style="flex: 1;"><label>Grupo</label>
-              <select class="form-control" [(ngModel)]="nuevoAlumno.id_grupo">
-                @for (grupo of listaGrupos; track grupo.id_grupo) { <option [value]="grupo.id_grupo">Grupo {{ grupo.nombre_grupo }}</option> }
+              <select class="form-control" [(ngModel)]="nuevoAlumno.id_grupo" [disabled]="!nuevoAlumno.id_generacion">
+                <option [ngValue]="null">-- Letra --</option>
+                @for (grupo of gruposFiltradosModal; track grupo.id_grupo) { <option [value]="grupo.id_grupo">Grupo {{ grupo.nombre_grupo }}</option> }
               </select>
             </div>
           </div>
         </div>
-        <div class="modal-footer">
-          <button class="btn-secondary" (click)="cerrarModal()">Cancelar</button>
-          <button class="btn-primary" (click)="registrarAlumno()">Inscribir</button>
-        </div>
+        <div class="modal-footer"><button class="btn-secondary" (click)="cerrarModal()">Cancelar</button><button class="btn-primary" (click)="registrarAlumno()">Inscribir</button></div>
       </div>
     </div>
   }
@@ -152,58 +172,71 @@
     <div class="modal-backdrop">
       <div class="modal-box">
         <div class="modal-header">
-          <h2><i class="fa-solid fa-pen-to-square"></i> Editar: {{ alumnoAEditar?.nombre }}</h2>
+          <h2><i class="fa-solid fa-pen-to-square"></i> Editar: {{ alumnoAEditar?.apellido }} {{ alumnoAEditar?.nombre }}</h2>
           <button class="custom-close-btn" (click)="cerrarModalEditar()"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        @if (mensajeAlerta) { <div class="alert-box" [class.alert-box-success]="tipoAlerta === 'success'"><span>{{ mensajeAlerta }}</span></div> }
         <div class="modal-body">
-          
-         <div class="form-group">
-            <label>Matrícula (Identificador único)</label>
-            <div style="position: relative;">
-              <i class="fa-solid fa-lock" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
-              
-              <input type="text" class="form-control" [(ngModel)]="alumnoAEditar.matricula" disabled 
-                     style="background-color: #f8fafc; color: #94a3b8; cursor: not-allowed; padding-left: 40px; border: 1.5px solid #e2e8f0; font-weight: 700;">
+          <div class="form-group"><label>Matrícula</label><input type="text" class="form-control" [(ngModel)]="alumnoAEditar.matricula" disabled></div>
+          <div style="display: flex; gap: 15px;">
+            <div class="form-group" style="flex: 1;"><label>Nombre(s)</label>
+              <input type="text" class="form-control" [ngModel]="alumnoAEditar.nombre" (keydown)="validarLetras($event, 'nombre')" (ngModelChange)="alumnoAEditar.nombre = formatearLetras($event)">
+            </div>
+            <div class="form-group" style="flex: 1;"><label>Apellidos</label>
+              <input type="text" class="form-control" [ngModel]="alumnoAEditar.apellido" (keydown)="validarLetras($event, 'apellido')" (ngModelChange)="alumnoAEditar.apellido = formatearLetras($event)">
             </div>
           </div>
-          
-          <div class="form-row mt-3" style="display: flex; gap: 15px;">
-            <div class="form-group" style="flex: 1;">
-              <label>Nombre</label>
-              <input type="text" class="form-control" [(ngModel)]="alumnoAEditar.nombre">
-            </div>
-            <div class="form-group" style="flex: 1;">
-              <label>Apellidos</label>
-              <input type="text" class="form-control" [(ngModel)]="alumnoAEditar.apellido">
-            </div>
-          </div>
-
-          <hr style="margin: 20px 0; border: 0; border-top: 1px dashed #cbd5e1;">
-
-          <div class="form-group"><label>Estatus Académico</label>
+          <hr>
+          <div class="form-group"><label>Estatus</label>
             <select class="form-control" [(ngModel)]="alumnoAEditar.estatus">
-              <option value="ACTIVO">ACTIVO</option><option value="BAJA">BAJA</option><option value="SUSPENDIDO">SUSPENDIDO</option><option value="EGRESADO">EGRESADO</option>
+              <option value="ACTIVO">ACTIVO</option><option value="BAJA">BAJA</option><option value="EGRESADO">EGRESADO</option>
             </select>
           </div>
-          <div class="form-row mt-3" style="display: flex; gap: 15px;">
-            <div class="form-group" style="flex: 1;"><label>Semestre Actual</label>
+          <div style="display: flex; gap: 15px;">
+            <div class="form-group" style="flex: 1;"><label>Semestre</label>
               <select class="form-control" [(ngModel)]="alumnoAEditar.semestre_actual">
                 @for (s of [1,2,3,4,5,6]; track s) { <option [value]="s">Semestre {{ s }}</option> }
               </select>
             </div>
-            <div class="form-group" style="flex: 1;"><label>Asignar Grupo</label>
+            <div class="form-group" style="flex: 1;"><label>Grupo</label>
               <select class="form-control" [(ngModel)]="alumnoAEditar.id_grupo">
                 <option [ngValue]="null">Sin Grupo</option>
-                @for (g of listaGrupos; track g.id_grupo) { <option [value]="g.id_grupo">Grupo {{ g.nombre_grupo }}</option> }
+                @for (g of gruposEdicionFiltrados; track g.id_grupo) { <option [value]="g.id_grupo">Grupo {{ g.nombre_grupo }}</option> }
               </select>
             </div>
           </div>
         </div>
-        
-        <div class="modal-footer">
-          <button class="btn-secondary" (click)="cerrarModalEditar()">Cancelar</button>
-          <button class="btn-primary" (click)="actualizarTrayectoria()">Guardar Cambios</button>
+        <div class="modal-footer"><button class="btn-secondary" (click)="cerrarModalEditar()">Cancelar</button><button class="btn-primary" (click)="actualizarTrayectoria()">Guardar</button></div>
+      </div>
+    </div>
+  }
+
+  @if (mostrarModalEliminar) {
+    <div class="modal-backdrop">
+      <div class="modal-box modal-confirm">
+        <div class="modal-body">
+          <div class="delete-icon-wrapper"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <h2>¿Eliminar alumno?</h2>
+          <p>Se borrará al alumno con matrícula <strong>{{ matriculaAEliminar }}</strong>.</p>
+        </div>
+        <div class="modal-footer footer-confirm">
+          <button class="btn-secondary" (click)="cerrarModalEliminar()">Cancelar</button>
+          <button class="btn-danger" (click)="confirmarEliminacion()" [disabled]="cargando">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (mostrarModalPromover) {
+    <div class="modal-backdrop">
+      <div class="modal-box modal-confirm">
+        <div class="modal-body">
+          <div class="promo-confirm-icon"><i class="fa-solid fa-person-arrow-up-from-line"></i></div>
+          <h2>Confirmar Promoción</h2>
+          <p>Vas a promover a <strong>{{ totalSeleccionados }}</strong> alumnos al <strong>Semestre {{ semestreDestino }}</strong>.</p>
+        </div>
+        <div class="modal-footer footer-confirm">
+          <button class="btn-secondary" (click)="cerrarModalPromover()">Revisar</button>
+          <button class="btn-primary" (click)="confirmarPromocion()" [disabled]="cargando">Confirmar</button>
         </div>
       </div>
     </div>

@@ -1,48 +1,58 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { StatCardComponent } from '../../../shared/stat-card/stat-card';
-import { StudentCardComponent } from '../../../shared/student-card/student-card';
-import { Alumno } from '../../../core/models/alumno.model';
-import { DataService } from '../../../core/services/data.service';
+import { environment } from '../../../../environments/environment';
+import { Chart, registerables } from 'chart.js';
+
+Chart.register(...registerables);
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, StatCardComponent, StudentCardComponent],
+  imports: [CommonModule, StatCardComponent], 
   templateUrl: './dashboard.html',
   styleUrls: ['./dashboard.css']
 })
 export class DashboardComponent implements OnInit {
   
-  alumnosConAdeudo: any[] = []; // Solo los top 5 para las alertas
-  
+  private http = inject(HttpClient);
+  private apiUrl = `${environment.apiUrl}/dashboard/admin`;
+
   totalAlumnos: number = 0;
   conAdeudo: number = 0;
   alCorriente: number = 0;
+  
+  resumenGrupos: any[] = [];
+  totalGeneraciones: number = 0;
+  
   cargando: boolean = true; 
-
-  constructor(private dataService: DataService) {}
+  chart: any; 
 
   ngOnInit() {
     this.cargarResumen();
   }
 
   cargarResumen() {
-    this.cargando = true; // Para que el botón gire cada vez que le das clic
+    this.cargando = true; 
     
-    this.dataService.getDatosDashboard().subscribe({
+    this.http.get<any>(this.apiUrl).subscribe({
       next: (data: any) => {
-        // 🔥 EL CHIVATO: Esto imprimirá en la consola (F12) exactamente lo que manda Flask
-        console.log("Datos del Dashboard recibidos:", data);
-
-        // 🛡️ BLINDAJE: Si Flask manda un array directo, lo tomamos. Si manda un objeto {alumnos: []}, también.
-        const listaAlumnos = Array.isArray(data) ? data : (data.alumnos || []);
+        const listaAlumnos = data.alumnos || [];
+        const listaGrupos = data.grupos || [];
+        const listaGeneraciones = data.generaciones || [];
         
-        if (listaAlumnos.length > 0) {
-          this.procesarMetricas(listaAlumnos);
-        } else {
-          console.warn("La lista de alumnos llegó vacía.");
-        }
+        this.procesarMetricas(listaAlumnos);
+        this.procesarAcademico(listaGrupos, listaGeneraciones);
+        
+        // 🛡️ EL PARACAÍDAS: Si Flask no manda los meses, ponemos unos por defecto para que no se vea en blanco
+        const mesesPorDefecto = ['Oct', 'Nov', 'Dic', 'Ene', 'Feb', 'Mar'];
+        const datosGrafica = data.grafica || {};
+        
+        const etiquetas = (datosGrafica.labels && datosGrafica.labels.length > 0) ? datosGrafica.labels : mesesPorDefecto;
+        const valores = (datosGrafica.ingresos && datosGrafica.ingresos.length > 0) ? datosGrafica.ingresos : [0, 0, 0, 0, 0, 0];
+
+        this.renderizarGrafica(etiquetas, valores);
         
         this.cargando = false;
       },
@@ -54,78 +64,63 @@ export class DashboardComponent implements OnInit {
   }
 
   private procesarMetricas(alumnos: any[]) {
-    // 1. Filtramos solo los activos
     const activos = alumnos.filter(a => a.estatus === 'ACTIVO');
     this.totalAlumnos = activos.length;
     
-    // 2. Separamos los deudores (Blindado por si Flask manda tieneAdeudo o tiene_adeudo)
     const deudores = activos.filter(a => a.tieneAdeudo === true || a.tiene_adeudo === true);
     this.conAdeudo = deudores.length;
     
-    // 3. Los que van al día
     this.alCorriente = this.totalAlumnos - this.conAdeudo;
-
-    // 4. Tomamos solo los primeros 5 adeudos para el panel de alertas rápido
-    this.alumnosConAdeudo = deudores.slice(0, 5);
-  }
-}
-/* import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { StatCardComponent } from '../../../shared/stat-card/stat-card';
-import { StudentCardComponent } from '../../../shared/student-card/student-card';
-import { Alumno } from '../../../core/models/alumno.model';
-import { DataService } from '../../../core/services/data.service';
-
-@Component({
-  selector: 'app-dashboard',
-  standalone: true,
-  imports: [CommonModule, StatCardComponent, StudentCardComponent],
-  templateUrl: './dashboard.html',
-  styleUrls: ['./dashboard.css']
-})
-export class DashboardComponent implements OnInit {
-  
-  alumnosConAdeudo: Alumno[] = []; // Solo los top 5 para las alertas
-  
-  totalAlumnos: number = 0;
-  conAdeudo: number = 0;
-  alCorriente: number = 0;
-  cargando: boolean = true; // Para mostrar un estado de carga si tu base de datos tarda
-
-  constructor(private dataService: DataService) {}
-
-  ngOnInit() {
-    this.cargarResumen();
   }
 
-  cargarResumen() {
-    this.dataService.getDatosDashboard().subscribe({
-      next: (data) => {
-        if (data && data.alumnos) {
-          this.procesarMetricas(data.alumnos);
-        }
-        this.cargando = false;
+  private procesarAcademico(grupos: any[], generaciones: any[]) {
+    this.totalGeneraciones = generaciones.length;
+    this.resumenGrupos = grupos.slice(0, 5); 
+  }
+
+  renderizarGrafica(etiquetas: string[], valores: number[]) {
+    const canvas = document.getElementById('ingresosChart') as HTMLCanvasElement;
+    if (!canvas) return;
+
+    if (this.chart) {
+      this.chart.destroy();
+    }
+
+    this.chart = new Chart(canvas, {
+      type: 'bar', 
+      data: {
+        labels: etiquetas, 
+        datasets: [{
+          label: 'Ingresos Cobrados ($ MXN)',
+          data: valores, 
+          backgroundColor: '#3b82f6', 
+          borderRadius: 6, 
+        }]
       },
-      error: (error) => {
-        console.error('Error al conectar con el servidor:', error);
-        this.cargando = false;
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false } 
+        },
+        scales: {
+          y: { 
+            beginAtZero: true,
+            suggestedMax: 25000, // 🔥 Obliga a la gráfica a llegar al menos a 25,000 aunque esté en ceros
+            // 🔥 AQUÍ LE DECIMOS QUE VAYA DE 5 EN 5
+            ticks: {
+              stepSize: 5000, 
+              callback: function(value) {
+                return '$' + value.toLocaleString();
+              }
+            },
+            grid: { color: '#f1f5f9' }
+          },
+          x: {
+            grid: { display: false } 
+          }
+        }
       }
     });
   }
-
-  private procesarMetricas(alumnos: Alumno[]) {
-    // 1. Filtramos solo los activos
-    const activos = alumnos.filter(a => a.estatus === 'ACTIVO');
-    this.totalAlumnos = activos.length;
-    
-    // 2. Separamos los deudores
-    const deudores = activos.filter(a => a.tieneAdeudo);
-    this.conAdeudo = deudores.length;
-    
-    // 3. Los que van al día
-    this.alCorriente = this.totalAlumnos - this.conAdeudo;
-
-    // 4. Tomamos solo los primeros 5 adeudos para el panel de alertas rápido
-    this.alumnosConAdeudo = deudores.slice(0, 5);
-  }
-} */
+}

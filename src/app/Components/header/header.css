@@ -1,7 +1,11 @@
 :host {
   display: block;
-  position: relative;
-  z-index: 999999;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: white;
+  border-bottom: 1px solid #e2e8f0;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.03);
 }
 
 .header-container {
