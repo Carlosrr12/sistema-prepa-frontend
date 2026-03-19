@@ -1,0 +1,162 @@
+/* --- Fondo y Contenedor --- */
+.container-fluid {
+    background-color: #f4f7f9;
+    min-height: 100vh;
+    padding-top: 1rem;
+    padding-bottom: 2rem;
+}
+
+/* --- Título Impactante --- */
+.h2 {
+    letter-spacing: -0.5px;
+}
+
+/* --- Tarjetas Estáticas --- */
+.card {
+    border-radius: 15px;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05) !important;
+}
+
+/* --- Dashboard (Iconos y Círculos) --- */
+.rounded-circle {
+    min-width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.rounded-circle i {
+    font-size: 1.2rem;
+}
+
+/* =========================================
+   MEJORAS DE LEGIBILIDAD
+   ========================================= */
+
+.form-label.small {
+    font-size: 0.9rem !important; 
+    color: #495057 !important;
+    letter-spacing: 0.3px;
+    margin-bottom: 0.3rem;
+}
+
+.form-control-sm, .form-select-sm {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    height: 42px; 
+    font-size: 0.95rem !important; 
+    padding-left: 12px;
+}
+
+.form-control-sm:focus, .form-select-sm:focus {
+    background-color: #ffffff !important;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.card-body p.text-muted {
+    font-size: 0.95rem !important;
+    line-height: 1.5;
+}
+
+.card-body h5 {
+    font-size: 1.25rem;
+}
+
+/* --- Botones --- */
+.btn {
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.85rem !important;
+    padding: 0.8rem 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+@media (min-width: 992px) {
+    .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1) !important;
+    }
+}
+
+/* =========================================
+   ESTILOS DE LA ALERTA FLOTANTE (TOAST)
+   ========================================= */
+.custom-toast {
+    position: fixed;
+    top: 25px;
+    right: 25px;
+    background-color: #ffffff;
+    border-left: 5px solid #dc3545;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    z-index: 1050;
+    min-width: 320px;
+    max-width: 400px;
+    
+    transform: translateX(150%);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.custom-toast.show {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.toast-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+}
+/* =========================================
+   BOTÓN DE CERRAR "X" (EFECTO ROJO)
+   ========================================= */
+.btn-close-custom {
+    background: transparent;
+    border: none;
+    color: #adb5bd; /* Gris neutro por defecto */
+    font-size: 1.25rem; /* Tamaño de la X */
+    cursor: pointer;
+    padding: 0.2rem 0.5rem;
+    transition: all 0.2s ease-in-out;
+}
+
+/* Efecto al pasar el mouse y al hacer clic */
+.btn-close-custom:hover, 
+.btn-close-custom:active {
+    color: #dc3545 !important; /* Se pone Rojo (Danger) */
+    transform: scale(1.15); /* Crece un poquito para dar sensación de clic */
+    outline: none;
+}
+/* --- Ajuste Responsivo --- */
+@media (max-width: 576px) {
+    .h2 { font-size: 1.5rem; }
+    
+    .d-grid.gap-2.d-sm-flex {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .btn { 
+        width: 100%; 
+        transform: none !important; 
+    }
+
+    .p-4 {
+        padding: 1.25rem !important;
+    }
+    
+    .custom-toast {
+        top: 15px;
+        right: 15px;
+        left: 15px;
+        min-width: auto;
+    }
+}

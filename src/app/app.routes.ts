@@ -15,6 +15,9 @@ import { EstructuraPagosComponent } from './Components/pagos/estructura-pagos/es
 import { CajaComponent } from './Components/pagos/caja-admin/caja-admin';
 import { PerfilComponent } from './Components/pagos/perfil/perfil';
 
+// 🚩 1. IMPORTAMOS TU NUEVO COMPONENTE DE REPORTES (Verifica que la ruta coincida con tus carpetas)
+import { Reportes } from './Components/Menu-lateral/reportes/reportes'; 
+
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   
@@ -30,10 +33,12 @@ export const routes: Routes = [
       { path: 'usuarios', component: UsuariosComponent },
       { path: 'alumnos', component: AlumnoComponent },
       { path: 'grupos', component: GruposComponent },
-      { path: 'costos', component: EstructuraPagosComponent }, // Configurar precios por generación
+      { path: 'costos', component: EstructuraPagosComponent }, 
       { path: 'caja', component: CajaComponent },
       { path: 'perfil', component: PerfilComponent },
-                     // Buscar alumno y cobrar
+      
+      // 🚩 2. AGREGAMOS LA RUTA DE REPORTES
+      { path: 'reportes', component: Reportes },
 
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
@@ -46,7 +51,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: { rol: 'ALUMNO' },
     children: [
-      // 💰 EL ESTADO DE CUENTA (Ya lo tenías creado)
+      // 💰 EL ESTADO DE CUENTA
       { path: 'estado-cuenta', component: EstadoCuentaComponent }, 
       { path: '', redirectTo: 'estado-cuenta', pathMatch: 'full' }
     ]
