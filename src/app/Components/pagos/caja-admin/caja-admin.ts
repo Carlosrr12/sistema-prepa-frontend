@@ -1,9 +1,10 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, HostListener, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { RegistrarPagoComponent } from '../registrar-pago/registrar-pago';
 import { environment } from '../../../../environments/environment';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-caja',
@@ -15,26 +16,66 @@ import { environment } from '../../../../environments/environment';
 export class CajaComponent implements OnInit {
 
   private http = inject(HttpClient);
+  private auth = inject(AuthService);
+  private elementRef = inject(ElementRef); 
 
   private apiUrlGeneraciones = `${environment.apiUrl}/generaciones`;
   private apiUrlCaja = `${environment.apiUrl}/caja/alumnos`;
-  private apiUrlGrupos = `${environment.apiUrl}/grupos`; // 🔥 Para cargar los grupos
 
   alumnos: any[] = [];
   alumnoSeleccionado: any = null;
-
   listaGeneraciones: any[] = [];
-  listaGrupos: any[] = []; // 🔥 Lista global de grupos
-
+  gruposDinamicos: string[] = []; 
+  
   filtroGeneracion: number = 0;
-  filtroGrupo: any = 0; // 🔥 Nuevo filtro de grupo
+  filtroGrupo: string = '0'; 
   textoBusqueda: string = '';
-
   cargando: boolean = false;
+  rolActual: string = ''; 
+
+  dropdownGenAbierto: boolean = false;
+  dropdownGrupoAbierto: boolean = false;
+  nombreGenSeleccionada: string = '-- Selecciona Generación --';
+  nombreGrupoSeleccionado: string = '-- Todos los Grupos --';
 
   ngOnInit() {
+    this.rolActual = this.auth.obtenerRol() || '';
     this.cargarGeneraciones();
-    this.cargarGrupos(); // 🔥 Cargamos grupos al iniciar
+    this.buscarAlumnos(); 
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event) {
+    if (!this.elementRef.nativeElement.contains(event.target)) {
+      this.dropdownGenAbierto = false;
+      this.dropdownGrupoAbierto = false;
+    }
+  }
+
+  toggleDropdownGen() {
+    this.dropdownGenAbierto = !this.dropdownGenAbierto;
+    this.dropdownGrupoAbierto = false;
+  }
+
+  toggleDropdownGrupo() {
+    if (this.filtroGeneracion === 0 || this.gruposDinamicos.length === 0) return;
+    this.dropdownGrupoAbierto = !this.dropdownGrupoAbierto;
+    this.dropdownGenAbierto = false;
+  }
+
+  seleccionarGeneracion(id: number, nombre: string) {
+    this.filtroGeneracion = id;
+    this.nombreGenSeleccionada = nombre;
+    this.dropdownGenAbierto = false;
+    this.filtroGrupo = '0';
+    this.nombreGrupoSeleccionado = '-- Todos los Grupos --';
+    this.buscarAlumnos();
+  }
+
+  seleccionarGrupo(valor: string) {
+    this.filtroGrupo = valor;
+    this.nombreGrupoSeleccionado = valor === '0' ? '-- Todos los Grupos --' : 'Grupo ' + valor;
+    this.dropdownGrupoAbierto = false;
   }
 
   cargarGeneraciones() {
@@ -46,64 +87,95 @@ export class CajaComponent implements OnInit {
     });
   }
 
-  cargarGrupos() {
-    this.http.get<any[]>(this.apiUrlGrupos).subscribe({
-      next: (res) => this.listaGrupos = res,
-      error: (err) => console.error("Error cargando grupos", err)
-    });
-  }
-
-  // 🔥 Filtro para mostrar solo los grupos de la generación elegida
-  get gruposFiltroMain() {
-    if (this.filtroGeneracion == 0) return [];
-    return this.listaGrupos.filter(g => g.id_generacion == this.filtroGeneracion);
-  }
-
   buscarAlumnos() {
-    if (this.filtroGeneracion === 0) {
-      this.alumnos = [];
-      return;
+    this.cargando = true;
+    
+    let url = this.apiUrlCaja;
+    if (this.filtroGeneracion != 0) {
+      url += `?generacion=${this.filtroGeneracion}`;
     }
 
-    this.cargando = true;
-    this.filtroGrupo = 0; // Reseteamos grupo al cambiar generación
-
-    this.http.get<any[]>(`${this.apiUrlCaja}?generacion=${this.filtroGeneracion}`)
+    this.http.get<any[]>(url)
       .subscribe({
         next: (res: any[]) => {
-          this.alumnos = res.map(a => {
-            return {
-              ...a,
-              tieneAdeudoReal: a.m_pendientes > 0 
-            };
-          });
+          this.alumnos = res;
+          
+          if (this.filtroGeneracion != 0) {
+            const todosLosGrupos = this.alumnos.map(a => a.grupo).filter(g => g && g !== 'S/G');
+            this.gruposDinamicos = [...new Set(todosLosGrupos)].sort(); 
+          } else {
+            this.gruposDinamicos = [];
+          }
+          
           this.cargando = false;
         },
         error: () => this.cargando = false
       });
   }
 
+  // 🔥 MAGIA APLICADA: Búsqueda inteligente sin importar el orden de las palabras
   get alumnosFiltrados() {
-    // 1. Filtro por búsqueda de texto y por grupo
+    const busqueda = this.textoBusqueda.toLowerCase().trim();
+    const terminos = busqueda ? busqueda.split(/\s+/) : [];
+
     let filtrados = this.alumnos.filter(a => {
-      const busqueda = this.textoBusqueda.toLowerCase().trim();
-      const coincideGrupo = this.filtroGrupo == 0 || a.id_grupo == this.filtroGrupo;
+      const coincideGrupo = this.filtroGrupo === '0' || a.grupo === this.filtroGrupo;
       
+      // Si no hay búsqueda escrita, solo filtramos por grupo
       if (!busqueda) return coincideGrupo;
 
-      return coincideGrupo && (
-        a.nombre.toLowerCase().includes(busqueda) || 
-        a.matricula.includes(this.textoBusqueda)
-      );
-    });
+      // Creamos una cadena con la matrícula y el nombre completo
+      const fullString = `${a.matricula || ''} ${a.nombre || ''}`.toLowerCase();
+      
+      // Verificamos que TODOS los términos escritos estén en la cadena
+      const coincideBusqueda = terminos.every(termino => fullString.includes(termino));
 
-    // 2. 🔥 ORDEN ALFABÉTICO (Asumiendo que el nombre ya viene como Apellido Nombre del backend)
-    // Si no viene así, el sort igual los acomoda alfabéticamente
-    return filtrados.sort((a, b) => a.nombre.localeCompare(b.nombre));
+      return coincideGrupo && coincideBusqueda;
+    });
+    
+    return filtrados.sort((a, b) => (a.nombre || '').trim().localeCompare((b.nombre || '').trim()));
   }
 
   cerrarDetalle() {
     this.alumnoSeleccionado = null;
     this.buscarAlumnos(); 
+  }
+
+  // ✅ MAGIA APLICADA TAMBIÉN AQUÍ PARA AUTOSELECCIONAR EL CONTEXTO
+  autoSeleccionarSiEsUnico() {
+    const busqueda = this.textoBusqueda.toLowerCase().trim();
+    if (!busqueda) return; 
+
+    const terminos = busqueda.split(/\s+/);
+
+    // Filtramos manualmente ignorando el filtro actual de grupo para ver si damos en el clavo
+    const filtrados = this.alumnos.filter(a => {
+      const fullString = `${a.matricula || ''} ${a.nombre || ''}`.toLowerCase();
+      return terminos.every(termino => fullString.includes(termino));
+    });
+
+    if (filtrados.length === 1) {
+      const alumno = filtrados[0];
+
+      // 1. Autoseleccionar Grupo
+      if (alumno.grupo && alumno.grupo !== 'S/G') {
+        this.filtroGrupo = alumno.grupo;
+        this.nombreGrupoSeleccionado = 'Grupo ' + alumno.grupo;
+        
+        if (!this.gruposDinamicos.includes(alumno.grupo)) {
+          this.gruposDinamicos.push(alumno.grupo);
+          this.gruposDinamicos.sort();
+        }
+      }
+
+      // 2. Autoseleccionar Generación
+      if (alumno.generacion_id) {
+        this.filtroGeneracion = alumno.generacion_id;
+        const genEncontrada = this.listaGeneraciones.find(g => g.id === alumno.generacion_id);
+        if (genEncontrada) {
+          this.nombreGenSeleccionada = genEncontrada.nombre;
+        }
+      }
+    }
   }
 }

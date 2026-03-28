@@ -12,18 +12,16 @@ import { FormsModule } from '@angular/forms';
   styleUrls: ['./login.css']
 })
 export class LoginComponent {
-
   correo: string = '';
   password: string = '';
   errorMessage: string = '';
   isLoading: boolean = false;
+  // ✅ FIX: Agregamos de nuevo estas dos líneas
   verPassword: boolean = false;
 
-  constructor(
-    private authService: AuthService,
-    private router: Router
-  ) {}
+  constructor(private authService: AuthService, private router: Router) {}
 
+  // ✅ FIX: Agregamos el método para el ojito
   togglePassword() {
     this.verPassword = !this.verPassword;
   }
@@ -37,22 +35,23 @@ export class LoginComponent {
     this.authService.login(data).subscribe({
       next: (res: any) => {
         this.authService.guardarSesion(res.token, res.rol, res.usuario);
-    
-        // ✅ LA LÍNEA MÁGICA: Guardamos el correo en la memoria del navegador
         localStorage.setItem('usuario_correo', this.correo);
-        localStorage.setItem('usuario_nombre', res.usuario); // ¡Agrega esta línea!
+        localStorage.setItem('usuario_nombre', res.usuario);
 
-        if (res.rol === 'ADMIN') {
+        const rolesAdministrativos = ['SISTEMAS', 'ADMIN', 'LECTURA'];
+
+        if (rolesAdministrativos.includes(res.rol)) {
           this.router.navigate(['/admin/dashboard']);
         } else if (res.rol === 'ALUMNO') {
           this.router.navigate(['/alumno/estado-cuenta']);
+        } else {
+          this.errorMessage = 'Rol no reconocido por el sistema.';
         }
 
         this.isLoading = false;
       },
       error: (err) => {
-        this.errorMessage =
-          err.error?.message || 'Usuario o contraseña incorrectos';
+        this.errorMessage = err.error?.message || 'Usuario o contraseña incorrectos';
         this.isLoading = false;
       }
     });

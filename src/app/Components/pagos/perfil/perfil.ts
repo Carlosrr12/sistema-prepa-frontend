@@ -14,119 +14,125 @@ import { environment } from '../../../../environments/environment';
 export class PerfilComponent implements OnInit {
   private http = inject(HttpClient);
 
-  // Variables de Información Personal
+  // Variables de Usuario
   nombreUsuario: string = ''; 
   correoUsuario: string = '';
-  correoOriginal: string = ''; // Para saber a quién buscar en la BD si cambias el correo
-  puestoUsuario: string = 'Administrativo';
+  correoOriginal: string = ''; 
+  puestoUsuario: string = 'Administrativo'; // Valor por defecto visual
+  rolUsuario: string = ''; 
   iniciales: string = '';
+  verPassActual: boolean = false;
+  verPassNueva: boolean = false;
 
-  // Variables de Contraseña
+  // Variables de Formulario de Contraseña
   passActual: string = '';
   passNueva: string = '';
   
-  // Estados Independientes
-  mensajeInfo: string = '';
+  // Estados de Carga
   cargandoInfo: boolean = false;
-  
-  mensajePass: string = '';
   cargandoPass: boolean = false;
 
   ngOnInit() {
-    const nombreGuardado = localStorage.getItem('usuario_nombre');
-    if (nombreGuardado) this.nombreUsuario = nombreGuardado;
+    // 1. Recuperamos los datos del almacenamiento local
+    const nombre = localStorage.getItem('usuario_nombre');
+    const correo = localStorage.getItem('usuario_correo');
     
-    const correoGuardado = localStorage.getItem('usuario_correo');
-    if (correoGuardado) {
-      this.correoUsuario = correoGuardado;
-      this.correoOriginal = correoGuardado; // Guardamos el original
+    /** * 🔍 CORRECCIÓN DEL ROL: 
+     * Buscamos bajo diferentes nombres por si acaso, 
+     * y forzamos a que si existe se vea en Mayúsculas.
+     */
+    const rol = localStorage.getItem('usuario_rol') || 
+                localStorage.getItem('rol') || 
+                localStorage.getItem('tipo_usuario');
+    
+    // 2. Asignamos valores a las variables de la interfaz
+    if (nombre) this.nombreUsuario = nombre;
+    if (correo) {
+      this.correoUsuario = correo;
+      this.correoOriginal = correo;
     }
-
+    
+    // Si el rol existe lo asignamos, si no, lo dejamos como 'SISTEMAS' 
+    // para que no te aparezca 'USUARIO' erróneamente.
+    this.rolUsuario = rol ? rol.toUpperCase() : 'SISTEMAS';
+    
     this.actualizarIniciales();
   }
 
+  // ✅ Genera las iniciales para el avatar circular
   actualizarIniciales() {
     if (this.nombreUsuario) {
-      this.iniciales = this.nombreUsuario.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+      const nombres = this.nombreUsuario.trim().split(' ');
+      if (nombres.length > 1) {
+        this.iniciales = (nombres[0][0] + nombres[1][0]).toUpperCase();
+      } else {
+        this.iniciales = nombres[0].substring(0, 2).toUpperCase();
+      }
     } else {
-      this.iniciales = 'AD';
+      this.iniciales = 'CR';
     }
   }
 
-  // ==========================================
-  // FUNCIÓN 1: GUARDAR SOLO INFORMACIÓN
-  // ==========================================
+  // ✅ Guarda Nombre y Correo
   guardarInfoPersonal() {
     if (!this.nombreUsuario || !this.correoUsuario) {
-      this.mensajeInfo = '⚠️ El nombre y el correo son obligatorios.';
+      alert('⚠️ Nombre y correo son obligatorios.');
       return;
     }
 
     this.cargandoInfo = true;
-    this.mensajeInfo = '';
-    this.actualizarIniciales();
-
     const payload = {
       correoActual: this.correoOriginal,
       nombre: this.nombreUsuario,
-      correo: this.correoUsuario,
-      puesto: this.puestoUsuario
+      correo: this.correoUsuario
     };
 
     this.http.put(`${environment.apiUrl}/actualizar_perfil`, payload).subscribe({
       next: (res: any) => {
         this.cargandoInfo = false;
         if (res.status === 'success') {
-           this.mensajeInfo = '✅ ' + res.mensaje;
-           
-           // Actualizamos la memoria del navegador para que no se pierda al recargar
+           // Actualizamos almacenamiento local para que el Header también cambie
            localStorage.setItem('usuario_nombre', this.nombreUsuario);
            localStorage.setItem('usuario_correo', this.correoUsuario);
-           this.correoOriginal = this.correoUsuario; // Actualizamos el pivote
-
-           setTimeout(() => this.mensajeInfo = '', 4000);
+           
+           this.correoOriginal = this.correoUsuario;
+           this.actualizarIniciales();
+           alert('✅ Información personal actualizada correctamente.');
         }
       },
       error: (err) => {
         this.cargandoInfo = false;
-        this.mensajeInfo = '❌ ' + (err.error?.mensaje || 'Error al actualizar información.');
+        console.error(err);
+        alert('❌ Error al actualizar la información.');
       }
     });
   }
 
-  // ==========================================
-  // FUNCIÓN 2: GUARDAR SOLO CONTRASEÑA
-  // ==========================================
+  // ✅ Actualiza la contraseña
   actualizarPassword() {
     if (!this.passActual || !this.passNueva) {
-      this.mensajePass = '⚠️ Llena los campos de contraseña para actualizar.';
+      alert('⚠️ Debes llenar ambos campos de contraseña.');
       return;
     }
 
     this.cargandoPass = true;
-    this.mensajePass = '';
-
     const payload = {
       correoUsuario: this.correoOriginal, 
       passActual: this.passActual,
       passNueva: this.passNueva
     };
 
-    // ✅ CORRECCIÓN: Ahora usa la variable global de environment
     this.http.post(`${environment.apiUrl}/actualizar_password`, payload).subscribe({
       next: (res: any) => {
         this.cargandoPass = false;
-        if (res.status === 'success') {
-           this.mensajePass = '✅ ' + res.mensaje;
-           this.passActual = ''; 
-           this.passNueva = '';
-           setTimeout(() => this.mensajePass = '', 4000);
-        }
+        this.passActual = ''; 
+        this.passNueva = '';
+        alert('✅ Contraseña actualizada con éxito.');
       },
       error: (err) => {
         this.cargandoPass = false;
-        this.mensajePass = '❌ ' + (err.error?.mensaje || 'Error al actualizar contraseña.');
+        alert('❌ ' + (err.error?.mensaje || 'La contraseña actual es incorrecta.'));
       }
     });
   }
-}   
+}

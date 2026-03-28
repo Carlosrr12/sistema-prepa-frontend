@@ -7,8 +7,9 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #f1f5f9;
+  background-color: var(--bg-app); /* 🔥 Antes: #f1f5f9 */
   padding: 20px;
+  transition: background-color 0.3s ease;
 }
 
 /* ================================
@@ -19,28 +20,30 @@
   width: 100%;
   max-width: 950px;
   min-height: 600px;
-  background: white;
+  background: var(--bg-card); /* 🔥 Antes: white */
   border-radius: 24px;
   overflow: hidden;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border-color); /* 🔥 Agregamos borde sutil para modo oscuro */
+  transition: background-color 0.3s ease;
 }
 
 /* ================================
    LADO IZQUIERDO (IMAGEN)
+   Nota: Este lado se mantiene igual porque el 
+   fondo es oscuro por defecto con el gradiente.
 ================================ */
 .login-visual {
   flex: 1.2;
   display: flex;
   align-items: flex-end;
   padding: 60px;
-
   background-image:
     linear-gradient(
       rgba(15, 23, 42, 0.75),
       rgba(15, 23, 42, 0.95)
     ),
-    url('/logo.jpg'); /* ⚠ asegúrate que exista */
-
+    url('/logo.jpg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -72,9 +75,9 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
+  background-color: var(--bg-card);
 }
 
-/* Centrado real del formulario */
 .login-form-container form {
   width: 100%;
   max-width: 360px;
@@ -92,7 +95,7 @@
 .cap-icon {
   width: 60px;
   height: 60px;
-  background-color: #eff6ff;
+  background-color: rgba(37, 99, 235, 0.1); /* 🔥 Sutil transparencia */
   color: #2563eb;
   border-radius: 16px;
   display: flex;
@@ -105,13 +108,12 @@
 .form-header h2 {
   font-size: 1.8rem;
   font-weight: 800;
-  color: #1e293b;
-  margin-bottom: 8px;
+  color: var(--text-main); /* 🔥 Antes: #1e293b */
 }
 
 .form-header p {
   font-size: 0.95rem;
-  color: #64748b;
+  color: var(--text-muted); /* 🔥 Antes: #64748b */
   max-width: 320px;
   margin: 0 auto;
 }
@@ -128,9 +130,10 @@
   display: block;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #475569;
+  color: var(--text-muted); /* 🔥 Antes: #475569 */
   margin-bottom: 8px;
   letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 .input-wrapper {
@@ -143,26 +146,28 @@
   left: 16px;
   top: 50%;
   transform: translateY(-50%);
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 .input-wrapper input {
   width: 100%;
-  height: 48px;              /* 🔥 altura fija */
-  padding: 0 45px 0 45px;    /* 🔥 padding uniforme */
-  border: 1.5px solid #e2e8f0;
+  height: 48px;
+  padding: 0 45px 0 45px;
+  border: 1.5px solid var(--border-color); /* 🔥 Antes: #e2e8f0 */
   border-radius: 12px;
   font-size: 0.95rem;
   outline: none;
   transition: 0.2s;
+  background-color: var(--bg-app); /* 🔥 Fondo adaptable */
+  color: var(--text-main);
 }
 
 .input-wrapper input:focus {
   border-color: #3b82f6;
-  background-color: #f8fafc;
+  background-color: var(--bg-card); /* 🔥 Resalta al escribir */
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
 }
 
-/* Botón mostrar contraseña */
 .btn-toggle-pass {
   position: absolute;
   right: 14px;
@@ -170,7 +175,7 @@
   transform: translateY(-50%);
   background: transparent;
   border: none;
-  color: #94a3b8;
+  color: var(--text-muted);
   cursor: pointer;
 }
 
@@ -179,8 +184,8 @@
 ================================ */
 .btn-login {
   width: 100%;
-  height: 48px; /* 🔥 igual que inputs */
-  background-color: #7c9cf1;
+  height: 48px;
+  background-color: #3b82f6; /* 🔥 Un azul más vibrante */
   color: white;
   border: none;
   border-radius: 12px;
@@ -194,6 +199,7 @@
 .btn-login:hover:not(:disabled) {
   background-color: #2563eb;
   transform: translateY(-2px);
+  box-shadow: 0 10px 20px -10px rgba(37, 99, 235, 0.5);
 }
 
 .btn-login:disabled {
@@ -203,10 +209,10 @@
 
 /* ================================
    ERROR
-================================ */
+=============================== */
 .error-banner {
-  background-color: #fef2f2;
-  color: #dc2626;
+  background-color: rgba(220, 38, 38, 0.1); /* 🔥 Rojo adaptable */
+  color: #ef4444;
   padding: 12px;
   border-radius: 10px;
   margin-bottom: 20px;
@@ -215,6 +221,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  border: 1px solid rgba(220, 38, 38, 0.2);
 }
 
 /* ================================
@@ -224,7 +231,7 @@
   text-align: center;
   margin-top: 25px;
   font-size: 0.9rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .form-footer a {
@@ -232,7 +239,6 @@
   font-weight: 600;
   text-decoration: none;
 }
-
 /* ================================
    RESPONSIVE
 ================================ */

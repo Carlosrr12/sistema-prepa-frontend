@@ -4,50 +4,40 @@
       <i class="fas fa-exclamation-triangle"></i>
     </div>
     <div>
-      <h6 class="mb-0 fw-bold text-dark">Aviso Importante</h6>
+      <h6 class="mb-0 fw-bold">Aviso Importante</h6>
       <p class="mb-0 text-muted" style="font-size: 0.85rem;">{{ mensajeError }}</p>
     </div>
     <button type="button" class="btn-close-custom ms-auto" (click)="cerrarError()" title="Cerrar">
-  <i class="fas fa-times"></i>
-</button>
+      <i class="fas fa-times"></i>
+    </button>
   </div>
 </div>
 
-<div class="container-fluid mt-4 px-3 px-md-4">
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="h2 fw-bold text-dark">
+<div class="container-fluid pt-3 px-3 px-md-4">
+  
+  <div class="header-dashboard-row mb-4">
+    <h2 class="h2 fw-bold mb-0">
       <i class="fas fa-chart-pie text-primary me-2"></i> Reportes Financieros
     </h2>
-  </div>
 
-  <div class="row mb-4 g-3">
-    <div class="col-12 col-md-6">
-      <div class="card shadow-sm border-0">
-        <div class="card-body d-flex align-items-center p-3 p-md-4">
-          <div class="rounded-circle bg-success bg-opacity-10 me-3 text-success">
-            <i class="fas fa-cash-register fa-lg"></i>
-          </div>
-          <div>
-            <p class="text-muted text-uppercase fw-bold mb-1" style="font-size: 0.75rem; letter-spacing: 0.5px;">Ingresos de Hoy</p>
-            <h4 class="mb-0 fw-bold text-dark">
-              {{ ingresosHoy | currency }} <span style="font-size: 0.8rem;" class="text-muted fw-normal">MXN</span>
-            </h4>
-          </div>
+    <div class="dashboard-mini-cards">
+      <div class="mini-card shadow-sm">
+        <div class="mini-icon text-success bg-success bg-opacity-10">
+          <i class="fas fa-cash-register"></i>
+        </div>
+        <div class="mini-info">
+          <span class="mini-label">Ingresos de Hoy</span>
+          <span class="mini-value">{{ ingresosHoy | currency }} <small>MXN</small></span>
         </div>
       </div>
-    </div>
-    <div class="col-12 col-md-6">
-      <div class="card shadow-sm border-0">
-        <div class="card-body d-flex align-items-center p-3 p-md-4">
-          <div class="rounded-circle bg-primary bg-opacity-10 me-3 text-primary">
-            <i class="fas fa-calendar-alt fa-lg"></i>
-          </div>
-          <div>
-            <p class="text-muted text-uppercase fw-bold mb-1" style="font-size: 0.75rem; letter-spacing: 0.5px;">Ingresos del Mes</p>
-            <h4 class="mb-0 fw-bold text-dark">
-              {{ ingresosMes | currency }} <span style="font-size: 0.8rem;" class="text-muted fw-normal">MXN</span>
-            </h4>
-          </div>
+      
+      <div class="mini-card shadow-sm">
+        <div class="mini-icon text-primary bg-primary bg-opacity-10">
+          <i class="fas fa-calendar-alt"></i>
+        </div>
+        <div class="mini-info">
+          <span class="mini-label">Ingresos del Mes</span>
+          <span class="mini-value">{{ ingresosMes | currency }} <small>MXN</small></span>
         </div>
       </div>
     </div>
@@ -55,15 +45,17 @@
 
   <div class="row g-4">
     
-    <div class="col-12 col-md-6">
-      <div class="card shadow-sm border-0 h-100">
+    <!-- CORTE DE CAJA -->
+    <div class="col-12 col-xl-6">
+      <div class="card shadow-sm h-100">
         <div class="card-body d-flex flex-column p-4">
-          <h5 class="fw-bold text-dark mb-3"><i class="fas fa-coins text-success me-2"></i> Corte de Caja</h5>
+          <h5 class="fw-bold mb-3"><i class="fas fa-coins text-success me-2"></i> Corte de Caja</h5>
           <p class="text-muted flex-grow-1" style="font-size: 0.95rem;">Resumen detallado de todos los pagos cobrados durante el día de hoy.</p>
           
-          <div class="bg-light rounded p-3 mb-4 d-flex align-items-center justify-content-center border" style="border-style: dashed !important;">
-            <i class="fas fa-calendar-day text-secondary me-2"></i>
-            <span class="text-secondary fw-bold" style="font-size: 0.9rem;">Reporte del día actual</span>
+          <!-- 🔥 Este era el bloque blanco cegador. Le quitamos bg-light y text-secondary -->
+          <div class="caja-reporte-hoy rounded p-3 mb-4 d-flex align-items-center justify-content-center">
+            <i class="fas fa-calendar-day me-2"></i>
+            <span class="fw-bold" style="font-size: 0.9rem;">Reporte del día actual</span>
           </div>
 
           <div class="mt-auto d-grid gap-2 d-sm-flex">
@@ -78,18 +70,20 @@
       </div>
     </div>
 
-    <div class="col-12 col-md-6">
-      <div class="card shadow-sm border-0 h-100">
+    <!-- HISTÓRICO DE INGRESOS -->
+    <div class="col-12 col-xl-6">
+      <div class="card shadow-sm h-100">
         <div class="card-body d-flex flex-column p-4">
-          <h5 class="fw-bold text-dark mb-3"><i class="fas fa-history text-primary me-2"></i> Histórico de Ingresos</h5>
+          <h5 class="fw-bold mb-3"><i class="fas fa-history text-primary me-2"></i> Histórico de Ingresos</h5>
           <div class="row g-2 mb-4">
             <div class="col-12 col-sm-6">
               <label class="form-label text-muted small fw-bold">Inicio</label>
-              <input type="date" class="form-control form-control-sm bg-light border-0" [(ngModel)]="fechaInicio">
+              <!-- 🔥 Le quitamos bg-light y border-0 -->
+              <input type="date" class="form-control form-control-sm custom-date-input" [(ngModel)]="fechaInicio">
             </div>
             <div class="col-12 col-sm-6">
               <label class="form-label text-muted small fw-bold">Fin</label>
-              <input type="date" class="form-control form-control-sm bg-light border-0" [(ngModel)]="fechaFin">
+              <input type="date" class="form-control form-control-sm custom-date-input" [(ngModel)]="fechaFin">
             </div>
           </div>
           <div class="mt-auto d-grid gap-2 d-sm-flex">
@@ -100,25 +94,61 @@
       </div>
     </div>
 
-    <div class="col-12 col-md-6">
-      <div class="card shadow-sm border-0 h-100">
+    <!-- ALUMNOS CON DEUDAS -->
+    <div class="col-12 col-xl-6">
+      <div class="card shadow-sm h-100">
         <div class="card-body d-flex flex-column p-4">
-          <h5 class="fw-bold text-dark mb-3"><i class="fas fa-exclamation-triangle text-danger me-2"></i> Alumnos con Deudas</h5>
+          <h5 class="fw-bold mb-3"><i class="fas fa-exclamation-triangle text-danger me-2"></i> Alumnos con Deudas</h5>
           <div class="row g-2 mb-4">
-            <div class="col-12 col-sm-6">
+            
+            <div class="col-12 col-sm-4">
               <label class="form-label text-muted small fw-bold">Generación *</label>
-              <select class="form-select form-select-sm bg-light border-0" [(ngModel)]="idGeneracion">
-                <option value="">Seleccione...</option>
-                <option *ngFor="let g of generaciones" [value]="g.id">{{ g.nombre }}</option>
-              </select>
+              <div class="custom-dropdown" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger" [class.open]="dropdownAbierto === 'genDeudas'" (click)="toggleDropdown('genDeudas', $event)">
+                  <span>{{ nombreGenDeudas }}</span>
+                  <i class="fas fa-chevron-down icon-chevron"></i>
+                </div>
+                <div class="dropdown-menu-custom" *ngIf="dropdownAbierto === 'genDeudas'">
+                  <div class="dropdown-item-custom" [class.active]="idGeneracion === ''" (click)="seleccionarGenDeudas('', 'Seleccione...')">Seleccione...</div>
+                  @for (g of generaciones; track g.id) {
+                    <div class="dropdown-item-custom" [class.active]="idGeneracion === g.id" (click)="seleccionarGenDeudas(g.id, g.nombre)">{{ g.nombre }}</div>
+                  }
+                </div>
+              </div>
             </div>
-            <div class="col-12 col-sm-6">
+
+            <div class="col-12 col-sm-4">
               <label class="form-label text-muted small fw-bold">Grupo</label>
-              <select class="form-select form-select-sm bg-light border-0" [(ngModel)]="idGrupo">
-                <option value="">Todos los grupos</option>
-                <option *ngFor="let gr of grupos" [value]="gr.id">{{ gr.nombre }}</option>
-              </select>
+              <div class="custom-dropdown" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger" [class.open]="dropdownAbierto === 'grupoDeudas'" (click)="toggleDropdown('grupoDeudas', $event)">
+                  <span>{{ idGrupo ? 'Grupo ' + idGrupo : 'Todos' }}</span>
+                  <i class="fas fa-chevron-down icon-chevron"></i>
+                </div>
+                <div class="dropdown-menu-custom" *ngIf="dropdownAbierto === 'grupoDeudas'">
+                  <div class="dropdown-item-custom" [class.active]="idGrupo === ''" (click)="seleccionarGrupoDeudas('')">Todos</div>
+                  @for (gr of grupos; track gr.id) {
+                    <div class="dropdown-item-custom" [class.active]="idGrupo === gr.id" (click)="seleccionarGrupoDeudas(gr.id)">Grupo {{ gr.nombre }}</div>
+                  }
+                </div>
+              </div>
             </div>
+
+            <div class="col-12 col-sm-4">
+              <label class="form-label text-muted small fw-bold">Semestre</label>
+              <div class="custom-dropdown" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger" [class.open]="dropdownAbierto === 'semDeudas'" (click)="toggleDropdown('semDeudas', $event)">
+                  <span>{{ semestreDeudas ? semestreDeudas + '° Sem' : 'Todos' }}</span>
+                  <i class="fas fa-chevron-down icon-chevron"></i>
+                </div>
+                <div class="dropdown-menu-custom" *ngIf="dropdownAbierto === 'semDeudas'">
+                  <div class="dropdown-item-custom" [class.active]="semestreDeudas === ''" (click)="seleccionarSemestreDeudas('')">Todos</div>
+                  @for (s of semestres; track s) {
+                    <div class="dropdown-item-custom" [class.active]="semestreDeudas === s" (click)="seleccionarSemestreDeudas(s)">{{ s }}° Semestre</div>
+                  }
+                </div>
+              </div>
+            </div>
+
           </div>
           <div class="mt-auto d-grid gap-2 d-sm-flex">
             <button class="btn btn-outline-danger flex-fill" (click)="descargarDeudores('pdf')">PDF</button>
@@ -128,25 +158,61 @@
       </div>
     </div>
 
-    <div class="col-12 col-md-6">
-      <div class="card shadow-sm border-0 h-100">
+    <!-- ALUMNOS AL CORRIENTE -->
+    <div class="col-12 col-xl-6">
+      <div class="card shadow-sm h-100">
         <div class="card-body d-flex flex-column p-4">
-          <h5 class="fw-bold text-dark mb-3"><i class="fas fa-user-check text-info me-2"></i> Alumnos al Corriente</h5>
+          <h5 class="fw-bold mb-3"><i class="fas fa-user-check text-info me-2"></i> Alumnos al Corriente</h5>
           <div class="row g-2 mb-4">
-            <div class="col-12 col-sm-6">
+            
+            <div class="col-12 col-sm-4">
               <label class="form-label text-muted small fw-bold">Generación *</label>
-              <select class="form-select form-select-sm bg-light border-0" [(ngModel)]="genCorriente">
-                <option value="">Seleccione...</option>
-                <option *ngFor="let g of generaciones" [value]="g.id">{{ g.nombre }}</option>
-              </select>
+              <div class="custom-dropdown" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger" [class.open]="dropdownAbierto === 'genCorriente'" (click)="toggleDropdown('genCorriente', $event)">
+                  <span>{{ nombreGenCorriente }}</span>
+                  <i class="fas fa-chevron-down icon-chevron"></i>
+                </div>
+                <div class="dropdown-menu-custom" *ngIf="dropdownAbierto === 'genCorriente'">
+                  <div class="dropdown-item-custom" [class.active]="genCorriente === ''" (click)="seleccionarGenCorriente('', 'Seleccione...')">Seleccione...</div>
+                  @for (g of generaciones; track g.id) {
+                    <div class="dropdown-item-custom" [class.active]="genCorriente === g.id" (click)="seleccionarGenCorriente(g.id, g.nombre)">{{ g.nombre }}</div>
+                  }
+                </div>
+              </div>
             </div>
-            <div class="col-12 col-sm-6">
+
+            <div class="col-12 col-sm-4">
               <label class="form-label text-muted small fw-bold">Grupo</label>
-              <select class="form-select form-select-sm bg-light border-0" [(ngModel)]="grupoCorriente">
-                <option value="">Todos los grupos</option>
-                <option *ngFor="let gr of grupos" [value]="gr.id">{{ gr.nombre }}</option>
-              </select>
+              <div class="custom-dropdown" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger" [class.open]="dropdownAbierto === 'grupoCorriente'" (click)="toggleDropdown('grupoCorriente', $event)">
+                  <span>{{ grupoCorriente ? 'Grupo ' + grupoCorriente : 'Todos' }}</span>
+                  <i class="fas fa-chevron-down icon-chevron"></i>
+                </div>
+                <div class="dropdown-menu-custom" *ngIf="dropdownAbierto === 'grupoCorriente'">
+                  <div class="dropdown-item-custom" [class.active]="grupoCorriente === ''" (click)="seleccionarGrupoCorriente('')">Todos</div>
+                  @for (gr of grupos; track gr.id) {
+                    <div class="dropdown-item-custom" [class.active]="grupoCorriente === gr.id" (click)="seleccionarGrupoCorriente(gr.id)">Grupo {{ gr.nombre }}</div>
+                  }
+                </div>
+              </div>
             </div>
+
+            <div class="col-12 col-sm-4">
+              <label class="form-label text-muted small fw-bold">Semestre</label>
+              <div class="custom-dropdown" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger" [class.open]="dropdownAbierto === 'semCorriente'" (click)="toggleDropdown('semCorriente', $event)">
+                  <span>{{ semestreCorriente ? semestreCorriente + '° Sem' : 'Todos' }}</span>
+                  <i class="fas fa-chevron-down icon-chevron"></i>
+                </div>
+                <div class="dropdown-menu-custom" *ngIf="dropdownAbierto === 'semCorriente'">
+                  <div class="dropdown-item-custom" [class.active]="semestreCorriente === ''" (click)="seleccionarSemestreCorriente('')">Todos</div>
+                  @for (s of semestres; track s) {
+                    <div class="dropdown-item-custom" [class.active]="semestreCorriente === s" (click)="seleccionarSemestreCorriente(s)">{{ s }}° Semestre</div>
+                  }
+                </div>
+              </div>
+            </div>
+
           </div>
           <div class="mt-auto d-grid gap-2 d-sm-flex">
             <button class="btn btn-outline-danger flex-fill" (click)="descargarAlCorriente('pdf')">PDF</button>

@@ -1,62 +1,78 @@
-.pro-footer {
-  background: #f8fafc; /* Color clarito que se funde con el fondo */
-  color: #64748b; /* Texto gris sutil */
-  padding: 15px 30px;
+/* ========================================================
+   BASE DEL FOOTER (MODO CLARO) - ULTRA DELGADO
+======================================================== */
+.slim-footer {
+  background: #f8fafc; 
   border-top: 1px solid #e2e8f0;
+  padding: 10px 24px; /* 🔥 Muy poco relleno para que sea delgado */
   font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.75rem; /* 🔥 Letra pequeña y elegante */
+  color: #64748b;
+  width: 100%;
+  margin-top: auto; /* 🔥 Ayuda a empujarlo al fondo si el contenedor padre es flex */
 }
 
 .footer-content {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
-}
-
-.footer-left h5 {
-  margin: 0;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #475569; /* Gris un poco más oscuro para el título */
+  width: 100%;
 }
 
 .footer-left span {
-  font-size: 0.75rem;
-  color: #94a3b8;
+  font-weight: 600;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
+
+.text-primary { color: #3b82f6; }
 
 .footer-center {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 0.75rem;
-}
-
-.status-badge {
-  background: #e2e8f0; /* Fondo gris claro */
-  padding: 3px 8px;
-  border-radius: 12px;
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: #64748b;
-}
-
-.footer-right {
-  font-size: 0.75rem;
+  gap: 8px;
+  font-weight: 600;
   color: #94a3b8;
+}
+
+/* Punto verde minimalista */
+.status-dot {
+  width: 6px;
+  height: 6px;
+  background-color: #10b981;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+
+.footer-right span {
+  font-weight: 500;
 }
 
 /* RESPONSIVE PARA TELÉFONOS */
 @media (max-width: 768px) {
-  .pro-footer {
-    padding: 15px;
-  }
   .footer-content {
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
     text-align: center;
   }
-  .footer-center {
-    justify-content: center;
-  }
+  .slim-footer { padding: 12px 15px; }
+}
+
+/* ========================================================
+   🌙 MODO OSCURO (INYECCIÓN SEGURA PARA ANGULAR)
+======================================================== */
+:host-context([data-theme='dark']) .slim-footer { 
+  background: var(--bg-app, #0f172a); 
+  border-top-color: var(--border-color, #1e293b); 
+  color: var(--text-muted, #94a3b8);
+}
+
+:host-context([data-theme='dark']) .footer-left span { 
+  color: var(--text-main, #f8fafc); 
+}
+
+:host-context([data-theme='dark']) .footer-center { 
+  color: var(--text-muted, #64748b); 
 }

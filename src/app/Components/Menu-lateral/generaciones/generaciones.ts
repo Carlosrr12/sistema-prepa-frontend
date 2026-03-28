@@ -1,15 +1,18 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, HostListener, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 import { environment } from '../../../../environments/environment';
+import { AuthService } from '../../../core/services/auth.service';
 
 export interface GrupoCiclo {
-  id_grupo?: number; 
+  id?: number;
   id_generacion?: number;
+  id_grupo?: number; 
+  nombre?: string;
   nombre_generacion: string;
-  nombre_grupo: string;     
+  nombre_grupo?: string;     
   fecha_inicio: string;
   fecha_fin: string;
   estado: 'ACTIVA' | 'CERRADA';
@@ -27,21 +30,33 @@ export interface GrupoCiclo {
 export class GeneracionesComponent implements OnInit {
   
   private http = inject(HttpClient);
-  private apiUrl = `${environment.apiUrl}/generaciones-grupos`;
+  private auth = inject(AuthService);
+  private elementRef = inject(ElementRef);
+  
+  private apiUrl = `${environment.apiUrl}/generaciones`;
 
   listaGrupos: GrupoCiclo[] = [];
   textoBusqueda: string = '';
-  filtroGrupo: string = ''; // ✅ Nuevo filtro específico para grupos
+  rolActual: string = ''; 
   
   mostrarModal: boolean = false;
+  mostrarModalEliminar: boolean = false;
+  mostrarModalEstado: boolean = false; 
   modoEdicion: boolean = false;
   cargando: boolean = true;
   
+  generacionAEliminar: GrupoCiclo | null = null;
+  generacionAEstado: GrupoCiclo | null = null; 
+
   nuevoRegistro: GrupoCiclo = {
-    nombre_generacion: '', nombre_grupo: 'A', fecha_inicio: '', fecha_fin: '', estado: 'ACTIVA'
+    nombre_generacion: '', 
+    fecha_inicio: '', 
+    fecha_fin: '', 
+    estado: 'ACTIVA'
   };
 
   ngOnInit() {
+    this.rolActual = this.auth.obtenerRol() || ''; 
     this.cargarDatos();
   }
 
@@ -49,87 +64,111 @@ export class GeneracionesComponent implements OnInit {
     this.cargando = true;
     this.http.get<GrupoCiclo[]>(this.apiUrl).subscribe({
       next: (data) => {
-        this.listaGrupos = data;
+        this.listaGrupos = data.sort((a, b) => a.estado === 'CERRADA' ? 1 : -1);
         this.cargando = false;
       },
-      error: (err) => {
-        console.error('Error al cargar datos', err);
+      error: (err: HttpErrorResponse) => {
+        console.error(err);
         this.cargando = false;
       }
     });
   }
 
-  // ✅ Filtro doble (Texto + Select de Grupo)
   get datosFiltrados() {
     let filtrados = this.listaGrupos;
-
-    // Filtro Exacto por A o B
-    if (this.filtroGrupo) {
-      filtrados = filtrados.filter(g => g.nombre_grupo === this.filtroGrupo);
-    }
-
-    // Filtro por texto (Ciclo o estado)
     if (this.textoBusqueda) {
       const busqueda = this.textoBusqueda.toLowerCase();
       filtrados = filtrados.filter(g => 
-        g.nombre_generacion.toLowerCase().includes(busqueda) ||
-        g.estado.toLowerCase().includes(busqueda)
+        (g.nombre || '').toLowerCase().includes(busqueda) ||
+        (g.nombre_generacion || '').toLowerCase().includes(busqueda)
       );
     }
-
     return filtrados;
   }
 
-  // ✅ Validación estricta: Todos los campos deben estar llenos
   get formularioValido(): boolean {
-    return !!(
-      this.nuevoRegistro.nombre_generacion?.trim() &&
-      this.nuevoRegistro.nombre_grupo?.trim() &&
-      this.nuevoRegistro.fecha_inicio &&
-      this.nuevoRegistro.fecha_fin
-    );
+    return !!(this.nuevoRegistro.nombre_generacion?.trim() && this.nuevoRegistro.fecha_inicio && this.nuevoRegistro.fecha_fin);
   }
 
   abrirModalNuevo() {
     this.modoEdicion = false;
-    // Forzamos que por defecto sea 'A'
-    this.nuevoRegistro = { nombre_generacion: '', nombre_grupo: 'A', fecha_inicio: '', fecha_fin: '', estado: 'ACTIVA' };
+    this.nuevoRegistro = { nombre_generacion: '', fecha_inicio: '', fecha_fin: '', estado: 'ACTIVA' };
     this.mostrarModal = true;
   }
 
   abrirModalEditar(item: GrupoCiclo) {
     this.modoEdicion = true;
-    this.nuevoRegistro = { ...item }; 
+    this.nuevoRegistro = { ...item, nombre_generacion: item.nombre || item.nombre_generacion }; 
     this.mostrarModal = true;
   }
 
-  cerrarModal() { 
-    this.mostrarModal = false; 
-  }
+  cerrarModal() { this.mostrarModal = false; }
 
   guardarRegistro() {
-    if (!this.formularioValido) return; // Doble candado de seguridad
+    const payload = {
+      nombre: this.nuevoRegistro.nombre_generacion,
+      fecha_inicio: this.nuevoRegistro.fecha_inicio,
+      fecha_fin: this.nuevoRegistro.fecha_fin,
+      estado: this.nuevoRegistro.estado
+    };
+    
+    const id = this.nuevoRegistro.id || this.nuevoRegistro.id_generacion;
+    const peticion = (this.modoEdicion && id)
+      ? this.http.put(`${this.apiUrl}/${id}`, payload)
+      : this.http.post(this.apiUrl, payload);
 
-    if (this.modoEdicion && this.nuevoRegistro.id_grupo) {
-      this.http.put(`${this.apiUrl}/${this.nuevoRegistro.id_grupo}`, this.nuevoRegistro).subscribe({
-        next: () => { this.cargarDatos(); this.cerrarModal(); },
-        error: (err) => console.error('Error al actualizar', err)
-      });
-    } else {
-      this.http.post(this.apiUrl, this.nuevoRegistro).subscribe({
-        next: () => { this.cargarDatos(); this.cerrarModal(); },
-        error: (err) => console.error('Error al guardar', err)
-      });
-    }
+    peticion.subscribe({
+      next: () => { this.cargarDatos(); this.cerrarModal(); },
+      error: (err: HttpErrorResponse) => alert(err.error?.error || 'Error en la operación')
+    });
   }
 
-  cambiarEstado(item: GrupoCiclo) {
-    const nuevoEstado = item.estado === 'ACTIVA' ? 'CERRADA' : 'ACTIVA';
-    const payload = { ...item, estado: nuevoEstado };
+  abrirModalEstado(item: GrupoCiclo) {
+    this.generacionAEstado = item;
+    this.mostrarModalEstado = true;
+  }
 
-    this.http.put(`${this.apiUrl}/${item.id_grupo}`, payload).subscribe({
-      next: () => this.cargarDatos(),
-      error: (err) => console.error('Error al cambiar estado', err)
+  cerrarModalEstado() {
+    this.mostrarModalEstado = false;
+    this.generacionAEstado = null;
+  }
+
+  confirmarCambioEstado() {
+    if (!this.generacionAEstado) return;
+    const nuevoEstado = this.generacionAEstado.estado === 'ACTIVA' ? 'CERRADA' : 'ACTIVA';
+    const id = this.generacionAEstado.id || this.generacionAEstado.id_generacion;
+
+    this.http.put(`${this.apiUrl}/${id}`, { estado: nuevoEstado }).subscribe({
+      next: () => {
+        this.cargarDatos();
+        this.cerrarModalEstado();
+      },
+      error: (err: HttpErrorResponse) => {
+        alert(err.error?.error || 'Error al cambiar estado');
+        this.cerrarModalEstado();
+      }
+    });
+  }
+
+  abrirModalEliminar(item: GrupoCiclo) {
+    this.generacionAEliminar = item;
+    this.mostrarModalEliminar = true;
+  }
+
+  cerrarModalEliminar() {
+    this.mostrarModalEliminar = false;
+    this.generacionAEliminar = null;
+  }
+
+  confirmarEliminacion() {
+    const id = this.generacionAEliminar?.id || this.generacionAEliminar?.id_generacion;
+    if (!id) return;
+    this.http.delete(`${this.apiUrl}/${id}`).subscribe({
+      next: () => { this.cargarDatos(); this.cerrarModalEliminar(); },
+      error: (err: HttpErrorResponse) => {
+        alert(err.error?.error || 'No se puede eliminar la generación.');
+        this.cerrarModalEliminar();
+      }
     });
   }
 }

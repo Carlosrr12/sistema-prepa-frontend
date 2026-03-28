@@ -1,0 +1,271 @@
+/* --- BASE Y CONTENEDOR PRINCIPAL --- */
+.bitacora-container {
+    padding: 20px 30px 30px 30px;
+    max-width: 1300px;
+    margin: 0 auto;
+    animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* --- CABECERA --- */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 25px;
+}
+
+.header-info h1 { 
+    font-size: 1.6rem; 
+    font-weight: 800; 
+    color: var(--text-main); 
+    margin: 0; 
+    letter-spacing: -0.5px; 
+}
+.header-info p { color: var(--text-muted); font-size: 0.95rem; margin-top: 5px; }
+
+.header-actions { 
+    display: flex; 
+    align-items: center; 
+    gap: 15px; 
+}
+
+/* --- BOTONES DE CABECERA --- */
+.btn-refresh {
+    background: var(--bg-card); 
+    border: 1px solid var(--border-color); 
+    padding: 8px 16px;
+    border-radius: 8px; font-weight: 700; font-size: 0.9rem; cursor: pointer; 
+    color: var(--text-main);
+    display: flex; align-items: center; gap: 8px; transition: all 0.2s;
+}
+.btn-refresh:hover { 
+    background: var(--bg-app); 
+    border-color: #3b82f6; 
+    color: #3b82f6; 
+    transform: translateY(-2px);
+}
+
+.btn-respaldo {
+    background: #1e293b; 
+    color: white; 
+    border: none; 
+    padding: 8px 16px;
+    border-radius: 8px; 
+    font-weight: 700; 
+    font-size: 0.9rem; 
+    cursor: pointer; 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+    transition: all 0.2s;
+}
+.btn-respaldo:hover:not(:disabled) { 
+    transform: translateY(-2px); 
+    box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+}
+
+/* --- TARJETA Y TABLA --- */
+.table-card {
+    background: var(--bg-card); 
+    border-radius: 12px; 
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); 
+    overflow: hidden;
+}
+
+/* 🔥 RESPONSIVIDAD Y SCROLLBAR ELEGANTE 🔥 */
+.table-responsive { 
+    max-height: 600px; 
+    overflow-x: auto; 
+    overflow-y: auto; 
+}
+
+/* Estilizamos la barra para que no se vea fea ni gruesa */
+.table-responsive::-webkit-scrollbar {
+    width: 8px; /* Más delgada */
+    height: 8px;
+}
+.table-responsive::-webkit-scrollbar-track {
+    background: transparent; 
+}
+.table-responsive::-webkit-scrollbar-thumb {
+    background: #cbd5e1; 
+    border-radius: 10px; /* Redondita */
+}
+.table-responsive::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8; 
+}
+
+
+.modern-table {
+    width: 100%; 
+    border-collapse: separate; 
+    border-spacing: 0; 
+    text-align: left;
+    table-layout: fixed; 
+}
+
+/* Sticky Header */
+.modern-table th {
+    position: sticky; 
+    top: 0; 
+    z-index: 5; 
+    background: var(--bg-card); 
+    color: var(--text-muted); 
+    padding: 12px 15px;
+    font-size: 0.8rem; 
+    font-weight: 700; 
+    text-transform: uppercase;
+    box-shadow: inset 0 -1px 0 var(--border-color);
+}
+
+.modern-table td { 
+    padding: 12px 15px; 
+    border-bottom: 1px solid var(--border-color); 
+    color: var(--text-main); 
+    font-size: 0.9rem; 
+}
+
+.modern-table tbody tr:hover td { 
+    background: var(--bg-app); 
+}
+
+/* Distribución de columnas */
+.modern-table th:nth-child(1), .modern-table td:nth-child(1) { width: 140px; }
+.modern-table th:nth-child(2), .modern-table td:nth-child(2) { width: 180px; }
+.modern-table th:nth-child(3), .modern-table td:nth-child(3) { width: 220px; }
+.modern-table th:nth-child(4), .modern-table td:nth-child(4) { width: 150px; }
+.modern-table th:nth-child(5), .modern-table td:nth-child(5) { width: 350px; }
+
+.col-fecha { font-weight: 700; color: var(--text-muted); }
+.col-modulo b { color: var(--text-main); font-weight: 700; font-size: 0.85rem; text-transform: uppercase; }
+.col-detalle { color: var(--text-main); line-height: 1.4; word-wrap: break-word; white-space: normal; }
+
+/* USUARIO CELL */
+.user-cell { display: flex; align-items: center; gap: 10px; }
+.user-initials {
+    width: 28px; height: 28px; 
+    background: rgba(37, 99, 235, 0.1); 
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 800; color: #3b82f6;
+}
+.user-name { font-weight: 600; color: var(--text-main); }
+
+/* --- BADGES DE ACCIONES (Auto-ajustables) --- */
+.badge-accion {
+    padding: 5px 10px; 
+    border-radius: 6px; 
+    font-weight: 800; 
+    font-size: 0.7rem;
+    text-transform: uppercase; 
+    display: inline-block; 
+    letter-spacing: 0.5px;
+    background: var(--bg-app); 
+    color: var(--text-muted); 
+    border: 1px solid var(--border-color);
+}
+
+/* 🔥 MAPEO DINÁMICO DE COLORES PARA LAS ETIQUETAS 🔥 */
+/* Verde: Altas, pagos, ingresos */
+.insertar, .nuevo_alumno, .nuevo_grupo, .registro_usuario, .registro_personal, .cobro_realizado, .pago { 
+    background: rgba(22, 101, 52, 0.1) !important; color: #16a34a !important; border: 1px solid rgba(22, 101, 52, 0.2) !important;
+}
+
+/* Amarillo/Naranja: Ediciones, advertencias */
+.editar, .editar_alumno, .editar_grupo, .liberar_matricula, .promocion_selectiva, .modificacion { 
+    background: rgba(217, 119, 6, 0.1) !important; color: #d97706 !important; border: 1px solid rgba(217, 119, 6, 0.2) !important;
+}
+
+/* Rojo: Eliminaciones, reversos */
+.eliminar, .eliminar_alumno, .eliminar_usuario, .eliminar_recibo, .revertir_pago, .borrado { 
+    background: rgba(220, 38, 38, 0.1) !important; color: #dc2626 !important; border: 1px solid rgba(220, 38, 38, 0.2) !important;
+}
+
+/* Azul/Morado: Accesos, reportes, respaldos (Las que te salían grises) */
+.login, .respaldo_bd, .descarga_ingresos, .descarga_corte_caja, .descarga_al_corriente, .descarga_deudores, .descarga { 
+    background: rgba(59, 130, 246, 0.1) !important; color: #3b82f6 !important; border: 1px solid rgba(59, 130, 246, 0.2) !important;
+}
+
+/* ESTADO VACÍO */
+.no-data { text-align: center; padding: 60px !important; border-bottom: none; }
+.empty-state { display: flex; flex-direction: column; align-items: center; }
+.empty-state i { font-size: 2.5rem; color: var(--border-color); margin-bottom: 15px; }
+
+/* =========================================
+   📱 RESPONSIVO (Móvil y Tablets)
+   ========================================= */
+@media screen and (max-width: 900px) {
+    .bitacora-container { padding: 15px; }
+    .page-header { flex-direction: column; align-items: flex-start; gap: 15px; }
+    .header-actions { width: 100%; flex-direction: column; }
+    .btn-refresh, .btn-respaldo { width: 100%; justify-content: center; padding: 12px; }
+    .modern-table { min-width: 1000px; }
+    .header-info h1 { font-size: 1.4rem; }
+}
+
+/* ========================================================
+   🌙 MODO OSCURO (INYECCIÓN SEGURA PARA ANGULAR)
+======================================================== */
+
+/* 🔥 BOTÓN DE RESPALDO CORREGIDO PARA MODO OSCURO 🔥 */
+:host-context([data-theme='dark']) .btn-respaldo { 
+    background: rgba(59, 130, 246, 0.15); 
+    border: 1px solid rgba(59, 130, 246, 0.3); 
+    color: #60a5fa; 
+}
+:host-context([data-theme='dark']) .btn-respaldo:hover:not(:disabled) { 
+    background: rgba(59, 130, 246, 0.25); 
+    color: #93c5fd;
+    border-color: rgba(59, 130, 246, 0.5);
+    box-shadow: none; 
+}
+
+/* Estilización del scrollbar para Modo Oscuro */
+:host-context([data-theme='dark']) .table-responsive::-webkit-scrollbar-thumb {
+    background: #334155; 
+}
+:host-context([data-theme='dark']) .table-responsive::-webkit-scrollbar-thumb:hover {
+    background: #475569; 
+}
+
+/* 🔥 HACK PARA LAS ETIQUETAS EN MODO OSCURO 🔥 */
+:host-context([data-theme='dark']) .insertar, 
+:host-context([data-theme='dark']) .nuevo_alumno, 
+:host-context([data-theme='dark']) .nuevo_grupo, 
+:host-context([data-theme='dark']) .registro_usuario, 
+:host-context([data-theme='dark']) .registro_personal, 
+:host-context([data-theme='dark']) .cobro_realizado,
+:host-context([data-theme='dark']) .pago { 
+    background: rgba(16, 185, 129, 0.15) !important; color: #34d399 !important; border-color: rgba(52, 211, 153, 0.3) !important;
+}
+
+:host-context([data-theme='dark']) .editar, 
+:host-context([data-theme='dark']) .editar_alumno, 
+:host-context([data-theme='dark']) .editar_grupo, 
+:host-context([data-theme='dark']) .liberar_matricula, 
+:host-context([data-theme='dark']) .promocion_selectiva,
+:host-context([data-theme='dark']) .modificacion { 
+    background: rgba(245, 158, 11, 0.15) !important; color: #fbbf24 !important; border-color: rgba(251, 191, 36, 0.3) !important;
+}
+
+:host-context([data-theme='dark']) .eliminar, 
+:host-context([data-theme='dark']) .eliminar_alumno, 
+:host-context([data-theme='dark']) .eliminar_usuario, 
+:host-context([data-theme='dark']) .eliminar_recibo, 
+:host-context([data-theme='dark']) .revertir_pago,
+:host-context([data-theme='dark']) .borrado { 
+    background: rgba(239, 68, 68, 0.15) !important; color: #f87171 !important; border-color: rgba(248, 113, 113, 0.3) !important;
+}
+
+:host-context([data-theme='dark']) .login, 
+:host-context([data-theme='dark']) .respaldo_bd, 
+:host-context([data-theme='dark']) .descarga_ingresos, 
+:host-context([data-theme='dark']) .descarga_corte_caja, 
+:host-context([data-theme='dark']) .descarga_al_corriente, 
+:host-context([data-theme='dark']) .descarga_deudores,
+:host-context([data-theme='dark']) .descarga { 
+    background: rgba(59, 130, 246, 0.15) !important; color: #60a5fa !important; border-color: rgba(96, 165, 250, 0.3) !important;
+}

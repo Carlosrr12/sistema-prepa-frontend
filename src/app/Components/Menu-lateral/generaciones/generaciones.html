@@ -1,11 +1,12 @@
 <div class="page-wrapper">
   <div class="page-header">
     <div class="header-titles">
-      <h1>Configuración de Ciclos y Grupos</h1>
-      <p>Administra los ciclos escolares y grupos de la institución</p>
+      <h1>Configuración de Ciclos Escolares</h1>
+      <p>Administra las generaciones de la institución</p>
     </div>
     <div class="header-actions">
-      <button class="btn-primary" (click)="abrirModalNuevo()">
+      <!-- ✅ Usamos btn-dinamico para que herede tu estilo exacto de Grupos -->
+      <button *ngIf="rolActual !== 'LECTURA'" class="btn-dinamico shadow-sm" (click)="abrirModalNuevo()">
         <i class="fa-solid fa-plus"></i> Nuevo Registro
       </button>
     </div>
@@ -13,22 +14,10 @@
 
   <div class="table-card">
     <div class="table-toolbar">
-      
-      <div class="filters-container">
-        <div class="search-box">
-          <i class="fa-solid fa-magnifying-glass search-icon"></i>
-          <input type="text" placeholder="Buscar por ciclo..." [(ngModel)]="textoBusqueda">
-        </div>
-        
-        <select class="filter-select" [(ngModel)]="filtroGrupo">
-          <option value="">Todos los Grupos</option>
-          <option value="A">Mostrar Grupo A</option>
-          <option value="B">Mostrar Grupo B</option>
-        </select>
-      </div>
-
-      <div class="table-stats">
-        <span>Total: {{ datosFiltrados.length }}</span>
+      <!-- ✅ Buscador movido a la izquierda, sin filtros estorbando -->
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" placeholder="Buscar por ciclo escolar..." [(ngModel)]="textoBusqueda">
       </div>
     </div>
 
@@ -36,53 +25,57 @@
       <table class="modern-table">
         <thead>
           <tr>
-            <th>Generación y Grupo</th>
+            <th class="text-left">Ciclo Escolar</th>
             <th class="text-center">Estadística de Alumnos</th>
-            <th>Fecha de Inicio</th>
-            <th>Fecha de Fin</th>
-            <th>Estado</th>
-            <th class="text-right">Acciones</th>
+            <th class="text-center">Fecha de Inicio</th>
+            <th class="text-center">Fecha de Fin</th>
+            <th class="text-center">Estado</th>
+            <th class="text-center">Acciones</th>
           </tr>
         </thead>
         <tbody>
           @if (cargando) {
             <tr>
-              <td colspan="6" class="empty-table">
-                <i class="fa-solid fa-circle-notch fa-spin"></i>
-                <p>Cargando datos desde la base de datos...</p>
-              </td>
+              <td colspan="6" class="empty-table"><i class="fa-solid fa-circle-notch fa-spin"></i> <p>Cargando...</p></td>
             </tr>
           } @else {
-            @for (gen of datosFiltrados; track gen.id_grupo) {
-              <tr>
-                <td class="font-bold">{{ gen.nombre_generacion }} - Grupo {{ gen.nombre_grupo }}</td>
+            @for (gen of datosFiltrados; track gen.id) {
+              <tr [class.row-closed]="gen.estado === 'CERRADA'">
+                <td class="font-bold text-blue text-left">Ciclo {{ gen.nombre || gen.nombre_generacion }}</td>
                 <td class="text-center">
                   <div class="stats-group">
-                    <span class="stat-badge stat-active" title="Alumnos Activos">
-                      <i class="fa-solid fa-user-check"></i> {{ gen.activos || 0 }}
-                    </span>
-                    <span class="stat-badge stat-inactive" title="Bajas Definitivas">
-                      <i class="fa-solid fa-user-minus"></i> {{ gen.bajas || 0 }}
-                    </span>
+                    <span class="stat-badge stat-active" title="Alumnos Activos"><i class="fa-solid fa-user-check"></i> {{ gen.activos || 0 }}</span>
+                    <span class="stat-badge stat-inactive" title="Bajas"><i class="fa-solid fa-user-minus"></i> {{ gen.bajas || 0 }}</span>
                   </div>
                 </td>
-                <td>{{ gen.fecha_inicio | date:'dd/MM/yyyy' }}</td>
-                <td>{{ gen.fecha_fin | date:'dd/MM/yyyy' }}</td>
-                <td>
+                <td class="text-center">{{ gen.fecha_inicio | date:'dd/MM/yyyy' }}</td>
+                <td class="text-center">{{ gen.fecha_fin | date:'dd/MM/yyyy' }}</td>
+                <td class="text-center">
                   <span class="badge" [class.badge-active]="gen.estado === 'ACTIVA'" [class.badge-closed]="gen.estado === 'CERRADA'">
                     {{ gen.estado }}
                   </span>
                 </td>
-                <td class="actions-col text-right">
-                  <button class="btn-icon" title="Ver Alumnos" routerLink="/admin/alumnos" [queryParams]="{ generacion: gen.id_generacion }">
-                    <i class="fa-solid fa-users-viewfinder" style="color: #8b5cf6;"></i>
-                  </button>
-                  <button class="btn-icon" title="Editar" (click)="abrirModalEditar(gen)">
-                    <i class="fa-solid fa-pen"></i>
-                  </button>
-                  <button class="btn-icon" [title]="gen.estado === 'ACTIVA' ? 'Cerrar Ciclo' : 'Reabrir Ciclo'" (click)="cambiarEstado(gen)">
-                    <i class="fa-solid fa-power-off" [style.color]="gen.estado === 'ACTIVA' ? '#ef4444' : '#10b981'"></i>
-                  </button>
+                <td class="actions-col text-center">
+                  <div style="display: flex; justify-content: center; gap: 4px;">
+                    
+                    <!-- ✅ NUEVO: Botón para ir a Grupos (Icono de capas) -->
+                    <button class="btn-icon grupos" title="Ver Grupos" routerLink="/admin/grupos" [queryParams]="{ generacion: gen.id || gen.id_generacion }">
+                      <i class="fa-solid fa-layer-group"></i>
+                    </button>
+
+                    <!-- ✅ EXISTENTE: Botón para ir a Alumnos -->
+                    <button class="btn-icon view" title="Ver Alumnos" routerLink="/admin/alumnos" [queryParams]="{ generacion: gen.id || gen.id_generacion }">
+                      <i class="fa-solid fa-users-viewfinder"></i>
+                    </button>
+
+                    @if (rolActual !== 'LECTURA') {
+                      <button class="btn-icon edit" title="Editar" (click)="abrirModalEditar(gen)"><i class="fa-solid fa-pen"></i></button>
+                      <button class="btn-icon power" [title]="gen.estado === 'ACTIVA' ? 'Cerrar Ciclo' : 'Reabrir Ciclo'" (click)="abrirModalEstado(gen)">
+                        <i class="fa-solid fa-power-off" [style.color]="gen.estado === 'ACTIVA' ? '#ef4444' : '#10b981'"></i>
+                      </button>
+                      <button class="btn-icon delete" title="Eliminar" (click)="abrirModalEliminar(gen)"><i class="fa-solid fa-trash-can"></i></button>
+                    }
+                  </div>
                 </td>
               </tr>
             } @empty {
@@ -99,29 +92,21 @@
     </div>
   </div>
 
+  <!-- MODAL DE REGISTRO / EDICIÓN -->
   @if (mostrarModal) {
     <div class="modal-backdrop">
       <div class="modal-box">
         <div class="modal-header">
-          <h2>{{ modoEdicion ? 'Editar' : 'Registrar' }} Ciclo y Grupo</h2>
-          <button class="btn-close" (click)="cerrarModal()"><i class="fa-solid fa-xmark"></i></button>
+          <h2>{{ modoEdicion ? 'Editar' : 'Registrar' }} Ciclo Escolar</h2>
+          <button class="btn-modal-close" (click)="cerrarModal()"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        
         <div class="modal-body">
           <div class="form-row">
-            <div class="form-group" style="flex: 2;">
-              <label>Ciclo (Ej. 2025-2028) *</label>
-              <input type="text" class="form-control" [(ngModel)]="nuevoRegistro.nombre_generacion" placeholder="2025-2028">
-            </div>
-            <div class="form-group" style="flex: 1;">
-              <label>Grupo *</label>
-              <select class="form-control" [(ngModel)]="nuevoRegistro.nombre_grupo">
-                <option value="A">A</option>
-                <option value="B">B</option>
-              </select>
+            <div class="form-group" style="width: 100%;">
+              <label>Nombre del Ciclo (Ej. 2025-2028) *</label>
+              <input type="text" class="form-control" [(ngModel)]="nuevoRegistro.nombre_generacion" placeholder="Ej. 2025-2028">
             </div>
           </div>
-          
           <div class="form-row">
             <div class="form-group">
               <label>Fecha de Inicio *</label>
@@ -133,12 +118,58 @@
             </div>
           </div>
         </div>
-
         <div class="modal-footer">
           <button class="btn-secondary" (click)="cerrarModal()">Cancelar</button>
-          <button class="btn-primary" (click)="guardarRegistro()" [disabled]="!formularioValido" [class.btn-disabled]="!formularioValido">
+          <button class="btn-dinamico" (click)="guardarRegistro()" [disabled]="!formularioValido" [class.btn-disabled]="!formularioValido">
             Guardar Registro
           </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL DE ESTADO (NARANJA) -->
+  @if (mostrarModalEstado) {
+    <div class="modal-backdrop">
+      <div class="modal-box modal-confirm">
+        <div class="modal-body">
+          <div class="modal-icon-warning">
+            <i class="fa-solid fa-circle-exclamation"></i>
+          </div>
+          <h2 class="modal-title-confirm">{{ generacionAEstado?.estado === 'ACTIVA' ? '¿Cerrar Ciclo Escolar?' : '¿Reabrir Ciclo Escolar?' }}</h2>
+          <p class="modal-text-confirm">
+            @if (generacionAEstado?.estado === 'ACTIVA') {
+              Al cerrar <strong>{{ generacionAEstado?.nombre || generacionAEstado?.nombre_generacion }}</strong>, los alumnos dejarán de contar como matrícula activa.
+            } @else {
+              Al reabrir, los alumnos volverán a aparecer en las estadísticas de matrícula activa.
+            }
+          </p>
+        </div>
+        <div class="modal-footer footer-confirm">
+          <button class="btn-secondary" (click)="cerrarModalEstado()">Cancelar</button>
+          <button class="btn-warning" (click)="confirmarCambioEstado()">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL DE ELIMINAR (ROJO) -->
+  @if (mostrarModalEliminar) {
+    <div class="modal-backdrop">
+      <div class="modal-box modal-confirm">
+        <div class="modal-body">
+          <div class="modal-icon-danger">
+            <i class="fa-solid fa-trash-can"></i>
+          </div>
+          <h2 class="modal-title-confirm">¿Eliminar Generación?</h2>
+          <p class="modal-text-confirm">
+            Esta acción borrará permanentemente el ciclo <strong>{{ generacionAEliminar?.nombre || generacionAEliminar?.nombre_generacion }}</strong>.<br>
+            No se podrá deshacer.
+          </p>
+        </div>
+        <div class="modal-footer footer-confirm">
+          <button class="btn-secondary" (click)="cerrarModalEliminar()">Cancelar</button>
+          <button class="btn-danger" (click)="confirmarEliminacion()">Sí, eliminar</button>
         </div>
       </div>
     </div>

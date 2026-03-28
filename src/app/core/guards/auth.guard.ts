@@ -1,23 +1,27 @@
 import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
-import { AuthService } from '../services/auth.service'; // ✅ Ruta corregida a carpeta services
+import { AuthService } from '../services/auth.service';
 
 export const authGuard: CanActivateFn = (route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
-
-  // Obtenemos el rol desde la data de la ruta (definida en app.routes.ts)
-  const rolEsperado = route.data['rol'];
 
   if (!auth.estaLogueado()) {
     router.navigate(['/login']);
     return false;
   }
 
-  // Verificamos si el usuario tiene el permiso necesario (ADMIN o ALUMNO)
-  if (rolEsperado && auth.obtenerRol() !== rolEsperado) {
-    // Si no tiene permiso, lo mandamos a su dashboard correspondiente
-    const redirection = auth.obtenerRol() === 'ADMIN' ? '/admin/dashboard' : '/alumno/estado-cuenta';
+  const rolesPermitidos = route.data['roles'] as Array<string>;
+  
+  // ✅ FIX: Agregamos "|| ''" para asegurar que siempre sea un string y no null
+  const miRol = auth.obtenerRol() || ''; 
+
+  if (rolesPermitidos && !rolesPermitidos.includes(miRol)) {
+    console.warn(`Acceso denegado para el rol: ${miRol}`);
+    
+    // ✅ FIX: Aquí también aseguramos que miRol sea string
+    const esAdministrativo = ['SISTEMAS', 'ADMIN', 'LECTURA'].includes(miRol);
+    const redirection = esAdministrativo ? '/admin/dashboard' : '/alumno/estado-cuenta';
 
     router.navigate([redirection]);
     return false;

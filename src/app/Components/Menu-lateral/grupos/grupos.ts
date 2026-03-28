@@ -1,9 +1,10 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, HostListener, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { RouterModule } from '@angular/router';
+import { RouterModule, ActivatedRoute } from '@angular/router'; // ✅ Agregamos ActivatedRoute
 import { environment } from '../../../../environments/environment';
+import { AuthService } from '../../../core/services/auth.service';
 
 export interface Grupo {
   id_grupo?: number;
@@ -24,6 +25,9 @@ export interface Grupo {
 export class GruposComponent implements OnInit {
   
   private http = inject(HttpClient);
+  private auth = inject(AuthService);
+  private elementRef = inject(ElementRef);
+  private route = inject(ActivatedRoute); // ✅ Inyectamos la ruta para leer la URL
 
   private apiUrl = `${environment.apiUrl}/grupos`; 
   private apiGen = `${environment.apiUrl}/generaciones`; 
@@ -34,11 +38,28 @@ export class GruposComponent implements OnInit {
   textoBusqueda: string = '';
   filtroGeneracion: number = 0;
   filtroLetra: string = '';
+  rolActual: string = ''; 
+
+  // ✅ DROPDOWNS DEL TOOLBAR (FILTROS)
+  dropdownGenAbierto: boolean = false;
+  dropdownLetraAbierto: boolean = false;
+  nombreGenSeleccionada: string = '-- Todas las Generaciones --';
+  nombreLetraSeleccionado: string = '-- Todos los Grupos --';
+
+  // ✅ DROPDOWNS DEL MODAL (CREAR/EDITAR)
+  dropdownModalLetraAbierto: boolean = false;
+  dropdownModalGenAbierto: boolean = false;
+  nombreModalLetra: string = '-- Selecciona --';
+  nombreModalGen: string = '-- Selecciona el ciclo escolar --';
 
   mostrarModal: boolean = false;
   modoEdicion: boolean = false;
   cargando: boolean = true;
   mensajeAlerta: string = '';
+
+  // ✅ VARIABLES PARA MODALES DE CONFIRMACIÓN
+  mostrarModalEliminar: boolean = false;
+  grupoAEliminar: Grupo | null = null;
 
   nuevoGrupo: Grupo = {
     nombre_grupo: '', 
@@ -47,8 +68,58 @@ export class GruposComponent implements OnInit {
   };
 
   ngOnInit() {
+    this.rolActual = this.auth.obtenerRol() || ''; 
     this.cargarGrupos();
     this.cargarGeneraciones();
+
+    // ✅ NUEVO: Leemos si la URL trae el ID de la generación desde la pantalla anterior
+    this.route.queryParams.subscribe(params => {
+      if (params['generacion']) {
+        this.filtroGeneracion = Number(params['generacion']);
+      }
+    });
+  }
+
+  @HostListener('document:click', ['$event'])
+  cerrarDropdowns(event: Event) {
+    if (!this.elementRef.nativeElement.contains(event.target)) {
+      this.dropdownGenAbierto = false;
+      this.dropdownLetraAbierto = false;
+      this.dropdownModalLetraAbierto = false;
+      this.dropdownModalGenAbierto = false;
+    }
+  }
+
+  // LOGICA TOOLBAR
+  toggleDropdownGen() { this.dropdownGenAbierto = !this.dropdownGenAbierto; this.dropdownLetraAbierto = false; }
+  toggleDropdownLetra() { this.dropdownLetraAbierto = !this.dropdownLetraAbierto; this.dropdownGenAbierto = false; }
+  
+  seleccionarGeneracion(id: number, nombre: string) {
+    this.filtroGeneracion = id;
+    this.nombreGenSeleccionada = nombre;
+    this.dropdownGenAbierto = false;
+  }
+
+  seleccionarLetra(valor: string, texto: string) {
+    this.filtroLetra = valor;
+    this.nombreLetraSeleccionado = texto;
+    this.dropdownLetraAbierto = false;
+  }
+
+  // LOGICA MODAL
+  toggleModalLetra() { this.dropdownModalLetraAbierto = !this.dropdownModalLetraAbierto; this.dropdownModalGenAbierto = false; }
+  toggleModalGen() { this.dropdownModalGenAbierto = !this.dropdownModalGenAbierto; this.dropdownModalLetraAbierto = false; }
+
+  seleccionarModalLetra(valor: string) {
+    this.nuevoGrupo.nombre_grupo = valor;
+    this.nombreModalLetra = 'Grupo ' + valor;
+    this.dropdownModalLetraAbierto = false;
+  }
+
+  seleccionarModalGen(id: number, nombre: string) {
+    this.nuevoGrupo.id_generacion = id;
+    this.nombreModalGen = nombre;
+    this.dropdownModalGenAbierto = false;
   }
 
   mostrarAlerta(mensaje: string) {
@@ -59,21 +130,26 @@ export class GruposComponent implements OnInit {
   cargarGrupos() {
     this.cargando = true;
     this.http.get<Grupo[]>(this.apiUrl).subscribe({
-      next: (data) => {
-        this.grupos = data;
-        this.cargando = false;
+      next: (data) => { 
+        this.grupos = data; 
+        this.cargando = false; 
       },
-      error: (err) => {
-        console.error('Error al conectar con Flask:', err);
-        this.cargando = false;
-      }
+      error: () => { this.cargando = false; }
     });
   }
 
   cargarGeneraciones() {
     this.http.get<any[]>(this.apiGen).subscribe({
-      next: (data) => {
-        this.generacionesDisponibles = data.filter(g => g.estado === 'ACTIVA');
+      next: (data) => { 
+        this.generacionesDisponibles = data.filter(g => g.estado === 'ACTIVA'); 
+        
+        // ✅ NUEVO: Si entramos con un filtro desde la URL, actualizamos el nombre en el dropdown visual
+        if (this.filtroGeneracion > 0) {
+          const genEncontrada = data.find(g => g.id === this.filtroGeneracion);
+          if (genEncontrada) {
+            this.nombreGenSeleccionada = genEncontrada.nombre;
+          }
+        }
       },
       error: (err) => console.error('Error al cargar generaciones', err)
     });
@@ -82,22 +158,13 @@ export class GruposComponent implements OnInit {
   get gruposFiltrados() {
     return this.grupos.filter(g => {
       const busqueda = this.textoBusqueda.toLowerCase();
-      
-      const coincideBusqueda = !this.textoBusqueda || 
-                               g.nombre_grupo.toLowerCase().includes(busqueda) ||
-                               (g.nombre_gen && g.nombre_gen.toLowerCase().includes(busqueda));
-      
-      const coincideGen = this.filtroGeneracion == 0 || 
-                          g.id_generacion == this.filtroGeneracion;
-      
-      const coincideLetra = !this.filtroLetra || 
-                            g.nombre_grupo.toUpperCase() === this.filtroLetra;
-
+      const coincideBusqueda = !this.textoBusqueda || g.nombre_grupo.toLowerCase().includes(busqueda) || (g.nombre_gen && g.nombre_gen.toLowerCase().includes(busqueda));
+      const coincideGen = this.filtroGeneracion == 0 || g.id_generacion == this.filtroGeneracion;
+      const coincideLetra = !this.filtroLetra || g.nombre_grupo.toUpperCase() === this.filtroLetra;
       return coincideBusqueda && coincideGen && coincideLetra;
     });
   }
 
-  // ✅ Candado de seguridad para el botón
   get formularioValido(): boolean {
     return !!(this.nuevoGrupo.nombre_grupo && this.nuevoGrupo.id_generacion > 0);
   }
@@ -105,52 +172,61 @@ export class GruposComponent implements OnInit {
   abrirModalNuevo() {
     this.modoEdicion = false;
     this.nuevoGrupo = { nombre_grupo: '', turno: 'Vespertino', id_generacion: 0 };
-    this.mensajeAlerta = ''; 
+    this.nombreModalLetra = '-- Selecciona --';
+    this.nombreModalGen = '-- Selecciona el ciclo escolar --';
     this.mostrarModal = true;
   }
 
   abrirModalEditar(grupo: Grupo) {
     this.modoEdicion = true;
-    this.nuevoGrupo = { ...grupo }; 
-    this.mensajeAlerta = ''; 
+    this.nuevoGrupo = { ...grupo, turno: 'Vespertino' }; 
+    this.nombreModalLetra = 'Grupo ' + grupo.nombre_grupo;
+    this.nombreModalGen = grupo.nombre_gen || '';
     this.mostrarModal = true;
   }
 
-  cerrarModal() { 
-    this.mostrarModal = false; 
-    this.mensajeAlerta = '';
-  }
+  cerrarModal() { this.mostrarModal = false; }
 
   guardarGrupo() {
     this.nuevoGrupo.id_generacion = Number(this.nuevoGrupo.id_generacion);
+    const peticion = this.modoEdicion 
+      ? this.http.put(`${this.apiUrl}/${this.nuevoGrupo.id_grupo}`, this.nuevoGrupo)
+      : this.http.post(this.apiUrl, this.nuevoGrupo);
 
-    if (!this.formularioValido) {
-      this.mostrarAlerta("Por favor, selecciona una Letra y una Generación.");
-      return;
-    }
+    peticion.subscribe({
+      next: () => { this.cargarGrupos(); this.cerrarModal(); },
+      error: (err) => this.mostrarAlerta(err.error?.error || "Error en la operación")
+    });
+  }
 
-    if (this.modoEdicion) {
-      this.http.put(`${this.apiUrl}/${this.nuevoGrupo.id_grupo}`, this.nuevoGrupo).subscribe({
-        next: () => {
-          this.cargarGrupos();
-          this.cerrarModal();
-        },
-        error: (err) => {
-          const errorMsg = err.error?.error || "Error al actualizar el grupo";
-          this.mostrarAlerta(errorMsg);
-        }
-      });
-    } else {
-      this.http.post(this.apiUrl, this.nuevoGrupo).subscribe({
-        next: () => {
-          this.cargarGrupos();
-          this.cerrarModal();
-        },
-        error: (err) => {
-          const errorMsg = err.error?.error || "Error al crear el grupo";
-          this.mostrarAlerta(errorMsg);
-        }
-      });
-    }
+  // ==========================================
+  // 🔥 ACCIÓN: ELIMINAR GRUPO (CONECTADO REAL)
+  // ==========================================
+  abrirModalEliminar(grupo: Grupo) {
+    this.grupoAEliminar = grupo;
+    this.mostrarModalEliminar = true;
+  }
+
+  cerrarModalEliminar() {
+    this.mostrarModalEliminar = false;
+    this.grupoAEliminar = null;
+  }
+
+  confirmarEliminacion() {
+    if (!this.grupoAEliminar?.id_grupo) return;
+    this.cargando = true;
+
+    this.http.delete(`${this.apiUrl}/${this.grupoAEliminar.id_grupo}`).subscribe({
+      next: () => {
+        this.mostrarAlerta(`El Grupo ${this.grupoAEliminar?.nombre_grupo} fue eliminado permanentemente.`);
+        this.cargarGrupos();
+        this.cerrarModalEliminar();
+      },
+      error: (err) => {
+        this.cargando = false;
+        this.cerrarModalEliminar();
+        this.mostrarAlerta(err.error?.error || "Error al eliminar el grupo. Puede que tenga alumnos inscritos.");
+      }
+    });
   }
 }

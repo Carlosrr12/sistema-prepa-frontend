@@ -9,9 +9,8 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./stat-card.css']
 })
 export class StatCardComponent {
-  // @Input permite que el Dashboard le mande estos datos
   @Input() titulo: string = '';
   @Input() valor: string | number = 0;
-  @Input() icono: string = ''; 
-  @Input() colorFondoIcono: string = '#f0f2f5'; 
+  @Input() icono: string = '';
+  @Input() colorFondoIcono: string = '#eff6ff';
 }

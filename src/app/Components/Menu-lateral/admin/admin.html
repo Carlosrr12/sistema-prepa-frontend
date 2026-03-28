@@ -1,18 +1,22 @@
 <div class="app-layout" [class.sidebar-collapsed]="isCollapsed">
   
+  @if (!isCollapsed) {
+    <div class="sidebar-backdrop" (click)="toggleSidebar()"></div>
+  }
+
   <aside class="sidebar">
     <div class="sidebar-brand">
       <div class="brand-info">
         <i class="fa-solid fa-graduation-cap logo-icon"></i>
         <span class="brand-text">PREPA 16</span>
       </div>
-      <button class="btn-toggle" (click)="toggleSidebar()" title="Colapsar Menú">
+      <button class="btn-toggle" (click)="toggleSidebar()" title="Expandir/Colapsar Menú">
         <i class="fa-solid fa-bars"></i>
       </button>
     </div>
     
     <nav class="sidebar-nav">
-      @if (rol === 'ADMIN') {
+      @if (esPersonal()) {
         
         <a routerLink="/admin/dashboard" routerLinkActive="active" title="Dashboard">
           <i class="fa-solid fa-chart-pie"></i> <span class="nav-text">Dashboard</span>
@@ -37,31 +41,32 @@
           <i class="fa-solid fa-file-invoice-dollar"></i> <span class="nav-text">Reportes</span>
         </a>
 
-        <div class="nav-section">ADMINISTRACIÓN</div>
+        <div class="nav-section">CONFIGURACIÓN</div>
         <a routerLink="/admin/usuarios" routerLinkActive="active" title="Gestión de Personal">
           <i class="fa-solid fa-users-gear"></i> <span class="nav-text">Personal</span>
         </a>
-        <a routerLink="/admin/bitacora" routerLinkActive="active" title="Bitácora">
-          <i class="fa-solid fa-clipboard-list"></i> <span class="nav-text">Bitácora</span>
-        </a>
+        
+        @if (rol === 'SISTEMAS') {
+          <a routerLink="/admin/bitacora" routerLinkActive="active" class="menu-item-sistemas" title="Bitácora">
+            <i class="fa-solid fa-shield-halved"></i> <span class="nav-text">Bitácora</span>
+          </a>
+        }
+
       }
     </nav>
-
-    <div class="sidebar-footer">
-      <button (click)="salir()" class="btn-logout" title="Cerrar Sesión">
-        <i class="fa-solid fa-arrow-right-from-bracket"></i> <span class="nav-text">Cerrar Sesión</span>
-      </button>
-    </div>
   </aside>
 
   <div class="main-wrapper">
+    <button class="btn-mobile-menu" (click)="toggleSidebar()">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+
     <app-header class="top-bar-component"></app-header>
 
     <main class="content-area">
       <div class="scroll-container">
         <router-outlet></router-outlet>
       </div>
-      
       <app-footer class="bottom-bar-component"></app-footer>
     </main>
   </div>

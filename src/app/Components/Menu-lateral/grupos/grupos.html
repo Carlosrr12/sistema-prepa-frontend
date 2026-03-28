@@ -1,4 +1,4 @@
-<div class="page-wrapper">
+<div class="page-wrapper" (click)="cerrarDropdowns($event)">
   
   <div class="page-header">
     <div class="header-titles">
@@ -6,7 +6,7 @@
       <p>Gestiona los salones académicos</p>
     </div>
     <div class="header-actions">
-      <button class="btn-primary" (click)="abrirModalNuevo()">
+      <button *ngIf="rolActual !== 'LECTURA'" class="btn-dinamico shadow-sm" (click)="abrirModalNuevo()">
         <i class="fa-solid fa-plus"></i> Nuevo Grupo
       </button>
     </div>
@@ -14,28 +14,44 @@
 
   <div class="table-card">
     <div class="table-toolbar">
+      <div class="filters-area">
+        
+        <div class="filter-item">
+          <label>Generación:</label>
+          <div class="custom-dropdown" (click)="$event.stopPropagation()">
+            <div class="dropdown-trigger" [class.open]="dropdownGenAbierto" (click)="toggleDropdownGen()">
+              <span>{{ nombreGenSeleccionada }}</span>
+              <i class="fa-solid fa-chevron-down icon-chevron"></i>
+            </div>
+            <div class="dropdown-menu-custom" *ngIf="dropdownGenAbierto">
+              <div class="dropdown-item-custom" [class.active]="filtroGeneracion === 0" (click)="seleccionarGeneracion(0, '-- Todas las Generaciones --')">-- Todas las Generaciones --</div>
+              @for (gen of generacionesDisponibles; track gen.id) {
+                <div class="dropdown-item-custom" [class.active]="filtroGeneracion === gen.id" (click)="seleccionarGeneracion(gen.id, gen.nombre)">{{ gen.nombre }}</div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-item">
+          <label>Grupo:</label>
+          <div class="custom-dropdown dropdown-small" (click)="$event.stopPropagation()">
+            <div class="dropdown-trigger" [class.open]="dropdownLetraAbierto" (click)="toggleDropdownLetra()">
+              <span>{{ nombreLetraSeleccionado }}</span>
+              <i class="fa-solid fa-chevron-down icon-chevron"></i>
+            </div>
+            <div class="dropdown-menu-custom" *ngIf="dropdownLetraAbierto">
+              <div class="dropdown-item-custom" [class.active]="filtroLetra === ''" (click)="seleccionarLetra('', '-- Todos los Grupos --')">-- Todos los Grupos --</div>
+              <div class="dropdown-item-custom" [class.active]="filtroLetra === 'A'" (click)="seleccionarLetra('A', 'Grupo A')">Grupo A</div>
+              <div class="dropdown-item-custom" [class.active]="filtroLetra === 'B'" (click)="seleccionarLetra('B', 'Grupo B')">Grupo B</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
       <div class="search-box">
         <i class="fa-solid fa-magnifying-glass search-icon"></i>
         <input type="text" placeholder="Buscar grupo o generación..." [(ngModel)]="textoBusqueda">
-      </div>
-
-      <div class="filters-area">
-        <select class="filter-select" [(ngModel)]="filtroGeneracion">
-          <option [value]="0">Todas las Generaciones</option>
-          @for (gen of generacionesDisponibles; track gen.id) {
-            <option [value]="gen.id">{{ gen.nombre }}</option>
-          }
-        </select>
-
-        <select class="filter-select" [(ngModel)]="filtroLetra">
-          <option value="">Todas los Grupos</option>
-          <option value="A">Grupo A</option>
-          <option value="B">Grupo B</option>
-        </select>
-      </div>
-
-      <div class="table-stats">
-        <span>Mostrando: {{ gruposFiltrados.length }}</span>
       </div>
     </div>
 
@@ -43,48 +59,54 @@
       <table class="modern-table">
         <thead>
           <tr>
-            <th>Grupo</th> 
-            <th>Generación</th>
-            <th>Turno</th>
-            <th class="text-center">Alumnos Activos</th> <th class="text-right">Acciones</th>
+            <th class="text-left">Grupo</th> 
+            <th class="text-center">Generación</th> 
+            <th class="text-center">Turno</th> 
+            <th class="text-center">Alumnos Activos</th> 
+            <th class="text-center">Acciones</th>
           </tr>
         </thead>
         <tbody>
           @if (cargando) {
             <tr>
-              <td colspan="5" class="empty-table"> <i class="fa-solid fa-circle-notch fa-spin"></i>
-                <p>Cargando información...</p>
+              <td colspan="5" class="empty-table">
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                <p>Cargando...</p>
               </td>
             </tr>
           } @else {
             @for (grupo of gruposFiltrados; track grupo.id_grupo) {
               <tr>
-                <td class="font-bold text-blue">Grupo {{ grupo.nombre_grupo }}</td> 
-                <td class="font-medium">{{ grupo.nombre_gen || 'Sin asignar' }}</td>
-                <td>
-                  <span class="badge badge-evening">
-                    <i class="fa-solid fa-moon"></i> 
-                    {{ grupo.turno }}
-                  </span>
-                </td>
-                <td class="text-center"> <span class="stat-badge stat-neutral">
-                    <i class="fa-solid fa-users"></i> {{ grupo.total_alumnos || 0 }} activos
-                  </span>
-                </td>
-                <td class="actions-col text-right">
-                  <button class="btn-icon" title="Ver Alumnos" routerLink="/admin/alumnos" [queryParams]="{ grupo: grupo.id_grupo }">
-                    <i class="fa-solid fa-users-viewfinder" style="color: #8b5cf6;"></i>
-                  </button>
-                  <button class="btn-icon" title="Editar" (click)="abrirModalEditar(grupo)">
-                    <i class="fa-solid fa-pen"></i>
-                  </button>
+                <td class="font-bold text-blue text-left">Grupo {{ grupo.nombre_grupo }}</td> 
+                <td class="font-medium text-center">{{ grupo.nombre_gen || 'Sin asignar' }}</td>
+                
+                <td class="text-center"><span class="badge-evening"><i class="fa-solid fa-moon"></i> Vespertino</span></td>
+                
+                <td class="text-center"><span class="stat-badge stat-neutral"><i class="fa-solid fa-users"></i> {{ grupo.total_alumnos || 0 }} activos</span></td>
+                
+                <td class="actions-col text-center">
+                  <div style="display: flex; justify-content: center; gap: 4px;">
+                    <button class="btn-icon view" title="Ver Alumnos" routerLink="/admin/alumnos" [queryParams]="{ generacion: grupo.id_generacion, grupo: grupo.id_grupo }">
+                      <i class="fa-solid fa-users-viewfinder"></i>
+                    </button>
+                    
+                    @if (rolActual !== 'LECTURA') {
+                      <button class="btn-icon edit" title="Editar" (click)="abrirModalEditar(grupo)">
+                        <i class="fa-solid fa-pen"></i>
+                      </button>
+                      
+                      <button class="btn-icon delete" title="Eliminar Grupo" (click)="abrirModalEliminar(grupo)">
+                        <i class="fa-solid fa-trash-can"></i>
+                      </button>
+                    }
+                  </div>
                 </td>
               </tr>
             } @empty {
               <tr>
                 <td colspan="5" class="empty-table">
-                  <i class="fa-solid fa-users-rectangle"></i>
-                  <p>No hay grupos que coincidan.</p>
+                  <i class="fa-solid fa-users-slash"></i>
+                  <p>No hay grupos registrados.</p>
                 </td>
               </tr>
             }
@@ -94,57 +116,87 @@
     </div>
   </div>
 
+  <!-- MODAL CREAR / EDITAR -->
   @if (mostrarModal) {
     <div class="modal-backdrop">
       <div class="modal-box">
-        
         <div class="modal-header">
           <h2>{{ modoEdicion ? 'Editar' : 'Crear' }} Grupo</h2>
           <button class="btn-modal-close" (click)="cerrarModal()"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
-        @if (mensajeAlerta) {
+        @if (mensajeAlerta) { 
           <div class="alert-box">
             <i class="fa-solid fa-circle-exclamation"></i>
             <span>{{ mensajeAlerta }}</span>
-          </div>
+          </div> 
         }
         
         <div class="modal-body">
           <div class="form-row">
             <div class="form-group" style="flex: 1;">
               <label>Letra del Grupo *</label>
-              <select class="form-control" [(ngModel)]="nuevoGrupo.nombre_grupo">
-                <option value="">-- Selecciona --</option>
-                <option value="A">Grupo A</option>
-                <option value="B">Grupo B</option>
-              </select>
+              <div class="custom-dropdown full-width" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger" [class.open]="dropdownModalLetraAbierto" (click)="toggleModalLetra()">
+                  <span>{{ nombreModalLetra }}</span>
+                  <i class="fa-solid fa-chevron-down icon-chevron"></i>
+                </div>
+                <div class="dropdown-menu-custom" *ngIf="dropdownModalLetraAbierto">
+                  <div class="dropdown-item-custom" (click)="seleccionarModalLetra('A')">Grupo A</div>
+                  <div class="dropdown-item-custom" (click)="seleccionarModalLetra('B')">Grupo B</div>
+                </div>
+              </div>
             </div>
             
             <div class="form-group" style="flex: 1;">
               <label>Turno Académico</label>
-              <select class="form-control" [(ngModel)]="nuevoGrupo.turno" disabled>
-                <option value="Vespertino">Vespertino</option>
-              </select>
+              <input type="text" class="form-control" value="Vespertino" disabled>
             </div>
           </div>
 
           <div class="form-group mt-3">
             <label>Asignar a Generación *</label>
-            <select class="form-control" [(ngModel)]="nuevoGrupo.id_generacion">
-              <option value="0" disabled>-- Selecciona el ciclo escolar --</option>
-              @for (gen of generacionesDisponibles; track gen.id) {
-                <option [value]="gen.id">{{ gen.nombre }}</option>
-              }
-            </select>
+            <div class="custom-dropdown full-width" (click)="$event.stopPropagation()">
+              <div class="dropdown-trigger" [class.open]="dropdownModalGenAbierto" (click)="toggleModalGen()">
+                <span>{{ nombreModalGen }}</span>
+                <i class="fa-solid fa-chevron-down icon-chevron"></i>
+              </div>
+              <div class="dropdown-menu-custom" *ngIf="dropdownModalGenAbierto">
+                @for (gen of generacionesDisponibles; track gen.id) {
+                  <div class="dropdown-item-custom" (click)="seleccionarModalGen(gen.id, gen.nombre)">{{ gen.nombre }}</div>
+                }
+              </div>
+            </div>
           </div>
         </div>
 
         <div class="modal-footer">
           <button class="btn-secondary" (click)="cerrarModal()">Cancelar</button>
-          <button class="btn-primary" (click)="guardarGrupo()" [disabled]="!formularioValido" [class.btn-disabled]="!formularioValido">
+          <button class="btn-dinamico" (click)="guardarGrupo()" [disabled]="!formularioValido" [class.btn-disabled]="!formularioValido">
             Guardar cambios
           </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- 🔥 MODAL ELIMINAR (PELIGRO) 🔥 -->
+  @if (mostrarModalEliminar) {
+    <div class="modal-backdrop">
+      <div class="modal-box modal-confirm">
+        <div class="modal-body">
+          <div class="modal-icon-danger">
+            <i class="fa-solid fa-trash-can"></i>
+          </div>
+          <h2 class="modal-title-confirm">¿Eliminar Grupo?</h2>
+          <p class="modal-text-confirm">
+            Estás a punto de borrar el <strong>Grupo {{ grupoAEliminar?.nombre_grupo }}</strong> permanentemente.<br>
+            Esta acción no se puede deshacer.
+          </p>
+        </div>
+        <div class="modal-footer footer-confirm">
+          <button class="btn-secondary" (click)="cerrarModalEliminar()">Cancelar</button>
+          <button class="btn-danger" (click)="confirmarEliminacion()" [disabled]="cargando">Sí, eliminar</button>
         </div>
       </div>
     </div>

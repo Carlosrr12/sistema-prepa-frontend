@@ -7,7 +7,8 @@
     </div>
     <div class="header-actions">
       <button class="btn-refresh" (click)="cargarResumen()" [disabled]="cargando">
-        <i class="fa-solid fa-rotate-right" [class.fa-spin]="cargando"></i> Actualizar
+        <i class="fa-solid fa-rotate-right" [class.fa-spin]="cargando"></i> 
+        <span>Actualizar</span>
       </button>
     </div>
   </div>
@@ -17,21 +18,21 @@
       titulo="Matrícula Activa" 
       [valor]="totalAlumnos" 
       icono="group" 
-      colorFondoIcono="#eff6ff">
+      colorFondoIcono="rgba(59, 130, 246, 0.12)">
     </app-stat-card>
 
     <app-stat-card 
       titulo="Alumnos con Adeudo" 
       [valor]="conAdeudo" 
       icono="payments" 
-      colorFondoIcono="#fef2f2">
+      colorFondoIcono="rgba(239, 68, 68, 0.12)">
     </app-stat-card>
 
     <app-stat-card 
       titulo="Alumnos al Corriente" 
       [valor]="alCorriente" 
       icono="verified" 
-      colorFondoIcono="#f0fdf4">
+      colorFondoIcono="rgba(34, 197, 94, 0.12)">
     </app-stat-card>
   </div>
 
@@ -40,13 +41,13 @@
     <div class="panel-card info-panel">
       <div class="panel-header">
         <div class="panel-title">
-          <i class="fa-solid fa-school" style="color: #3b82f6; font-size: 1.2rem;"></i>
+          <i class="fa-solid fa-school icon-blue"></i>
           <h3>Resumen Académico</h3>
         </div>
         <span class="badge-count info-badge">{{ totalGeneraciones }} Generaciones</span>
       </div>
 
-      <div class="panel-body list-body">
+      <div class="panel-body">
         @if (cargando) {
           <div class="empty-state">
             <i class="fa-solid fa-circle-notch fa-spin"></i>
@@ -54,19 +55,22 @@
           </div>
         } @else {
           <div class="grupos-list">
-            @for (grupo of resumenGrupos; track grupo.id) {
-              <div class="grupo-item">
+            @for (gen of resumenGeneraciones; track gen.id) {
+              <div class="grupo-item" (click)="irAModuloAlumnos()">
                 <div class="grupo-icon">
-                  <i class="fa-solid fa-users"></i>
+                  <i class="fa-solid fa-graduation-cap"></i>
                 </div>
                 <div class="grupo-info">
-                  <h4>Grupo {{ grupo.nombre }}</h4>
+                  <h4>Generación {{ gen.nombre }}</h4>
+                </div>
+                <div class="action-icon">
+                  <i class="fa-solid fa-chevron-right"></i>
                 </div>
               </div>
             } @empty {
               <div class="empty-state">
                 <i class="fa-solid fa-folder-open"></i>
-                <p>No hay grupos registrados aún.</p>
+                <p>No hay registros aún.</p>
               </div>
             }
           </div>
@@ -77,12 +81,14 @@
     <div class="panel-card chart-panel">
       <div class="panel-header">
         <div class="panel-title">
-          <i class="fa-solid fa-chart-line icon-finance"></i>
+          <i class="fa-solid fa-chart-line icon-blue"></i>
           <h3>Ingresos de los Últimos 6 Meses</h3>
         </div>
       </div>
       <div class="panel-body">
-        <canvas id="ingresosChart"></canvas>
+        <div class="chart-container">
+          <canvas id="ingresosChart"></canvas>
+        </div>
       </div>
     </div>
 

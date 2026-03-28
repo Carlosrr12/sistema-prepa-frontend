@@ -15,19 +15,18 @@ import { Footer } from "../../footer/footer";
 export class AdminComponent implements OnInit {
   private authService = inject(AuthService);
   
-  rol: string | null = '';
-  // ✅ Variable para controlar si el menú está contraído o expandido
-  isCollapsed: boolean = false; 
+  rol: string = ''; 
+  isCollapsed: boolean = true; 
 
   ngOnInit() {
-    this.rol = this.authService.obtenerRol();
+    // Aseguramos que el rol esté en mayúsculas para que el @if funcione sin fallos
+    this.rol = (this.authService.obtenerRol() || '').toUpperCase();
   }
 
-  salir() {
-    this.authService.cerrarSesion();
+  esPersonal() {
+    return ['SISTEMAS', 'ADMIN', 'LECTURA'].includes(this.rol);
   }
 
-  // ✅ Función que cambia el estado del menú
   toggleSidebar() {
     this.isCollapsed = !this.isCollapsed;
   }

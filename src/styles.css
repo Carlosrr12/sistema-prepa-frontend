@@ -1,1 +1,27 @@
 /* You can add global styles to this file, and also import other style files */
+/* --- VARIABLES POR DEFECTO (MODO CLARO) --- */
+:root {
+  --bg-app: #f1f5f9;         /* Fondo de la página */
+  --bg-card: #ffffff;        /* Fondo de tablas y cuadros */
+  --text-main: #1e293b;      /* Títulos y texto fuerte */
+  --text-muted: #64748b;     /* Subtítulos y grises */
+  --border-color: #e2e8f0;   /* Líneas y bordes */
+  --input-bg: #ffffff;       /* Fondo de buscador */
+}
+
+/* --- VARIABLES PARA MODO OSCURO --- */
+[data-theme='dark'] {
+  --bg-app: #0f172a;         /* Azul marino muy oscuro */
+  --bg-card: #1e293b;        /* Azul grisáceo oscuro */
+  --text-main: #f1f5f9;      /* Blanco grisáceo */
+  --text-muted: #94a3b8;     /* Gris claro */
+  --border-color: #334155;   /* Bordes oscuros */
+  --input-bg: #0f172a;       /* Buscador oscuro */
+}
+
+/* Aplica esto globalmente para que el fondo cambie solo */
+body {
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  transition: background-color 0.3s ease;
+}

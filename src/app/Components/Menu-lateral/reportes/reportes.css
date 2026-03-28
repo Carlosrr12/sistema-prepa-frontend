@@ -1,78 +1,139 @@
 /* --- Fondo y Contenedor --- */
 .container-fluid {
-    background-color: #f4f7f9;
+    background-color: var(--bg-app); /* 🔥 Adaptable */
     min-height: 100vh;
-    padding-top: 1rem;
+    padding-top: 0.5rem; 
     padding-bottom: 2rem;
+    transition: background-color 0.3s ease;
 }
 
-/* --- Título Impactante --- */
-.h2 {
-    letter-spacing: -0.5px;
+/* =========================================
+   🔥 NUEVO HEADER CON MINI-TARJETAS (MÁS GRANDES)
+   ========================================= */
+.header-dashboard-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px; 
+    padding-top: 10px;
+}
+
+.h2 { 
+    letter-spacing: -0.5px; 
+    margin-bottom: 0;
+    color: var(--text-main); /* 🔥 Adaptable */
+}
+
+.dashboard-mini-cards {
+    display: flex;
+    gap: 18px; 
+    flex-wrap: wrap;
+}
+
+.mini-card {
+    background: var(--bg-card); /* 🔥 Adaptable */
+    border-radius: 12px;
+    padding: 12px 22px; 
+    display: flex;
+    align-items: center;
+    gap: 15px; 
+    min-width: 230px; 
+    border: 1px solid var(--border-color); /* 🔥 Borde sutil para modo oscuro */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.mini-icon {
+    width: 44px; 
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+}
+
+.mini-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.mini-label {
+    font-size: 0.7rem; 
+    font-weight: 700;
+    color: var(--text-muted); /* 🔥 Adaptable */
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.mini-value {
+    font-size: 1.25rem; 
+    font-weight: 800;
+    color: var(--text-main); /* 🔥 Adaptable */
+    line-height: 1;
+}
+
+.mini-value small {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted); /* 🔥 Adaptable */
+    margin-left: 2px;
 }
 
 /* --- Tarjetas Estáticas --- */
 .card {
+    background: var(--bg-card); /* 🔥 Adaptable */
     border-radius: 15px;
-    border: none;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05) !important;
-}
-
-/* --- Dashboard (Iconos y Círculos) --- */
-.rounded-circle {
-    min-width: 48px;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.rounded-circle i {
-    font-size: 1.2rem;
+    border: 1px solid var(--border-color); /* 🔥 Reemplazado "none" por borde adaptable */
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05) !important;
+    overflow: visible !important; 
+    color: var(--text-main);
 }
 
 /* =========================================
    MEJORAS DE LEGIBILIDAD
    ========================================= */
-
 .form-label.small {
     font-size: 0.9rem !important; 
-    color: #495057 !important;
+    color: var(--text-main) !important; /* 🔥 Adaptable */
+    font-weight: 600;
     letter-spacing: 0.3px;
     margin-bottom: 0.3rem;
 }
 
-.form-control-sm, .form-select-sm {
-    border: 1px solid #e2e8f0;
+.form-control-sm {
+    border: 1px solid var(--border-color); 
     border-radius: 8px;
     height: 42px; 
     font-size: 0.95rem !important; 
     padding-left: 12px;
+    background-color: var(--bg-app); /* 🔥 Adaptable */
+    color: var(--text-main);
+    transition: 0.2s;
 }
-
-.form-control-sm:focus, .form-select-sm:focus {
-    background-color: #ffffff !important;
+.form-control-sm:focus {
+    background-color: var(--bg-card) !important; 
     border-color: #3b82f6;
     box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    color: var(--text-main);
 }
 
-.card-body p.text-muted {
-    font-size: 0.95rem !important;
-    line-height: 1.5;
+.card-body p.text-muted { 
+    font-size: 0.95rem !important; 
+    line-height: 1.5; 
+    color: var(--text-muted) !important; /* 🔥 Forzamos el color muteado en ambos modos */
 }
-
-.card-body h5 {
-    font-size: 1.25rem;
+.card-body h5 { 
+    font-size: 1.25rem; 
+    color: var(--text-main); 
 }
 
 /* --- Botones --- */
 .btn {
-    border-radius: 10px;
-    font-weight: 700;
-    font-size: 0.85rem !important;
-    padding: 0.8rem 1rem;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
+    border-radius: 10px; font-weight: 700; font-size: 0.85rem !important;
+    padding: 0.8rem 1rem; text-transform: uppercase; letter-spacing: 0.8px;
     transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
@@ -84,79 +145,154 @@
 }
 
 /* =========================================
+   🔥 CUSTOM DROPDOWNS PREMIUM
+   ========================================= */
+.custom-dropdown { position: relative; user-select: none; width: 100%; }
+
+.dropdown-trigger {
+    display: flex; justify-content: space-between; align-items: center;
+    height: 42px; padding: 0 12px; 
+    border: 1px solid var(--border-color); 
+    border-radius: 8px;
+    background-color: var(--bg-app); /* 🔥 Adaptable */
+    color: var(--text-main); /* 🔥 Adaptable */
+    font-size: 0.95rem; font-weight: 500;
+    cursor: pointer; transition: all 0.2s ease;
+    outline: none !important; 
+}
+
+.dropdown-trigger span {
+    flex: 1; text-align: left; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap; 
+}
+
+.dropdown-trigger:hover { 
+    border-color: #93c5fd; 
+    background-color: var(--bg-card); 
+}
+
+.dropdown-trigger:focus,
+.dropdown-trigger.open {
+    border: 1px solid #3b82f6 !important; 
+    background-color: var(--bg-card);
+    color: var(--text-main) !important; 
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15) !important; 
+}
+
+.icon-chevron { font-size: 0.8rem; color: var(--text-muted); transition: transform 0.3s ease; }
+.dropdown-trigger.open .icon-chevron { transform: rotate(180deg); color: #3b82f6 !important; }
+
+.dropdown-menu-custom {
+    position: absolute; top: calc(100% + 6px); left: 0; width: 100%;
+    background: var(--bg-card); /* 🔥 Adaptable */
+    border: 1px solid var(--border-color); 
+    border-radius: 8px;
+    box-shadow: 0 10px 25px -5px rgba(0,0,0,0.25); 
+    z-index: 1050; 
+    max-height: 220px; overflow-y: auto; padding: 6px 0;
+    animation: slideDown 0.2s ease forwards; transform-origin: top;
+}
+
+.dropdown-menu-custom::-webkit-scrollbar { width: 0px; background: transparent; }
+
+@keyframes slideDown { from { opacity: 0; transform: scaleY(0.9); } to { opacity: 1; transform: scaleY(1); } }
+
+.dropdown-item-custom {
+    padding: 10px 14px; font-size: 0.9rem; color: var(--text-main); font-weight: 500;
+    cursor: pointer; transition: background 0.15s ease;
+    white-space: nowrap; 
+}
+.dropdown-item-custom:hover { background-color: var(--bg-app); color: #2563eb; }
+.dropdown-item-custom.active { background-color: rgba(37, 99, 235, 0.1); color: #2563eb; font-weight: 700; border-left: 3px solid #2563eb;}
+
+/* =========================================
    ESTILOS DE LA ALERTA FLOTANTE (TOAST)
    ========================================= */
 .custom-toast {
-    position: fixed;
-    top: 25px;
-    right: 25px;
-    background-color: #ffffff;
-    border-left: 5px solid #dc3545;
-    padding: 1rem 1.25rem;
-    border-radius: 12px;
-    z-index: 1050;
-    min-width: 320px;
-    max-width: 400px;
-    
-    transform: translateX(150%);
-    opacity: 0;
+    position: fixed; top: 25px; right: 25px; 
+    background-color: var(--bg-card); /* 🔥 Cambia de blanco a fondo de tarjeta oscuro */
+    color: var(--text-main); /* 🔥 Texto adaptable */
+    border: 1px solid var(--border-color); /* 🔥 Borde para delimitar */
+    border-left: 5px solid #dc3545; /* La franja roja se mantiene igual */
+    padding: 1rem 1.25rem; border-radius: 12px;
+    z-index: 1050; min-width: 320px; max-width: 400px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    transform: translateX(150%); opacity: 0;
     transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
-
-.custom-toast.show {
-    transform: translateX(0);
-    opacity: 1;
-}
-
-.toast-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-}
-/* =========================================
-   BOTÓN DE CERRAR "X" (EFECTO ROJO)
-   ========================================= */
+.custom-toast.show { transform: translateX(0); opacity: 1; }
+.toast-icon { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; }
 .btn-close-custom {
-    background: transparent;
-    border: none;
-    color: #adb5bd; /* Gris neutro por defecto */
-    font-size: 1.25rem; /* Tamaño de la X */
-    cursor: pointer;
-    padding: 0.2rem 0.5rem;
-    transition: all 0.2s ease-in-out;
+    background: transparent; border: none; color: var(--text-muted); font-size: 1.25rem;
+    cursor: pointer; padding: 0.2rem 0.5rem; transition: all 0.2s ease-in-out;
+}
+.btn-close-custom:hover, .btn-close-custom:active {
+    color: #dc3545 !important; transform: scale(1.15); outline: none;
 }
 
-/* Efecto al pasar el mouse y al hacer clic */
-.btn-close-custom:hover, 
-.btn-close-custom:active {
-    color: #dc3545 !important; /* Se pone Rojo (Danger) */
-    transform: scale(1.15); /* Crece un poquito para dar sensación de clic */
-    outline: none;
-}
-/* --- Ajuste Responsivo --- */
-@media (max-width: 576px) {
+/* =========================================
+   📱 AJUSTE RESPONSIVO
+   ========================================= */
+@media (max-width: 768px) {
+    .header-dashboard-row { flex-direction: column; align-items: flex-start; }
+    
+    /* En móvil las mini tarjetas ocupan todo el ancho y se adaptan */
+    .dashboard-mini-cards { width: 100%; justify-content: space-between; }
+    .mini-card { flex: 1; min-width: 100%; } /* Fuerza a que en celular se apilen una sobre otra */
+    
     .h2 { font-size: 1.5rem; }
-    
-    .d-grid.gap-2.d-sm-flex {
-        display: flex;
-        flex-direction: column;
-    }
-    
-    .btn { 
-        width: 100%; 
-        transform: none !important; 
-    }
+    .d-grid.gap-2.d-sm-flex { display: flex; flex-direction: column; }
+    .btn { width: 100%; transform: none !important; }
+    .p-4 { padding: 1.25rem !important; }
+    .custom-toast { top: 15px; right: 15px; left: 15px; min-width: auto; }
+}
 
-    .p-4 {
-        padding: 1.25rem !important;
-    }
-    
-    .custom-toast {
-        top: 15px;
-        right: 15px;
-        left: 15px;
-        min-width: auto;
-    }
+/* =========================================
+   🔥 FIXES PARA MODO OSCURO EN REPORTES
+   ========================================= */
+
+/* Caja "Reporte del día actual" */
+.caja-reporte-hoy {
+    background-color: var(--bg-app);
+    color: var(--text-muted);
+    border: 1px dashed var(--border-color);
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+/* Inputs de Fecha (Inicio/Fin) */
+.custom-date-input {
+    background-color: var(--bg-app) !important;
+    color: var(--text-main) !important;
+    border: 1px solid var(--border-color) !important;
+    color-scheme: light; /* Por defecto calendario claro */
+    accent-color: #3b82f6; /* Cambia el color del día seleccionado */
+}
+
+/* 🔥 MAGIA: Obligamos al navegador a usar su calendario oscuro nativo 🔥 */
+:host-context([data-theme='dark']) .custom-date-input {
+    color-scheme: dark !important;
+    accent-color: #3b82f6 !important; /* Mantenemos nuestro azul corporativo */
+}
+
+/* 🔥 FIX PARA QUE EL ÍCONO DEL CALENDARIO SE VEA (BLANCO) 🔥 */
+/* 🔥 FIX: REEMPLAZAR EL ÍCONO DEL CALENDARIO POR UNO AZUL 🔥 */
+:host-context([data-theme='dark']) .custom-date-input::-webkit-calendar-picker-indicator {
+    /* Insertamos nuestro propio ícono SVG de calendario con el color #3b82f6 (%23 es el '#') */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233b82f6'%3E%3Cpath d='M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z'/%3E%3C/svg%3E");
+    opacity: 0.8;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Efecto hover para que brille al pasar el mouse */
+:host-context([data-theme='dark']) .custom-date-input::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+    transform: scale(1.1);
+}
+/* Arreglo global para Títulos y Toast en Modo Oscuro */
+h5.fw-bold, h6.fw-bold {
+    color: var(--text-main) !important;
+}
+
+.custom-toast h6 {
+    color: var(--text-main) !important;
 }

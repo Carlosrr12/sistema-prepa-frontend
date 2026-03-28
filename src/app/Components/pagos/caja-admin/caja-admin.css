@@ -1,248 +1,161 @@
-:root{
-  --text-main:#1e293b;
-  --text-sub:#64748b;
-  --border:#e2e8f0;
-  --red-main:#dc2626;
-  --green-main:#16a34a;
-  --blue-main:#2563eb;
+:root {
+  --text-main: #1e293b;
+  --text-sub: #64748b;
+  --border: #e2e8f0;
+  --red-main: #dc2626;
+  --green-main: #16a34a;
+  --blue-main: #2563eb;
 }
 
-/* CONTENEDOR */
-.page-wrapper{
-  padding:15px 30px 30px 30px;
-  min-height:100vh;
-  max-width:1100px;
-  margin:0 auto;
-  animation:fadeIn .3s ease-out;
+/* En Modo Oscuro, reasignamos las variables locales para que coincidan con las globales */
+[data-theme='dark'] {
+  --text-main: #f1f5f9;
+  --text-sub: #94a3b8;
+  --border: #334155;
 }
 
-@keyframes fadeIn{
-  from{opacity:0}
-  to{opacity:1}
+/* CONTENEDOR PRINCIPAL */
+.page-wrapper {
+  padding: 15px 30px 30px 30px;
+  min-height: 100vh;
+  max-width: 1100px;
+  margin: 0 auto;
+  animation: fadeIn 0.3s ease-out;
+  background-color: var(--bg-app); /* 🔥 Aseguramos que tome el fondo de la app */
 }
 
-/* HEADER */
-.page-header{
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-end;
-  margin-bottom:25px;
-  flex-wrap: wrap; /* Permite que los elementos pasen a la siguiente línea si no caben */
-  gap: 15px;
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-.header-titles h1{
-  font-size:1.5rem;
-  font-weight:800;
-  color:var(--text-main);
-  margin:0;
+/* HEADER Y TOOLBAR */
+.page-header {
+  margin-bottom: 25px;
 }
 
-.header-titles p{
-  color:var(--text-sub);
-  margin-top:4px;
-  font-size:.9rem;
+.header-titles h1 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-main); /* 🔥 Adaptable */
+  margin: 0;
+  letter-spacing: -0.5px;
 }
 
-/* FILTROS */
-.filter-flex{
-  display:flex;
-  gap:15px;
-  align-items:center;
-  flex-wrap: wrap; /* Crucial para responsivo */
-}
-
-.main-select{
-  border:1.5px solid var(--border);
-  background:white;
-  padding:10px 14px;
-  border-radius:8px;
-  font-weight:600;
-  font-size:.85rem;
-  min-width:220px;
-  cursor:pointer;
-  /* Añadido para mejor comportamiento en móviles */
-  max-width: 100%; 
-  text-overflow: ellipsis;
-}
-
-.main-select:focus{
-  border-color:var(--blue-main);
-  outline:none;
-}
-
-.search-box{
-  position:relative;
-  min-width:320px;
-  flex-grow: 1; /* Permite que el buscador ocupe el espacio disponible */
-}
-
-.search-icon{
-  position:absolute;
-  left:14px;
-  top:50%;
-  transform:translateY(-50%);
-  color:#94a3b8;
-}
-
-.search-box input{
-  width:100%;
-  padding:8px 14px 8px 38px;
-  border:1.5px solid var(--border);
-  border-radius:8px;
-  font-size:.85rem;
-  outline:none;
-}
-
-.search-box input:focus{
-  border-color:var(--blue-main);
-}
-
-/* TARJETAS MAS DELGADAS */
-.cards-stack{
-  display:flex;
-  flex-direction:column;
-  gap:10px;
-  max-width:1000px;
-  margin:0 auto;
-}
-
-.student-card{
-  background:white;
-  border:1px solid var(--border);
-  border-radius:8px;
-  padding:12px 20px; 
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  transition:.2s;
-  box-shadow:0 1px 3px rgba(0,0,0,.02);
-}
-
-.student-card:hover{
-  border-color:#cbd5e1;
-  transform:translateY(-2px);
-  box-shadow:0 6px 12px rgba(0,0,0,.04);
-}
-
-/* NOMBRE + ESTADO */
-.name-row{
-  display:flex;
-  align-items:center;
-  gap:14px;
-  margin-bottom:4px;
-  flex-wrap: wrap; /* Evita que el nombre y el pill se amontonen en pantallas chicas */
-}
-
-.student-name{
-  font-size:1.05rem;
-  font-weight:800;
-  color:var(--text-main);
-  margin:0;
-  text-transform:uppercase;
-  word-break: break-word; /* Evita que nombres largos rompan el diseño */
-}
-
-/* PILLS ESTADO */
-.status-pill{
-  display:flex;
-  align-items:center;
-  gap:6px;
-  padding:4px 10px;
-  border-radius:20px;
-  font-size:.7rem;
-  font-weight:800;
-  letter-spacing:.3px;
-  white-space: nowrap; /* Mantiene el texto del pill en una sola línea */
-}
-
-.pill-danger{
-  background:#fee2e2;
-  color:#b91c1c;
-}
-
-.pill-success{
-  background:#dcfce7;
-  color:#166534;
-}
-
-/* FILA UNIFICADA */
-.meta-row {
-  display:flex;
-  align-items:center;
-  gap:6px; 
-  flex-wrap:wrap; 
-}
-
-/* META INFO */
-.student-meta{
-  font-size:.85rem;
-  color:var(--text-sub);
-  margin:0;
-  font-weight:500;
-}
-
-/* DEUDA */
-.debt-text{
-  font-size:.85rem;
-  font-weight:700;
-  color:var(--red-main);
-}
-
-/* ✅ BOTÓN DE DETALLES MEJORADO (EFECTO PREMIUM) */
-.btn-detail {
-  display:flex;
-  align-items:center;
-  gap:8px;
-  background:transparent; 
-  border:1px solid transparent;
-  color:var(--text-sub); 
-  font-weight:600;
-  font-size:.85rem;
-  padding:8px 16px;
-  border-radius:8px;
-  cursor:pointer;
-  transition:all .2s ease-in-out;
-  white-space: nowrap; /* Evita que el botón se rompa en dos líneas */
-}
-
-.btn-detail i {
+.header-titles p {
+  color: var(--text-sub); /* 🔥 Adaptable */
+  margin: 5px 0 20px 0;
   font-size: .95rem;
-  color:#94a3b8; 
-  transition:all .2s ease-in-out;
 }
 
-.btn-detail:hover {
-  background:#eff6ff; 
-  color:var(--blue-main); 
-  border-color:#dbeafe; 
-  transform:translateY(-2px); 
-  box-shadow:0 4px 6px -1px rgba(37,99,235,.1); 
-}
-
-.btn-detail:hover i {
-  color:var(--blue-main); 
-  transform:scale(1.1); 
-}
-
-/* ANIMACIÓN */
-.animate-in{
-  animation:slideUp .3s ease-out;
-}
-
-@keyframes slideUp{
-  from{
-    opacity:0;
-    transform:translateY(10px);
-  }
-  to{
-    opacity:1;
-    transform:translateY(0);
-  }
+/* 🔥 BARRA DE FILTROS 🔥 */
+.filter-toolbar {
+  display: flex;
+  gap: 20px; 
+  align-items: center;
+  width: 100%;
 }
 
 /* =========================================
-   ESTADO VACÍO INICIAL (EMPTY STATE)
+   ✨ CUSTOM DROPDOWNS 
+   ========================================= */
+.custom-dropdown { position: relative; user-select: none; flex-shrink: 0; }
+
+.gen-dropdown { width: 240px; }
+.grupo-dropdown { width: 200px; }
+
+.dropdown-trigger {
+  display: flex; justify-content: space-between; align-items: center;
+  height: 42px; padding: 0 14px; 
+  border: 1px solid var(--border); /* 🔥 Adaptable */
+  border-radius: 8px;
+  background-color: var(--bg-card); /* 🔥 Adaptable */
+  color: var(--text-main); /* 🔥 Adaptable */
+  font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s ease;
+  outline: none !important; 
+}
+
+.dropdown-trigger span {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis; 
+  white-space: nowrap; 
+}
+
+.dropdown-trigger:hover { border-color: #93c5fd; }
+
+.dropdown-trigger:focus,
+.dropdown-trigger.open {
+  border: 1px solid #3b82f6 !important; 
+  background-color: var(--bg-card);
+  color: var(--text-main) !important; 
+  box-shadow: 0 0 0 3px #bfdbfe !important; 
+  outline: none !important;
+}
+
+.icon-chevron { font-size: 0.8rem; color: var(--text-sub); transition: transform 0.3s ease; }
+
+.dropdown-trigger.open .icon-chevron { 
+  transform: rotate(180deg); 
+  color: #3b82f6 !important; 
+}
+
+.dropdown-menu-custom {
+  position: absolute; top: calc(100% + 8px); left: 0; width: 100%;
+  background: var(--bg-card); /* 🔥 Adaptable */
+  border: 1px solid var(--border); 
+  border-radius: 8px;
+  box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); z-index: 100;
+  max-height: 250px; overflow-y: auto; padding: 6px 0;
+  animation: slideDown 0.2s ease forwards; transform-origin: top;
+}
+
+@keyframes slideDown { from { opacity: 0; transform: scaleY(0.9); } to { opacity: 1; transform: scaleY(1); } }
+
+.dropdown-item-custom {
+  padding: 10px 16px; font-size: 0.9rem; color: var(--text-main); font-weight: 500;
+  cursor: pointer; transition: background 0.15s ease;
+  white-space: nowrap; 
+}
+.dropdown-item-custom:hover { background-color: var(--bg-app); color: var(--blue-main); }
+.dropdown-item-custom.active { background-color: rgba(37, 99, 235, 0.1); color: var(--blue-main); font-weight: 700; }
+
+/* ESTADO DESHABILITADO */
+.custom-dropdown.disabled { opacity: 0.6; pointer-events: none; }
+.custom-dropdown.disabled .dropdown-trigger { 
+  background-color: var(--bg-app); 
+  border-color: var(--border) !important; 
+  color: var(--text-sub) !important;
+}
+
+/* =========================================
+   ✅ BUSCADOR 
+   ========================================= */
+.search-box { 
+  position: relative; 
+  flex: 1; 
+}
+
+.search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-sub); }
+.search-box input {
+  width: 100%; height: 42px; padding: 0 10px 0 40px; 
+  border: 1px solid var(--border);
+  border-radius: 8px; font-size: 0.9rem; outline: none; 
+  background-color: var(--bg-card); /* 🔥 Adaptable */
+  box-sizing: border-box;
+  color: var(--text-main); /* 🔥 Adaptable */
+}
+
+.search-box input:focus { 
+  border: 1px solid #3b82f6 !important; 
+  box-shadow: 0 0 0 3px #bfdbfe !important; 
+  outline: none !important;
+}
+
+/* =========================================
+   ✅ ESTADO VACÍO INICIAL
    ========================================= */
 .initial-state-container {
   display: flex;
@@ -250,18 +163,18 @@
   align-items: center;
   justify-content: center;
   padding: 80px 20px;
-  background: #ffffff;
+  background: var(--bg-card); /* 🔥 Adaptable */
   border-radius: 12px;
   box-shadow: 0 2px 10px rgba(0,0,0,0.02);
   text-align: center;
   margin-top: 20px;
-  border: 1px solid #eef2f6;
+  border: 1px solid var(--border);
 }
 
 .state-icon {
   font-size: 2.5rem;
   color: #3b82f6; 
-  background: #eff6ff;
+  background: rgba(37, 99, 235, 0.1); /* 🔥 Transparencia para modo oscuro */
   width: 80px;
   height: 80px;
   display: flex;
@@ -273,13 +186,13 @@
 
 .initial-state-container h3 {
   font-size: 1.25rem;
-  color: #1e293b;
+  color: var(--text-main);
   margin: 0 0 10px 0;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .initial-state-container p {
-  color: #64748b;
+  color: var(--text-sub);
   max-width: 450px;
   margin: 0 0 25px 0;
   line-height: 1.6;
@@ -291,59 +204,160 @@
   align-items: center;
   gap: 8px;
   padding: 8px 18px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--bg-app); /* 🔥 Adaptable */
+  border: 1px solid var(--border);
   border-radius: 20px;
-  color: #475569;
+  color: var(--text-sub);
   font-size: 0.9rem;
   font-weight: 500;
   box-shadow: 0 2px 5px rgba(0,0,0,0.02);
 }
 
-.action-hint i {
-  color: #3b82f6;
-}
+.action-hint i { color: #3b82f6; }
 
 /* =========================================
-   RESPONSIVE (Ajustes para pantallas pequeñas)
+   ✅ TARJETAS DE ALUMNOS
    ========================================= */
+.cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.student-card {
+  background: var(--bg-card); /* 🔥 Adaptable */
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 20px; 
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all .2s ease-in-out;
+  box-shadow: 0 1px 3px rgba(0,0,0,.02);
+  cursor: pointer; 
+}
+
+.student-card:hover {
+  border-color: var(--blue-main);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(37, 99, 235, 0.08);
+}
+
+.name-row { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; flex-wrap: wrap; }
+
+.student-name {
+  font-size: 1.05rem;
+  font-weight: 600; 
+  color: var(--text-main); /* 🔥 Adaptable */
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  word-break: break-word; 
+}
+
+.status-pill {
+  display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px;
+  font-size: .7rem; font-weight: 800; letter-spacing: .3px; white-space: nowrap; 
+}
+
+.pill-danger { background: rgba(220, 38, 38, 0.15); color: #ef4444; } /* 🔥 Rojo suave */
+.pill-success { background: rgba(22, 163, 74, 0.15); color: #4ade80; } /* 🔥 Verde suave */
+
+.meta-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.student-meta { font-size: .85rem; color: var(--text-sub); margin: 0; font-weight: 500; }
+
+.btn-detail {
+  display: flex; align-items: center; gap: 8px; background: transparent; 
+  border: 1px solid transparent; color: var(--text-sub); font-weight: 600;
+  font-size: .85rem; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+  transition: all .2s ease-in-out; white-space: nowrap; 
+}
+
+.btn-detail i { font-size: .95rem; color: var(--text-sub); transition: color .2s; }
+
+.student-card:hover .btn-detail {
+  background: rgba(37, 99, 235, 0.1); 
+  color: var(--blue-main); 
+  border-color: rgba(37, 99, 235, 0.2); 
+}
+
+.student-card:hover .btn-detail i {
+  color: var(--blue-main);
+}
+
+.animate-in { animation: slideUp .3s ease-out; }
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* RESPONSIVE */
 @media screen and (max-width: 900px) {
-  .page-wrapper {
-    padding: 15px; /* Menos padding lateral en móviles */
-  }
+  .page-wrapper { padding: 15px; }
+  .page-header { flex-direction: column; align-items: flex-start; gap: 15px; }
+  .filter-toolbar { flex-direction: column; align-items: stretch; width: 100%; gap: 10px; }
+  .gen-dropdown, .grupo-dropdown, .search-box { width: 100%; }
+  .student-card { flex-direction: column; align-items: flex-start; gap: 15px; }
+  .btn-detail { align-self: flex-start; width: 100%; justify-content: center; border: 1px solid var(--border); }
+}
 
-  .page-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 15px;
-  }
+/* ========================================================
+   🌙 MODO OSCURO (INYECCIÓN SEGURA PARA ANGULAR)
+   Aplica exactamente los estilos de la Imagen 1 y 2
+======================================================== */
 
-  .filter-flex {
-    flex-direction: column;
-    width: 100%;
-    align-items: stretch; /* Hace que los elementos ocupen todo el ancho */
-  }
+/* Fondo oscuro profundo para Dropdowns y Buscador */
+:host-context([data-theme='dark']) .dropdown-trigger,
+:host-context([data-theme='dark']) .dropdown-menu-custom,
+:host-context([data-theme='dark']) .search-box input {
+  background-color: #1a2235 !important;
+  border-color: #334155 !important;
+  color: #ffffff !important;
+}
 
-  .main-select {
-    width: 100%;
-    min-width: 0; /* Quita el min-width para que se adapte */
-  }
+:host-context([data-theme='dark']) .dropdown-trigger span,
+:host-context([data-theme='dark']) .search-box input::placeholder {
+  color: #ffffff !important; /* Texto principal en blanco */
+  opacity: 1 !important;
+}
 
-  .search-box {
-    width: 100%;
-    min-width: 0;
-  }
+/* Efecto Neón Azul al abrir/enfocar */
+:host-context([data-theme='dark']) .dropdown-trigger.open,
+:host-context([data-theme='dark']) .search-box input:focus {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 1px #3b82f6, 0 0 12px rgba(59, 130, 246, 0.4) !important;
+}
 
-  .student-card {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 15px;
-  }
+:host-context([data-theme='dark']) .dropdown-trigger.open .icon-chevron,
+:host-context([data-theme='dark']) .search-box input:focus + .search-icon {
+  color: #3b82f6 !important;
+}
 
-  .btn-detail {
-    align-self: flex-start; /* El botón se alinea a la izquierda en móviles */
-    width: 100%; /* Botón de ancho completo en móviles para tocar más fácil */
-    justify-content: center; /* Centra el texto del botón */
-    border: 1px solid #e2e8f0; /* Le da un bordecito para que parezca más un botón */
-  }
+/* Items del Dropdown en Modo Oscuro */
+:host-context([data-theme='dark']) .dropdown-item-custom {
+  color: #cbd5e1 !important;
+  background-color: transparent !important;
+}
+
+/* 🔥 AQUÍ ESTÁ LA CORRECCIÓN: Al pasar el cursor, fondo super oscuro y texto azul 🔥 */
+:host-context([data-theme='dark']) .dropdown-item-custom:hover {
+  background-color: #0f172a !important; /* Fondo oscuro de tu imagen */
+  color: #3b82f6 !important; /* Texto azul al pasar el mouse */
+}
+
+/* Item Seleccionado (Estilo Imagen) */
+:host-context([data-theme='dark']) .dropdown-item-custom.active {
+  background-color: transparent !important; 
+  color: #3b82f6 !important;
+  font-weight: 700 !important;
+}
+
+/* Dropdown deshabilitado */
+:host-context([data-theme='dark']) .custom-dropdown.disabled .dropdown-trigger {
+  background-color: rgba(0, 0, 0, 0.2) !important;
+  border-color: #334155 !important;
+}
+:host-context([data-theme='dark']) .custom-dropdown.disabled .dropdown-trigger span {
+  color: #64748b !important;
 }

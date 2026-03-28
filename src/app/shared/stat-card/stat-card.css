@@ -1,44 +1,57 @@
 .stat-card {
-  background: white;
-  border-radius: 16px; /* Bordes redondeados de Figma */
-  padding: 24px;
+  background: var(--bg-card); /* Adaptable */
+  border-radius: 16px;
+  padding: 22px;
   display: flex;
   align-items: center;
-  gap: 20px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04); /* Sombra sutil */
-  transition: transform 0.2s ease;
-  border: 1px solid #f0f2f5;
+  gap: 18px;
+  border: 1px solid var(--border-color); /* Adaptable */
+  transition: all 0.3s ease;
+  height: 100%;
 }
 
 .stat-card:hover {
-  transform: translateY(-4px); /* Efecto al pasar el mouse */
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
 }
 
 .icon-circle {
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
   border-radius: 50%;
   display: flex;
   justify-content: center;
   align-items: center;
-  color: #3498db;
+  color: #3b82f6;
 }
 
-.stat-info {
-  display: flex;
-  flex-direction: column;
+.stat-info { 
+  display: flex; 
+  flex-direction: column; 
 }
 
 .stat-label {
-  color: #8c9196;
-  font-size: 14px;
-  font-weight: 500;
-  margin-bottom: 4px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 2px;
 }
 
 .stat-value {
   margin: 0;
-  font-size: 28px;
-  font-weight: 700;
-  color: #1a1d1f;
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--text-main); /* Adaptable */
+}
+
+/* Responsividad para móviles */
+@media screen and (max-width: 480px) {
+  .stat-card {
+    padding: 16px;
+    gap: 12px;
+  }
+  .stat-value {
+    font-size: 1.4rem;
+  }
 }

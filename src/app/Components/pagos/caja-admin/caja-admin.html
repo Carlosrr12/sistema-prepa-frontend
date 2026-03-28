@@ -1,116 +1,96 @@
 <div class="page-wrapper">
 
   <div class="page-header">
-
     <div class="header-titles">
       <h1>Caja y Cobranza</h1>
       <p>Gestión de pagos y estado de cuenta de alumnos</p>
     </div>
 
-    <div class="filter-flex">
-
-      <select class="main-select"
-              [(ngModel)]="filtroGeneracion"
-              (change)="buscarAlumnos()">
-
-        <option [value]="0">-- Selecciona Generación --</option>
-
-        @for (gen of listaGeneraciones; track gen.id) {
-          <option [value]="gen.id">{{ gen.nombre }}</option>
-        }
-
-      </select>
-
-      <div class="search-box">
-
-        <i class="fa-solid fa-magnifying-glass search-icon"></i>
-
-        <input type="text"
-               placeholder="Buscar por nombre o matrícula..."
-               [(ngModel)]="textoBusqueda">
-
+    <div class="filter-toolbar">
+      <div class="custom-dropdown gen-dropdown" (click)="$event.stopPropagation()">
+        <div class="dropdown-trigger" [class.open]="dropdownGenAbierto" (click)="toggleDropdownGen()">
+          <span>{{ nombreGenSeleccionada }}</span>
+          <i class="fa-solid fa-chevron-down icon-chevron"></i>
+        </div>
+        <div class="dropdown-menu-custom" *ngIf="dropdownGenAbierto">
+          <div class="dropdown-item-custom" [class.active]="filtroGeneracion === 0" (click)="seleccionarGeneracion(0, '-- Selecciona Generación --')">
+            -- Selecciona Generación --
+          </div>
+          @for (gen of listaGeneraciones; track gen.id) {
+            <div class="dropdown-item-custom" [class.active]="filtroGeneracion === gen.id" (click)="seleccionarGeneracion(gen.id, gen.nombre)">
+              {{ gen.nombre }}
+            </div>
+          }
+        </div>
       </div>
 
-    </div>
+      <div class="custom-dropdown grupo-dropdown" 
+           [class.disabled]="filtroGeneracion == 0 || gruposDinamicos.length === 0"
+           (click)="$event.stopPropagation()">
+        <div class="dropdown-trigger" [class.open]="dropdownGrupoAbierto" (click)="toggleDropdownGrupo()">
+          <span>{{ nombreGrupoSeleccionado }}</span>
+          <i class="fa-solid fa-chevron-down icon-chevron"></i>
+        </div>
+        <div class="dropdown-menu-custom" *ngIf="dropdownGrupoAbierto">
+          <div class="dropdown-item-custom" [class.active]="filtroGrupo === '0'" (click)="seleccionarGrupo('0')">
+            -- Todos los Grupos --
+          </div>
+          @for (grupo of gruposDinamicos; track grupo) {
+            <div class="dropdown-item-custom" [class.active]="filtroGrupo === grupo" (click)="seleccionarGrupo(grupo)">
+              Grupo {{ grupo }}
+            </div>
+          }
+        </div>
+      </div>
 
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" 
+               placeholder="Buscar por nombre o matrícula..." 
+               [(ngModel)]="textoBusqueda"
+               (ngModelChange)="autoSeleccionarSiEsUnico()">
+      </div>
+    </div>
   </div>
 
-  @if (filtroGeneracion == 0) {
-
+  @if (filtroGeneracion == 0 && textoBusqueda.trim() === '') {
     <div class="initial-state-container animate-in">
       <div class="state-icon">
         <i class="fa-solid fa-file-invoice-dollar"></i>
       </div>
       <h3>Control de Caja y Cobranza</h3>
-      <p>Selecciona un ciclo escolar en el menú superior para visualizar los estados de cuenta y registrar pagos.</p>
+      <p>Selecciona un ciclo escolar o busca un alumno directamente para registrar pagos.</p>
       <span class="action-hint">
-        <i class="fa-solid fa-arrow-up"></i> Elige una generación
+        <i class="fa-solid fa-arrow-up"></i> Elige generación o usa el buscador
       </span>
     </div>
-
   } @else {
-
     <div class="cards-stack">
-
       @for (alumno of alumnosFiltrados; track alumno.matricula) {
-
-        <div class="student-card animate-in">
-
+        <div class="student-card animate-in" (click)="alumnoSeleccionado = alumno">
           <div class="card-info">
-
             <div class="name-row">
-
-              <h2 class="student-name">
-                {{ alumno.nombre }}
-              </h2>
-
-              <span class="status-pill"
-                [class.pill-danger]="alumno.m_pendientes > 0"
-                [class.pill-success]="alumno.m_pendientes === 0">
-
-                <i class="fa-solid"
-                  [class.fa-circle-exclamation]="alumno.m_pendientes > 0"
-                  [class.fa-circle-check]="alumno.m_pendientes === 0">
-                </i>
-
-                {{ alumno.m_pendientes > 0 ? 'Con Adeudo' : 'Al Corriente' }}
-
+              <h2 class="student-name">{{ alumno.nombre }}</h2>
+              <span class="status-pill" [class.pill-danger]="alumno.tiene_adeudo" [class.pill-success]="!alumno.tiene_adeudo">
+                <i class="fa-solid" [class.fa-circle-exclamation]="alumno.tiene_adeudo" [class.fa-circle-check]="!alumno.tiene_adeudo"></i>
+                {{ alumno.tiene_adeudo ? 'Con Adeudo' : 'Al Corriente' }}
               </span>
-
             </div>
-
             <div class="meta-row">
-              
-              <span class="student-meta">
-                No. Control: {{ alumno.matricula }} | Grupo: {{ alumno.grupo || 'S/G' }}
-              </span>
+              <span class="student-meta">No. Control: {{ alumno.matricula }} | Grupo: {{ alumno.grupo || 'S/G' }}</span>
             </div>
-
           </div>
-
-          <button class="btn-detail"
-                  (click)="alumnoSeleccionado = alumno">
-
+          <button class="btn-detail">
             <i class="fa-solid fa-file-invoice-dollar"></i>
             Ver Detalles
-
           </button>
-
         </div>
-
       }
-
     </div>
-
   }
 
   @if (alumnoSeleccionado) {
-
-    <app-registrar-pago
-      [alumno]="alumnoSeleccionado"
-      (cerrar)="cerrarDetalle()">
-    </app-registrar-pago>
-
+    <app-registrar-pago [alumno]="alumnoSeleccionado" (cerrar)="cerrarDetalle()"></app-registrar-pago>
   }
 
 </div>

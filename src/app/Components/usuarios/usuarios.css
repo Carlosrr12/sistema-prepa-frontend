@@ -1,0 +1,330 @@
+/* ========================================================
+   BASE ORIGINAL (INTACTO)
+======================================================== */
+.main-container { animation: fadeIn 0.4s ease-out; }
+.table th { letter-spacing: 0.5px; border-bottom: 2px solid #e2e8f0; font-size: 0.75rem; }
+.table td { vertical-align: middle; }
+
+/* Colores de Niveles */
+.bg-dark { background-color: #0f172a !important; color: white; }    /* SISTEMAS */
+.bg-blue { background-color: #2563eb !important; color: white; }    /* ADMIN */
+.bg-purple { background-color: #8b5cf6 !important; color: white; }  /* LECTURA */
+
+.sub-modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; z-index: 1050;
+}
+
+.sub-modal-box {
+    background: #fff; border-radius: 16px; width: 95%; max-width: 480px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2); overflow: visible !important;
+    animation: slideUpModal 0.3s ease-out; margin-bottom: 10vh;
+}
+
+.sub-header { background: #f8fafc; border-bottom: 1px solid #e2e8f0; border-radius: 16px 16px 0 0; }
+
+/* 🔥 ESTILOS PARA LA "X" DE CERRAR MODAL 🔥 */
+.close-btn {
+    background: transparent;
+    border: none;
+    color: #64748b;
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+}
+.close-btn:hover {
+    background: #fee2e2;
+    color: #dc2626;
+    transform: scale(1.1);
+}
+
+/* Botones de Acción */
+.btn-trash, .btn-action {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease; /* 🔥 Mantenemos transición suave */
+}
+
+.btn-action {
+    background-color: #fffbeb;
+    color: #d97706; 
+    border: 1px solid #fef3c7;
+}
+
+.btn-action:hover {
+    background-color: #fbbf24;
+    color: white;
+    transform: scale(1.1);
+}
+
+.btn-trash {
+    background-color: transparent;
+    color: #ef4444;
+    border: 1px solid transparent;
+}
+
+.btn-trash:hover {
+    background-color: #ef4444;
+    color: white;
+    transform: scale(1.1);
+}
+
+/* Dropdown Personalizado */
+.custom-select-container {
+    position: relative;
+    z-index: 100;
+}
+
+.dropdown-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 101;
+    background: transparent;
+}
+
+.custom-select-container.active { z-index: 102; }
+
+.custom-select-display {
+    background-color: #f8fafc;
+    border-radius: 8px;
+    padding: 8px 15px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    color: #2563eb;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+}
+
+.custom-select-container.active .custom-select-display {
+    border-color: #3b82f6;
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.custom-options-menu {
+    position: absolute;
+    top: 105%;
+    left: 0;
+    width: 100%;
+    background: white;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    z-index: 105;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.custom-option {
+    padding: 10px 15px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #475569;
+    transition: background-color 0.2s ease, color 0.2s ease; /* 🔥 Transición suave al pasar el mouse en las opciones */
+}
+
+.custom-option:hover {
+    background-color: #f1f5f9;
+    color: #1e293b;
+}
+
+.custom-option.selected {
+    background-color: #eff6ff;
+    color: #2563eb;
+    font-weight: 800;
+}
+
+/* 🔥 ESTILO PARA EL INPUT DE PASSWORD CON OJITO */
+.input-group-password {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.btn-ver-pass {
+    position: absolute;
+    right: 15px;
+    background: none;
+    border: none;
+    color: #64748b;
+    cursor: pointer;
+    padding: 0;
+    font-size: 1rem;
+    z-index: 5;
+    transition: color 0.2s;
+}
+
+.btn-ver-pass:hover {
+    color: #2563eb;
+}
+
+p.small {
+    font-size: 0.75rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.pe-5 { padding-right: 45px !important; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeInDropdown { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideUpModal { from { transform: translateY(20px) scale(0.95); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+
+
+/* ========================================================
+   🌙 MODO OSCURO (INYECCIÓN SEGURA PARA ANGULAR)
+======================================================== */
+
+/* Textos Generales */
+:host-context([data-theme='dark']) .text-dark { color: var(--text-main) !important; }
+:host-context([data-theme='dark']) .text-muted { color: var(--text-muted) !important; }
+:host-context([data-theme='dark']) .text-primary { color: var(--text-main) !important; } 
+
+/* Contenedor y Tarjeta */
+:host-context([data-theme='dark']) .card { background-color: var(--bg-card) !important; border: 1px solid var(--border-color) !important; }
+:host-context([data-theme='dark']) .bg-light { background-color: var(--bg-app) !important; }
+
+/* 🔥 HACK DEFINITIVO CONTRA BOOTSTRAP PARA LA TABLA 🔥 */
+:host-context([data-theme='dark']) .table,
+:host-context([data-theme='dark']) .table > tbody > tr > td,
+:host-context([data-theme='dark']) .table > thead > tr > th {
+    background-color: transparent !important; 
+    border-bottom-color: var(--border-color) !important;
+    color: var(--text-main) !important;
+    box-shadow: none !important;
+    --bs-table-bg: transparent !important;
+    --bs-table-striped-bg: transparent !important;
+    --bs-table-hover-bg: transparent !important;
+}
+
+/* Color de los encabezados (th) */
+:host-context([data-theme='dark']) .table > thead > tr > th {
+    color: var(--text-muted) !important;
+}
+
+/* Efecto hover en las filas de la tabla */
+:host-context([data-theme='dark']) .table-hover > tbody > tr:hover > td { 
+    background-color: rgba(255, 255, 255, 0.04) !important; 
+}
+
+/* Etiqueta de ESTADO (ACTIVO) */
+:host-context([data-theme='dark']) .badge-activo { 
+    background-color: rgba(16, 185, 129, 0.1) !important; 
+    color: #34d399 !important; 
+    border-color: rgba(52, 211, 153, 0.3) !important; 
+}
+
+/* 🔥 AQUÍ ESTÁ EL CAMBIO PARA EL BOTÓN AZUL 🔥 */
+:host-context([data-theme='dark']) .btn-nuevo-personal { 
+    background-color: rgba(37, 99, 235, 0.15) !important; 
+    border: 1px solid rgba(37, 99, 235, 0.3) !important; 
+    color: #60a5fa !important; 
+    transition: all 0.2s ease; 
+}
+:host-context([data-theme='dark']) .btn-nuevo-personal:hover { 
+    background-color: rgba(37, 99, 235, 0.25) !important; 
+    transform: translateY(-2px); 
+}
+
+/* Botones de acción en la tabla (Llave y Basura) */
+:host-context([data-theme='dark']) .btn-action { 
+    background-color: rgba(245, 158, 11, 0.1) !important; 
+    border-color: rgba(245, 158, 11, 0.2) !important; 
+    color: #fbbf24 !important; 
+    transition: all 0.2s ease;
+}
+:host-context([data-theme='dark']) .btn-action:hover { 
+    background-color: #f59e0b !important; color: white !important; 
+    transform: scale(1.1); 
+}
+
+:host-context([data-theme='dark']) .btn-trash { 
+    background-color: rgba(239, 68, 68, 0.1) !important; 
+    border-color: rgba(239, 68, 68, 0.2) !important; 
+    color: #f87171 !important; 
+    transition: all 0.2s ease;
+}
+:host-context([data-theme='dark']) .btn-trash:hover { 
+    background-color: #ef4444 !important; color: white !important; 
+    transform: scale(1.1);
+}
+
+/* ====================================
+   MODAL DE REGISTRO
+==================================== */
+:host-context([data-theme='dark']) .sub-modal-box { background: var(--bg-card); border: 1px solid var(--border-color); }
+:host-context([data-theme='dark']) .sub-header { background: var(--bg-app); border-bottom: 1px solid var(--border-color); }
+:host-context([data-theme='dark']) .sub-header h4 { color: var(--text-main); }
+:host-context([data-theme='dark']) .modal-footer-custom { border-top-color: var(--border-color) !important; }
+
+/* 🔥 LA "X" EN MODO OSCURO 🔥 */
+:host-context([data-theme='dark']) .close-btn { 
+    color: var(--text-muted); 
+}
+:host-context([data-theme='dark']) .close-btn:hover { 
+    background: rgba(239, 68, 68, 0.15); 
+    color: #ef4444; 
+}
+
+/* Inputs y Formularios */
+:host-context([data-theme='dark']) .form-control { background-color: var(--bg-app) !important; border: 1px solid var(--border-color) !important; color: var(--text-main); }
+:host-context([data-theme='dark']) .form-control:focus { border-color: #3b82f6 !important; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15) !important; }
+:host-context([data-theme='dark']) .btn-ver-pass { color: var(--text-muted); }
+:host-context([data-theme='dark']) .btn-ver-pass:hover { color: #3b82f6; }
+:host-context([data-theme='dark']) .msg-requisitos.text-danger { color: #ef4444 !important; }
+
+/* 🔥 FIX PARA EL TEXTO DE EJEMPLO (PLACEHOLDER) EN MODO OSCURO 🔥 */
+:host-context([data-theme='dark']) .form-control::placeholder {
+    color: #64748b !important; 
+    opacity: 1 !important;    
+}
+:host-context([data-theme='dark']) .form-control::-webkit-input-placeholder { color: #64748b !important; }
+:host-context([data-theme='dark']) .form-control::-moz-placeholder { color: #64748b !important; }
+
+/* Dropdowns Personalizados en el Modal */
+:host-context([data-theme='dark']) .label-dropdown { color: var(--text-muted) !important; }
+:host-context([data-theme='dark']) .custom-select-display { background-color: var(--bg-app); border-color: var(--border-color); color: #60a5fa; }
+:host-context([data-theme='dark']) .custom-select-container.active .custom-select-display { background-color: var(--bg-card); border-color: #3b82f6; }
+:host-context([data-theme='dark']) .custom-options-menu { background: var(--bg-card); border-color: var(--border-color); box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+:host-context([data-theme='dark']) .custom-option { color: var(--text-main); }
+:host-context([data-theme='dark']) .custom-option:hover { background-color: var(--bg-app); color: #60a5fa; }
+:host-context([data-theme='dark']) .custom-option.selected { background-color: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+
+/* Botones en Modal */
+:host-context([data-theme='dark']) .btn-light { 
+    background-color: var(--bg-app); 
+    border-color: var(--border-color); 
+    color: var(--text-main); 
+    transition: all 0.2s ease;
+}
+:host-context([data-theme='dark']) .btn-light:hover { 
+    background-color: #334155; 
+    border-color: #475569;
+}
+
+:host-context([data-theme='dark']) .btn-registro { 
+    background-color: #3b82f6; 
+    border-color: #3b82f6; 
+    transition: all 0.2s ease;
+}
+:host-context([data-theme='dark']) .btn-registro:hover { 
+    background-color: #2563eb; 
+    transform: translateY(-2px); 
+}

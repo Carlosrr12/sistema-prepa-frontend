@@ -1,9 +1,11 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, HostListener, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
-import { RouterModule } from '@angular/router';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Router, RouterModule, ActivatedRoute } from '@angular/router'; // ✅ Agregado ActivatedRoute
 import { environment } from '../../../../environments/environment';
+import { AuthService } from '../../../core/services/auth.service';
+import Swal from 'sweetalert2'; 
 
 export interface Alumno {
   id_alumno?: number;
@@ -11,6 +13,7 @@ export interface Alumno {
   nombre: string;
   apellido: string;
   fecha_nacimiento?: string; 
+  fecha_baja?: string; 
   id_generacion: number | null;
   id_grupo: number | null;
   semestre_actual: number; 
@@ -30,16 +33,26 @@ export interface Alumno {
 export class AlumnoComponent implements OnInit {
   
   private http = inject(HttpClient);
+  private auth = inject(AuthService);
+  private elementRef = inject(ElementRef); 
+  private router = inject(Router); 
+  private route = inject(ActivatedRoute); // ✅ Inyectado para leer la URL
   private apiUrl = `${environment.apiUrl}/alumnos`;
 
   listaGeneraciones: any[] = [];
   listaGrupos: any[] = []; 
   alumnos: Alumno[] = []; 
 
-  // 🔥 FILTROS PRINCIPALES 🔥
   filtroGeneracion: any = 0; 
-  filtroGrupo: any = 0; // Para filtrar por A, B, etc. en la tabla
+  filtroGrupo: any = 0; 
+  rolActual: string = ''; 
   
+  dropdownGenAbierto: boolean = false;
+  dropdownGrupoAbierto: boolean = false;
+  
+  nombreGenSeleccionada: string = '-- Selecciona Generación --';
+  nombreGrupoSeleccionado: string = '-- Todos los Grupos --';
+
   semestreActivo: number = 1; 
   semestreDestino: number = 2; 
   textoBusqueda: string = ''; 
@@ -67,22 +80,107 @@ export class AlumnoComponent implements OnInit {
   alumnoAEditar: Alumno | any = null;
 
   ngOnInit() {
+    this.rolActual = this.auth.obtenerRol() || ''; 
     this.cargarGeneraciones();
     this.cargarGrupos();
     this.cargarAlumnos(); 
+
+    // ✅ NUEVO: Leemos los parámetros de la URL automáticamente
+    this.route.queryParams.subscribe(params => {
+      if (params['generacion']) {
+        this.filtroGeneracion = Number(params['generacion']);
+      }
+      if (params['grupo']) {
+        this.filtroGrupo = Number(params['grupo']);
+      }
+    });
+  }
+
+  @HostListener('document:click', ['$event'])
+  cerrarDropdowns(event: Event) {
+    if (!this.elementRef.nativeElement.contains(event.target)) {
+      this.dropdownGenAbierto = false;
+      this.dropdownGrupoAbierto = false;
+    }
+  }
+
+  toggleDropdownGen() {
+    this.dropdownGenAbierto = !this.dropdownGenAbierto;
+    this.dropdownGrupoAbierto = false;
+  }
+
+  toggleDropdownGrupo() {
+    this.dropdownGrupoAbierto = !this.dropdownGrupoAbierto;
+    this.dropdownGenAbierto = false;
+  }
+
+  seleccionarGeneracion(id: any, nombre: string) {
+    this.filtroGeneracion = id;
+    this.nombreGenSeleccionada = nombre;
+    this.dropdownGenAbierto = false;
+    this.alCambiarGeneracion();
+  }
+
+  seleccionarGrupo(id: any, nombre: string) {
+    this.filtroGrupo = id;
+    this.nombreGrupoSeleccionado = nombre;
+    this.dropdownGrupoAbierto = false;
+  }
+
+  private getHeaders() {
+    return new HttpHeaders().set('Authorization', `Bearer ${this.auth.obtenerToken()}`);
+  }
+
+  irAPagos(matricula: string) {
+    this.router.navigate(['/admin/caja'], { queryParams: { buscar: matricula } });
+  }
+
+  confirmarResetAlumno(alumno: any) {
+    Swal.fire({
+      title: '¿Restablecer contraseña?',
+      html: `Se generará de nuevo la clave original para:<br><br><b>${alumno.nombre} ${alumno.apellido}</b>`,
+      icon: 'warning',
+      showCancelButton: true,
+      allowOutsideClick: false, 
+      allowEscapeKey: false,    
+      confirmButtonColor: '#d97706', 
+      cancelButtonColor: '#64748b',
+      confirmButtonText: '<i class="fa-solid fa-key"></i> Sí, restablecer',
+      cancelButtonText: 'Cancelar'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.http.post(`${environment.apiUrl}/alumnos/${alumno.matricula}/reset-password`, {}, { headers: this.getHeaders() })
+          .subscribe({
+            next: (res: any) => {
+              Swal.fire({
+                title: '¡Acceso Restaurado!',
+                html: `La contraseña ahora es:<br><br><b style="font-size: 2.5rem; color: #d97706; letter-spacing: 2px; background: #fffbeb; padding: 10px 20px; border-radius: 10px; border: 1px solid #fde68a;">${res.password_nueva}</b>`,
+                icon: 'success',
+                allowOutsideClick: false 
+              });
+            },
+            error: (err) => {
+              Swal.fire({ title: 'Error', text: err.error?.error || 'No se pudo restablecer la clave.', icon: 'error', allowOutsideClick: false });
+            }
+          });
+      }
+    });
   }
 
   alCambiarGeneracion() {
-    this.filtroGrupo = 0; // Resetear grupo al cambiar de ciclo
+    this.filtroGrupo = 0; 
+    this.nombreGrupoSeleccionado = '-- Todos los Grupos --'; 
     this.textoBusqueda = '';
     this.semestreActivo = 1;
     this.desmarcarTodos();
   }
 
-  // ==========================================
-  // 🛡️ VALIDACIONES DE TECLADO Y FORMATO
-  // ==========================================
-  
+  obtenerNombreGeneracion(idGen: any): string {
+    if (!idGen) return 'S/G';
+    const gen = this.listaGeneraciones.find(g => g.id === idGen || g.id_generacion === idGen);
+    return gen ? gen.nombre : 'S/G';
+  }
+
   validarNumeros(event: KeyboardEvent) {
     if (event.ctrlKey || event.altKey || event.metaKey || event.key.length > 1) return;
     if (!/^[0-9]$/.test(event.key)) {
@@ -111,31 +209,68 @@ export class AlumnoComponent implements OnInit {
     return texto.replace(/[^0-9]/g, '');
   }
 
-  // ==========================================
-  // 🔥 LÓGICA DE FILTRADO DE GRUPOS 🔥
-  // ==========================================
+  // 🔥 MAGIA DE BÚSQUEDA AUTOMÁTICA CON PRIORIDAD PARA ALUMNOS VIGENTES
+  buscarAlumno() {
+    const busqueda = this.textoBusqueda.toLowerCase().trim();
+    if (!busqueda) return;
 
-  // Para el selector de la barra principal
+    const terminos = busqueda.split(/\s+/); 
+
+    const todosLosEncontrados = this.alumnos.filter(a => {
+      const fullString = `${a.matricula} ${a.nombre} ${a.apellido} ${a.apellido} ${a.nombre}`.toLowerCase();
+      return terminos.every(termino => fullString.includes(termino));
+    });
+
+    if (todosLosEncontrados.length > 0) {
+      // 🎯 BUSCAMOS AL VIGENTE: Que sea ACTIVO y que NO tenga la palabra "baja" en su matrícula
+      let alumnoPrincipal = todosLosEncontrados.find(a => 
+        a.estatus === 'ACTIVO' && !a.matricula.toLowerCase().includes('baja')
+      );
+
+      // Si no hay ninguno con esas condiciones, buscamos cualquiera que no sea baja
+      if (!alumnoPrincipal) {
+        alumnoPrincipal = todosLosEncontrados.find(a => !a.matricula.toLowerCase().includes('baja'));
+      }
+
+      // Si de plano todos son bajas, agarramos el primero
+      if (!alumnoPrincipal) {
+        alumnoPrincipal = todosLosEncontrados[0];
+      }
+
+      // 🔮 Aplicamos los filtros basados en el alumno vigente
+      if (alumnoPrincipal.id_generacion) {
+        this.filtroGeneracion = alumnoPrincipal.id_generacion;
+        const gen = this.listaGeneraciones.find(g => g.id === alumnoPrincipal!.id_generacion || g.id_generacion === alumnoPrincipal!.id_generacion);
+        this.nombreGenSeleccionada = gen ? gen.nombre : '-- Selecciona Generación --';
+      }
+
+      if (alumnoPrincipal.id_grupo) {
+        this.filtroGrupo = alumnoPrincipal.id_grupo;
+        const grupo = this.listaGrupos.find(g => g.id_grupo === alumnoPrincipal!.id_grupo);
+        this.nombreGrupoSeleccionado = grupo ? 'Grupo ' + grupo.nombre_grupo : '-- Todos los Grupos --';
+      }
+
+      if (alumnoPrincipal.semestre_actual) {
+        this.semestreActivo = alumnoPrincipal.semestre_actual;
+        this.semestreDestino = this.semestreActivo < 6 ? this.semestreActivo + 1 : 7;
+      }
+    }
+  }
+
   get gruposFiltroMain() {
     if (this.filtroGeneracion == 0) return [];
     return this.listaGrupos.filter(g => g.id_generacion == this.filtroGeneracion);
   }
 
-  // Para el modal de nueva inscripción
   get gruposFiltradosModal() {
     if (!this.nuevoAlumno.id_generacion) return [];
     return this.listaGrupos.filter(g => g.id_generacion == this.nuevoAlumno.id_generacion);
   }
 
-  // Para el modal de edición
   get gruposEdicionFiltrados() {
     if (!this.alumnoAEditar?.id_generacion) return [];
     return this.listaGrupos.filter(g => g.id_generacion == this.alumnoAEditar.id_generacion);
   }
-
-  // ==========================================
-  // 📋 FILTRADO Y ORDENAMIENTO DE LA TABLA
-  // ==========================================
 
   get semestresVisibles(): number[] {
     if (this.filtroGeneracion == 0) return [];
@@ -145,31 +280,43 @@ export class AlumnoComponent implements OnInit {
     return Array.from({ length: maxSemestre }, (_, i) => i + 1);
   }
 
+  // 🔥 FILTRO DE TABLA (SOPORTA BÚSQUEDA GLOBAL O POR PESTAÑA)
   get alumnosFiltrados() {
-    if (this.filtroGeneracion == 0) return [];
     const busqueda = this.textoBusqueda.toLowerCase().trim();
 
-    // 1. Filtrar
-    const filtrados = this.alumnos.filter(a => {
-      const coincideGen = a.id_generacion == this.filtroGeneracion;
-      const coincideGrupo = this.filtroGrupo == 0 || a.id_grupo == this.filtroGrupo;
+    if (busqueda) {
+      const terminos = busqueda.split(/\s+/); 
+      const resultadosBusqueda = this.alumnos.filter(a => {
+        // 🛑 CRÍTICO: Si estamos buscando por nombre, ignoramos los registros "-BAJA"
+        // para que no estorben en la tabla y solo veas el actual.
+        if (a.matricula.toLowerCase().includes('baja')) return false;
 
-      if (busqueda) {
-        const nombreCompleto = `${a.nombre} ${a.apellido}`.toLowerCase();
-        const apellidoPrimero = `${a.apellido} ${a.nombre}`.toLowerCase();
-        return coincideGen && coincideGrupo && (
-          a.matricula.toLowerCase().includes(busqueda) || 
-          nombreCompleto.includes(busqueda) || 
-          apellidoPrimero.includes(busqueda)
-        );
-      } 
+        const fullString = `${a.matricula} ${a.nombre} ${a.apellido} ${a.apellido} ${a.nombre}`.toLowerCase();
+        const coincideBusqueda = terminos.every(termino => fullString.includes(termino));
+        
+        const coincideGen = this.filtroGeneracion === 0 ? true : a.id_generacion === this.filtroGeneracion;
+        const coincideGrupo = this.filtroGrupo === 0 ? true : a.id_grupo === this.filtroGrupo;
+
+        return coincideBusqueda && coincideGen && coincideGrupo;
+      });
+      
+      return resultadosBusqueda.sort((a, b) => {
+        const fullA = `${a.apellido || ''} ${a.nombre || ''}`.toLowerCase().trim();
+        const fullB = `${b.apellido || ''} ${b.nombre || ''}`.toLowerCase().trim();
+        return fullA.localeCompare(fullB);
+      });
+    }
+
+    // Si NO hay búsqueda (navegación por pestañas normal)
+    if (this.filtroGeneracion === 0) return [];
+
+    return this.alumnos.filter(a => {
+      const coincideGen = a.id_generacion === this.filtroGeneracion;
+      const coincideGrupo = this.filtroGrupo === 0 || a.id_grupo === this.filtroGrupo;
       return coincideGen && coincideGrupo && a.semestre_actual === this.semestreActivo;
-    });
-
-    // 2. 🔥 ORDENAR ALFABÉTICAMENTE POR APELLIDO 🔥
-    return filtrados.sort((a, b) => {
-      const fullA = `${a.apellido} ${a.nombre}`.toLowerCase();
-      const fullB = `${b.apellido} ${b.nombre}`.toLowerCase();
+    }).sort((a, b) => {
+      const fullA = `${a.apellido || ''} ${a.nombre || ''}`.toLowerCase().trim();
+      const fullB = `${b.apellido || ''} ${b.nombre || ''}`.toLowerCase().trim();
       return fullA.localeCompare(fullB);
     });
   }
@@ -177,12 +324,12 @@ export class AlumnoComponent implements OnInit {
   get hayAlumnosSeleccionados(): boolean { return this.alumnosFiltrados.some(a => a.seleccionado); }
   get totalSeleccionados() { return this.alumnosFiltrados.filter(a => a.seleccionado).length; }
 
-  // ==========================================
-  // MÉTODOS DE ACCIÓN
-  // ==========================================
-
   cambiarSemestre(semestre: number) { this.semestreActivo = semestre; this.desmarcarTodos(); this.semestreDestino = semestre < 6 ? semestre + 1 : 7; }
-  seleccionarTodos(event: any) { this.alumnosFiltrados.forEach(a => a.seleccionado = event.target.checked); }
+  
+  seleccionarTodos(event: any) { 
+    this.alumnosFiltrados.forEach(a => a.seleccionado = event.target.checked); 
+  }
+  
   desmarcarTodos() { this.alumnos.forEach(a => a.seleccionado = false); }
 
   mostrarAlerta(mensaje: string, tipo: 'error' | 'success' = 'error', duracion: number = 5000) {
@@ -190,9 +337,35 @@ export class AlumnoComponent implements OnInit {
     setTimeout(() => this.mensajeAlerta = '', duracion);
   }
 
-  cargarAlumnos() { this.http.get<Alumno[]>(this.apiUrl).subscribe(res => this.alumnos = res); }
-  cargarGeneraciones() { this.http.get<any[]>(`${environment.apiUrl}/generaciones`).subscribe(res => { this.listaGeneraciones = res.filter(g => g.estado === 'ACTIVA'); }); }
-  cargarGrupos() { this.http.get<any[]>(`${environment.apiUrl}/grupos`).subscribe(res => this.listaGrupos = res); }
+  cargarAlumnos() { this.http.get<Alumno[]>(this.apiUrl, { headers: this.getHeaders() }).subscribe(res => this.alumnos = res); }
+  
+  cargarGeneraciones() { 
+    this.http.get<any[]>(`${environment.apiUrl}/generaciones`, { headers: this.getHeaders() }).subscribe(res => { 
+      this.listaGeneraciones = res.filter(g => g.estado === 'ACTIVA'); 
+      
+      // ✅ NUEVO: Si entramos desde otra pantalla con un filtro, actualizamos el nombre visual del dropdown
+      if (this.filtroGeneracion > 0) {
+        const genEncontrada = this.listaGeneraciones.find(g => g.id === this.filtroGeneracion || g.id_generacion === this.filtroGeneracion);
+        if (genEncontrada) {
+          this.nombreGenSeleccionada = genEncontrada.nombre;
+        }
+      }
+    }); 
+  }
+  
+  cargarGrupos() { 
+    this.http.get<any[]>(`${environment.apiUrl}/grupos`, { headers: this.getHeaders() }).subscribe(res => {
+      this.listaGrupos = res; 
+      
+      // ✅ NUEVO: Actualizamos visualmente el nombre del grupo si ya viene filtrado
+      if (this.filtroGrupo > 0) {
+        const grupoEncontrado = this.listaGrupos.find(g => g.id_grupo === this.filtroGrupo);
+        if (grupoEncontrado) {
+          this.nombreGrupoSeleccionado = 'Grupo ' + grupoEncontrado.nombre_grupo;
+        }
+      }
+    }); 
+  }
 
   registrarAlumno() {
     if (!this.nuevoAlumno.id_generacion || !this.nuevoAlumno.id_grupo || !this.nuevoAlumno.matricula || !this.nuevoAlumno.fecha_nacimiento) {
@@ -200,7 +373,7 @@ export class AlumnoComponent implements OnInit {
     }
     this.cargando = true;
     const payload = { ...this.nuevoAlumno, id_generacion: Number(this.nuevoAlumno.id_generacion), id_grupo: Number(this.nuevoAlumno.id_grupo) };
-    this.http.post(this.apiUrl, payload).subscribe({
+    this.http.post(this.apiUrl, payload, { headers: this.getHeaders() }).subscribe({
       next: (res: any) => { 
         this.cargarAlumnos(); 
         const msg = res.password_generada ? `Inscrito con éxito. Contraseña: ${res.password_generada}` : "Alumno inscrito";
@@ -215,7 +388,7 @@ export class AlumnoComponent implements OnInit {
   actualizarTrayectoria() {
     this.cargando = true;
     const payloadEdicion = { ...this.alumnoAEditar, id_grupo: this.alumnoAEditar.id_grupo ? Number(this.alumnoAEditar.id_grupo) : null };
-    this.http.put(`${this.apiUrl}/${this.alumnoAEditar.matricula}`, payloadEdicion).subscribe({
+    this.http.put(`${this.apiUrl}/${this.alumnoAEditar.matricula}`, payloadEdicion, { headers: this.getHeaders() }).subscribe({
       next: () => {
         this.cargarAlumnos(); this.mostrarAlerta("Trayectoria actualizada", "success");
         setTimeout(() => this.cerrarModalEditar(), 1000); this.cargando = false;
@@ -224,12 +397,31 @@ export class AlumnoComponent implements OnInit {
     });
   }
 
+  liberarMatricula(matriculaOriginal: string) {
+    if (confirm(`¿Estás seguro de liberar la matrícula ${matriculaOriginal}?\n\nEsto archivará este registro agregándole "-BAJA" para que puedas inscribir al alumno como nuevo en otra generación sin perder su historial viejo.`)) {
+      this.cargando = true;
+      this.http.post(`${this.apiUrl}/liberar-matricula/${matriculaOriginal}`, {}, { headers: this.getHeaders() }).subscribe({
+        next: (res: any) => {
+          alert(res.message);
+          this.cerrarModalEditar();
+          this.cargarAlumnos();
+          this.cargando = false;
+        },
+        error: (err) => {
+          alert("Hubo un error al liberar la matrícula.");
+          console.error(err);
+          this.cargando = false;
+        }
+      });
+    }
+  }
+
   abrirModalEliminar(matricula: string) { this.matriculaAEliminar = matricula; this.mostrarModalEliminar = true; }
   cerrarModalEliminar() { this.mostrarModalEliminar = false; this.matriculaAEliminar = ''; }
 
   confirmarEliminacion() {
     this.cargando = true;
-    this.http.delete(`${this.apiUrl}/${this.matriculaAEliminar}`).subscribe({
+    this.http.delete(`${this.apiUrl}/${this.matriculaAEliminar}`, { headers: this.getHeaders() }).subscribe({
       next: () => { this.cargarAlumnos(); this.mostrarAlerta("Alumno eliminado", "success"); this.cerrarModalEliminar(); this.cargando = false; },
       error: (err) => { this.mostrarAlerta(err.error?.error || "Error al eliminar", "error"); this.cargando = false; }
     });
@@ -241,7 +433,7 @@ export class AlumnoComponent implements OnInit {
   confirmarPromocion() {
     const ids = this.alumnosFiltrados.filter((a: Alumno) => a.seleccionado).map((a: Alumno) => a.id_alumno);
     this.cargando = true;
-    this.http.post(`${this.apiUrl}/promocion-selectiva`, { ids_alumnos: ids, semestre_destino: this.semestreDestino }).subscribe({
+    this.http.post(`${this.apiUrl}/promocion-selectiva`, { ids_alumnos: ids, semestre_destino: this.semestreDestino }, { headers: this.getHeaders() }).subscribe({
       next: (res: any) => { this.cargarAlumnos(); this.mostrarAlerta(res.message, "success"); this.desmarcarTodos(); this.cerrarModalPromover(); this.cargando = false; },
       error: () => { this.mostrarAlerta("Error en la promoción", "error"); this.cargando = false; }
     });
@@ -249,7 +441,20 @@ export class AlumnoComponent implements OnInit {
 
   abrirModalNuevo() { this.limpiarFormulario(); if (this.filtroGeneracion != 0) this.nuevoAlumno.id_generacion = this.filtroGeneracion; this.mostrarModal = true; }
   cerrarModal() { this.mostrarModal = false; }
-  abrirModalEditar(alumno: Alumno) { this.alumnoAEditar = { ...alumno }; this.mostrarModalEditar = true; }
+  
+  abrirModalEditar(alumno: Alumno) { 
+    this.alumnoAEditar = { ...alumno }; 
+    
+    if (!this.alumnoAEditar.fecha_baja) {
+      const hoy = new Date();
+      const anio = hoy.getFullYear();
+      const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+      const dia = String(hoy.getDate()).padStart(2, '0');
+      this.alumnoAEditar.fecha_baja = `${anio}-${mes}-${dia}`;
+    }
+    this.mostrarModalEditar = true; 
+  }
+  
   cerrarModalEditar() { this.mostrarModalEditar = false; this.alumnoAEditar = null; }
   limpiarFormulario() { this.nuevoAlumno = { matricula: '', nombre: '', apellido: '', fecha_nacimiento: '', id_generacion: null, id_grupo: null, semestre_actual: 1, estatus: 'ACTIVO' }; }
 }

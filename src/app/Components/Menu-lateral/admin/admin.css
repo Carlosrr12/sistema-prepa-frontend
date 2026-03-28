@@ -1,36 +1,42 @@
-/* ================= ESTRUCTURA BASE ================= */
+/* ================================
+   ESTRUCTURA BASE
+================================ */
 .app-layout {
   display: flex;
   height: 100vh;
   width: 100vw;
-  background-color: #f1f5f9; /* Blanco/Gris muy limpio */
+  background-color: var(--bg-app); /* 🔥 Antes: #f1f5f9 */
   overflow: hidden;
   font-family: 'Inter', 'Segoe UI', sans-serif;
+  transition: background-color 0.3s ease;
 }
 
-/* ================= SIDEBAR ================= */
+/* ================================
+   SIDEBAR (MENÚ LATERAL)
+================================ */
 .sidebar {
   width: 270px;
-  background-color: #0f172a; /* Azul marino profundo */
+  /* El sidebar suele mantenerse oscuro, pero usamos variables 
+     para que se adapte sutilmente si el tema cambia */
+  background-color: #0f172a; 
   color: #94a3b8;
   display: flex;
   flex-direction: column;
-  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 4px 0 15px rgba(0,0,0,0.05);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease;
+  box-shadow: 4px 0 15px rgba(0,0,0,0.1);
   z-index: 100;
 }
 
-/* 🚀 LÓGICA PARA COLAPSAR EL MENÚ */
+/* 🚀 LÓGICA PARA COLAPSAR EL MENÚ (ESCRITORIO) */
 .app-layout.sidebar-collapsed .sidebar { width: 85px; }
 .app-layout.sidebar-collapsed .brand-info { display: none; }
 .app-layout.sidebar-collapsed .sidebar-brand { justify-content: center; }
 .app-layout.sidebar-collapsed .nav-text { display: none; }
-.app-layout.sidebar-collapsed .nav-section { display: none; } /* Oculta títulos de sección */
-.app-layout.sidebar-collapsed .btn-logout { justify-content: center; padding: 12px 0; }
+.app-layout.sidebar-collapsed .nav-section { display: none; } 
 
 /* Cabecera del Sidebar */
 .sidebar-brand {
-  height: 70px;
+  height: 80px; /* Sincronizado con la altura del header */
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -44,7 +50,7 @@
 .logo-icon { font-size: 1.4rem; color: #3b82f6; }
 .brand-text { font-weight: 800; font-size: 1.1rem; letter-spacing: 1px; }
 
-/* Botón de 3 líneas */
+/* Botón de 3 líneas (Escritorio) */
 .btn-toggle {
   background: none;
   border: none;
@@ -63,13 +69,12 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  overflow-y: auto; /* Por si el menú crece mucho en pantallas chicas */
+  overflow-y: auto; 
 }
-.sidebar-nav::-webkit-scrollbar { display: none; } /* Oculta el scrollbar del menú */
+.sidebar-nav::-webkit-scrollbar { display: none; } 
 
-/* Títulos de sección (Académico, Financiero...) */
 .nav-section {
-  color: #64748b;
+  color: #475569; /* Gris azulado para secciones */
   font-size: 0.65rem;
   font-weight: 800;
   padding: 15px 14px 5px;
@@ -102,36 +107,21 @@
   color: #ffffff;
 }
 
-/* Estado Activo en Azul Moderno */
+/* Estado Activo */
 .sidebar-nav a.active {
   background-color: #2563eb;
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
 }
 
-/* Botón Salir */
-.sidebar-footer { padding: 20px 12px; border-top: 1px solid rgba(255,255,255,0.05); }
-
-.btn-logout {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: 12px 14px;
-  background: transparent;
-  color: #ef4444;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  cursor: pointer;
-  font-weight: 600;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-}
-
-.btn-logout:hover {
-  background-color: #fef2f2;
-  border-color: #ef4444;
-  color: #dc2626;
+/* 🛡️ BITÁCORA (SISTEMAS) */
+.sidebar-nav a.menu-item-sistemas i { color: #f59e0b; } 
+.sidebar-nav a.menu-item-sistemas:hover { color: #f59e0b; }
+.sidebar-nav a.menu-item-sistemas.active {
+  background-color: #1e293b; 
+  color: #f59e0b;
+  box-shadow: none;
+  border-left: 3px solid #f59e0b;
 }
 
 /* ================= ENVOLTURA DERECHA ================= */
@@ -140,12 +130,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-}
-
-.top-bar-component, .bottom-bar-component {
-  display: block;
-  width: 100%;
-  flex-shrink: 0;
+  background-color: var(--bg-app);
 }
 
 /* ================= CONTENIDO ================= */
@@ -160,8 +145,69 @@
   flex: 1;
   overflow-y: auto;
   padding: 30px;
+  background-color: var(--bg-app); /* 🔥 Sincronizado */
 }
 
-/* Scroll estilizado */
+/* SCROLLBAR ADAPTABLE */
 .scroll-container::-webkit-scrollbar { width: 6px; }
-.scroll-container::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+.scroll-container::-webkit-scrollbar-track { background: transparent; }
+.scroll-container::-webkit-scrollbar-thumb { 
+  background: var(--border-color); /* 🔥 Cambia según el tema */
+  border-radius: 10px; 
+}
+
+/* ================= RESPONSIVO (MÓVILES) ================= */
+.btn-mobile-menu { display: none; }
+.sidebar-backdrop { display: none; }
+
+@media (max-width: 768px) {
+  
+  .btn-mobile-menu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    width: 50px;
+    height: 50px;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+    z-index: 1100; /* Por encima del botón de tema */
+    cursor: pointer;
+  }
+
+  .sidebar {
+    position: fixed;
+    height: 100vh;
+    z-index: 2000;
+    transform: translateX(0);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .app-layout.sidebar-collapsed .sidebar {
+    transform: translateX(-100%);
+    width: 270px; 
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5); /* 🔥 Más oscuro en móvil */
+    backdrop-filter: blur(4px);
+    z-index: 1500; 
+  }
+
+  .main-wrapper {
+    width: 100vw;
+  }
+  
+  .scroll-container {
+    padding: 15px; 
+  }
+}

@@ -1,143 +1,198 @@
+/* =========================================
+   CONTENEDOR PADRE (:host)
+   ========================================= */
 :host {
   display: block;
   position: sticky;
   top: 0;
-  z-index: 10;
-  background: white;
-  border-bottom: 1px solid #e2e8f0;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+  z-index: 1000;
+  background: var(--bg-card); 
+  border-bottom: 1px solid var(--border-color); 
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+  transition: background 0.3s ease, border-color 0.3s ease;
 }
 
+/* 🔥 Altura reducida de 80px a 60px para verse moderno 🔥 */
 .header-container {
-  height: 80px; /* Un poco más alto para el logo circular */
-  background: white;
+  height: 60px; 
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 30px;
-  border-bottom: 1px solid #e2e8f0;
-  box-shadow: 0 3px 15px rgba(0,0,0,0.02);
+  padding: 0 24px;
   position: relative; 
 }
 
+/* =========================================
+   BRAND / LOGO
+   ========================================= */
 .header-brand {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 12px;
 }
 
-/* 🔥 LOGO CIRCULAR (Borde elegante y encuadre perfecto) */
+/* Logo más pequeño para encajar en el header de 60px */
 .institution-logo {
-  height: 52px;
-  width: 52px;
-  border-radius: 50%; /* Esto lo vuelve circular */
+  height: 40px;
+  width: 40px;
+  border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #e2e8f0;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-  background-color: #f8fafc;
+  border: 2px solid var(--border-color);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  background-color: var(--bg-app); 
 }
 
-/* 🔥 NOMBRE DE LA PREPA (Más grande y bold) */
+.institution-details { display: flex; flex-direction: column; justify-content: center; }
+
 .school-name {
-  font-size: 1.1rem; 
+  font-size: 1rem; /* Reducido un poquito */
   font-weight: 800;
-  color: #0f172a;
-  margin: 0;
-  letter-spacing: -0.5px;
+  color: var(--text-main); 
+  margin: 0 0 2px 0;
+  letter-spacing: -0.3px;
 }
 
 .location-tag {
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   font-weight: 700;
-  color: #64748b;
+  color: var(--text-muted); 
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
-/* 🔥 NUEVO ESTILO: CONTROL DE PAGOS (Más moderno y limpio) */
+/* =========================================
+   BADGE DE SISTEMA
+   ========================================= */
 .system-badge {
-  background: #eff6ff; 
-  color: #1d4ed8; 
-  border: 1px solid #bfdbfe; 
-  padding: 8px 16px; 
-  border-radius: 10px; 
+  background: rgba(37, 99, 235, 0.1); 
+  color: #3b82f6; 
+  border: 1px solid rgba(59, 130, 246, 0.2); 
+  padding: 6px 12px; /* Más compacto */
+  border-radius: 8px; 
   display: flex;
   align-items: center;
-  gap: 8px; 
+  gap: 6px; 
 }
 
-.system-badge .material-icons {
-  font-size: 20px; 
-}
+.system-badge .material-icons { font-size: 18px; }
+.system-badge .system-text { font-size: 0.85rem; font-weight: 700; }
 
-.system-badge .system-text {
-  font-size: 0.95rem; 
-  font-weight: 700;
-}
-
-/* ZONA DEL USUARIO */
-.header-user-wrapper {
-  position: relative; 
-}
+/* =========================================
+   ZONA DEL USUARIO
+   ========================================= */
+.header-user-wrapper { position: relative; }
 
 .header-user {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 5px 10px;
+  gap: 10px;
+  padding: 6px 10px;
   border-radius: 8px;
-  transition: background 0.2s;
+  transition: all 0.2s;
   cursor: pointer;
+  border: 1px solid transparent;
 }
 
-.header-user:hover {
-  background: #f1f5f9;
+.header-user:hover, .header-user.active {
+  background: var(--bg-app); 
+  border-color: var(--border-color);
 }
 
-.user-info {
-  display: flex;
-  flex-direction: column;
-  text-align: right;
-}
+.user-info { display: flex; flex-direction: column; text-align: right; }
 
-.user-name {
-  font-weight: 700;
-  font-size: 0.95rem;
-  color: #0f172a;
-}
+.user-name { font-weight: 700; font-size: 0.9rem; color: var(--text-main); margin-bottom: 2px; }
+.user-status { font-size: 0.65rem; color: #10b981; font-weight: 700; text-transform: uppercase; }
 
-.user-status {
-  font-size: 0.7rem;
-  color: #10b981;
-  font-weight: 600;
-}
-
+/* Avatar más compacto */
 .user-avatar {
-  width: 42px;
-  height: 42px;
-  background: linear-gradient(135deg, #334155, #1e293b);
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-  color: white;
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, #3b82f6, #1e293b); 
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; color: white; font-size: 0.9rem;
 }
 
-.arrow-icon {
-  font-size: 0.8rem;
-  color: #64748b;
+.arrow-icon { font-size: 0.75rem; color: var(--text-muted); transition: transform 0.2s; }
+.header-user.active .arrow-icon { transform: rotate(180deg); color: #3b82f6; }
+
+/* =========================================
+   🔥 MENÚ DESPLEGABLE (Dropdown) 🔥
+   ========================================= */
+.user-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 5px); /* Se posiciona exacto debajo del header */
+  right: 0;
+  background: var(--bg-card);
+  width: 220px;
+  border-radius: 12px;
+  box-shadow: 0px 10px 30px rgba(0,0,0,0.15);
+  border: 1px solid var(--border-color);
+  padding: 8px 0;
+  z-index: 2000;
+  animation: slideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: top right;
 }
 
-/* RESPONSIVE */
+@keyframes slideDown {
+  from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.dropdown-item {
+  width: 100%; text-align: left; background: none; border: none;
+  padding: 12px 18px; font-size: 0.9rem; font-weight: 600; 
+  color: var(--text-main); cursor: pointer; display: flex; align-items: center;
+  transition: background 0.2s, color 0.2s;
+}
+
+.dropdown-item i { margin-right: 12px; font-size: 1.1rem; color: var(--text-muted); transition: color 0.2s;}
+
+.dropdown-item:hover { background-color: var(--bg-app); color: #3b82f6; }
+.dropdown-item:hover i { color: #3b82f6; }
+
+.dropdown-divider { border-top: 1px solid var(--border-color); margin: 6px 0; }
+
+.item-danger { color: #ef4444 !important; }
+.item-danger i { color: #ef4444 !important; }
+.item-danger:hover { background-color: rgba(239, 68, 68, 0.1); color: #dc2626 !important; }
+
+/* =========================================
+   MODAL DE SALIDA (Cerrar Sesión)
+   ========================================= */
+.modal-backdrop-salir {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); 
+  backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 9999;
+}
+
+.modal-box-salir {
+  background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px;
+  padding: 30px 25px; width: 90%; max-width: 360px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  text-align: center; animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes popIn { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+.icono-salida {
+  width: 60px; height: 60px; background: rgba(239, 68, 68, 0.1); color: #ef4444; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
+  margin: 0 auto 15px auto;
+}
+
+.modal-box-salir h2 { margin: 0 0 10px; color: var(--text-main); font-size: 1.3rem; font-weight: 800; }
+.modal-box-salir p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 25px; line-height: 1.5; }
+
+.botones-salida { display: flex; gap: 12px; justify-content: center; }
+.btn-cancelar-salir { flex: 1; background: var(--bg-app); color: var(--text-main); border: 1px solid var(--border-color); padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+.btn-cancelar-salir:hover { background: var(--border-color); }
+
+.btn-confirmar-salir { flex: 1; background: #ef4444; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+.btn-confirmar-salir:hover { background: #dc2626; }
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
 @media (max-width: 768px) {
-  .header-container {
-    padding: 0 15px;
-  }
-  .hide-on-mobile {
-    display: none !important;
-  }
-  .school-name {
-    font-size: 1rem;
-  }
+  .header-container { padding: 0 15px; }
+  .hide-on-mobile { display: none !important; }
+  .school-name { font-size: 0.95rem; }
 }

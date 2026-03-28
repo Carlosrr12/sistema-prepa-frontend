@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router'; // 🔥 Importamos el Router para navegar
 import { StatCardComponent } from '../../../shared/stat-card/stat-card';
 import { environment } from '../../../../environments/environment';
 import { Chart, registerables } from 'chart.js';
@@ -17,13 +18,14 @@ Chart.register(...registerables);
 export class DashboardComponent implements OnInit {
   
   private http = inject(HttpClient);
+  private router = inject(Router); // 🔥 Inyectamos el Router
   private apiUrl = `${environment.apiUrl}/dashboard/admin`;
 
   totalAlumnos: number = 0;
   conAdeudo: number = 0;
   alCorriente: number = 0;
   
-  resumenGrupos: any[] = [];
+  resumenGeneraciones: any[] = []; // 🔥 Cambiamos a Generaciones
   totalGeneraciones: number = 0;
   
   cargando: boolean = true; 
@@ -39,13 +41,11 @@ export class DashboardComponent implements OnInit {
     this.http.get<any>(this.apiUrl).subscribe({
       next: (data: any) => {
         const listaAlumnos = data.alumnos || [];
-        const listaGrupos = data.grupos || [];
         const listaGeneraciones = data.generaciones || [];
         
         this.procesarMetricas(listaAlumnos);
-        this.procesarAcademico(listaGrupos, listaGeneraciones);
+        this.procesarAcademico(listaGeneraciones);
         
-        // 🛡️ EL PARACAÍDAS: Si Flask no manda los meses, ponemos unos por defecto para que no se vea en blanco
         const mesesPorDefecto = ['Oct', 'Nov', 'Dic', 'Ene', 'Feb', 'Mar'];
         const datosGrafica = data.grafica || {};
         
@@ -73,9 +73,14 @@ export class DashboardComponent implements OnInit {
     this.alCorriente = this.totalAlumnos - this.conAdeudo;
   }
 
-  private procesarAcademico(grupos: any[], generaciones: any[]) {
+  private procesarAcademico(generaciones: any[]) {
     this.totalGeneraciones = generaciones.length;
-    this.resumenGrupos = grupos.slice(0, 5); 
+    this.resumenGeneraciones = generaciones; // 🔥 Llenamos solo las generaciones
+  }
+
+  // 🔥 Función para ir a alumnos al dar clic
+  irAModuloAlumnos() {
+    this.router.navigate(['/admin/alumnos']);
   }
 
   renderizarGrafica(etiquetas: string[], valores: number[]) {
@@ -106,8 +111,7 @@ export class DashboardComponent implements OnInit {
         scales: {
           y: { 
             beginAtZero: true,
-            suggestedMax: 25000, // 🔥 Obliga a la gráfica a llegar al menos a 25,000 aunque esté en ceros
-            // 🔥 AQUÍ LE DECIMOS QUE VAYA DE 5 EN 5
+            suggestedMax: 25000, 
             ticks: {
               stepSize: 5000, 
               callback: function(value) {

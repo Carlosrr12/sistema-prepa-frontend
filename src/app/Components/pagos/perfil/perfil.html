@@ -1,112 +1,112 @@
 <div class="perfil-wrapper">
-  
   <div class="page-header">
     <h1>Mi Perfil</h1>
-    <p>Administración de cuenta y credenciales</p>
+    <p>Gestión de cuenta y seguridad</p>
   </div>
 
   <div class="perfil-grid">
-    
+    <!-- TARJETA IZQUIERDA -->
     <div class="perfil-card info-card">
-      <div class="avatar-gigante">
-        {{ iniciales }}
-      </div>
+      <div class="avatar-gigante">{{ iniciales }}</div>
       <h2 class="user-name-large">{{ nombreUsuario }}</h2>
-      <span class="role-badge">{{ puestoUsuario }}</span>
+      
+      <div class="info-simple">
+        <div class="info-item-minimal" style="margin-bottom: 12px;">
+          <i class="fa-solid fa-briefcase"></i>
+          <div>
+            <p class="label-mini">Puesto o Cargo</p>
+            <p class="value-mini">{{ puestoUsuario }}</p>
+          </div>
+        </div>
 
-      <div class="info-list">
-        <div class="info-item">
+        <div class="info-item-minimal" style="margin-bottom: 12px;">
+          <i class="fa-solid fa-shield-halved"></i>
+          <div>
+            <p class="label-mini">Nivel de Acceso</p>
+            <p class="value-mini badge-rol">{{ rolUsuario }}</p>
+          </div>
+        </div>
+
+        <div class="info-item-minimal">
           <i class="fa-solid fa-envelope"></i>
           <div>
-            <p class="info-label">Correo Institucional</p>
-            <p class="info-value">{{ correoUsuario }}</p>
-          </div>
-        </div>
-        <div class="info-item">
-          <i class="fa-solid fa-building-columns"></i>
-          <div>
-            <p class="info-label">Institución</p>
-            <p class="info-value">Preparatoria Juan Miranda Uresti N°16</p>
-          </div>
-        </div>
-        <div class="info-item">
-          <i class="fa-solid fa-shield-check" style="color: #10b981;"></i>
-          <div>
-            <p class="info-label">Estado de la cuenta</p>
-            <p class="info-value" style="color: #10b981; font-weight: 700;">Activa</p>
+            <p class="label-mini">Correo Institucional</p>
+            <p class="value-mini">{{ correoUsuario }}</p>
           </div>
         </div>
       </div>
     </div>
 
+    <!-- TARJETA DERECHA -->
     <div class="perfil-card edit-card">
       
-      <div class="card-header">
-        <i class="fa-solid fa-user-pen"></i>
-        <h3>Información Personal</h3>
-      </div>
-      
-      <div class="form-grid">
-        <div class="form-group full-width">
-          <label>Nombre Completo</label>
-          <input type="text" [(ngModel)]="nombreUsuario" class="input-moderno">
+      <div class="form-section">
+        <div class="section-header">
+          <i class="fa-solid fa-user-pen"></i>
+          <h3>Información Personal</h3>
         </div>
-        <div class="form-group">
-          <label>Puesto o Cargo</label>
-          <input type="text" [(ngModel)]="puestoUsuario" class="input-moderno">
-        </div>
-        <div class="form-group">
-          <label>Correo Electrónico</label>
-          <input type="email" [(ngModel)]="correoUsuario" class="input-moderno">
-        </div>
-      </div>
+        
+        <div class="compact-grid">
+          <div class="form-group full-width">
+            <label>Nombre Completo</label>
+            <input type="text" [(ngModel)]="nombreUsuario" class="input-flat">
+          </div>
 
-      @if (mensajeInfo) {
-        <div class="mensaje-alerta success">
-          {{ mensajeInfo }}
-        </div>
-      }
+          <div class="form-group">
+            <label>Correo Electrónico</label>
+            <input type="email" [(ngModel)]="correoUsuario" class="input-flat">
+          </div>
 
-      <div class="action-footer" style="margin-top: 15px; margin-bottom: 30px;">
-        <button class="btn-guardar" style="background: #0f172a;" (click)="guardarInfoPersonal()" [disabled]="cargandoInfo">
-          <i class="fa-solid fa-circle-notch fa-spin" *ngIf="cargandoInfo"></i>
-          {{ cargandoInfo ? 'Guardando...' : 'Actualizar Información' }}
-        </button>
-      </div>
-
-      <hr class="divider">
-
-      <div class="card-header">
-        <i class="fa-solid fa-lock"></i>
-        <h3>Seguridad y Contraseña</h3>
-      </div>
-      <p class="security-desc">Solo llena estos campos si deseas cambiar tu contraseña actual.</p>
-
-      <div class="form-grid">
-        <div class="form-group">
-          <label>Contraseña Actual</label>
-          <input type="password" [(ngModel)]="passActual" placeholder="••••••••" class="input-moderno">
-        </div>
-        <div class="form-group">
-          <label>Nueva Contraseña</label>
-          <input type="password" [(ngModel)]="passNueva" placeholder="••••••••" class="input-moderno">
+          <div class="form-group button-container">
+            <!-- 🔥 El botón ahora se cambiará a azul mágicamente en CSS -->
+            <button class="btn-action btn-dark" (click)="guardarInfoPersonal()" [disabled]="cargandoInfo">
+              <i class="fa-solid fa-save" *ngIf="!cargandoInfo"></i>
+              {{ cargandoInfo ? '...' : 'Actualizar Datos' }}
+            </button>
+          </div>
         </div>
       </div>
 
-      @if (mensajePass) {
-        <div class="mensaje-alerta success">
-          {{ mensajePass }}
-        </div>
-      }
+      <div class="section-divider"></div>
 
-      <div class="action-footer" style="margin-top: 15px;">
-        <button class="btn-guardar" (click)="actualizarPassword()" [disabled]="cargandoPass">
-          <i class="fa-solid fa-circle-notch fa-spin" *ngIf="cargandoPass"></i>
-          {{ cargandoPass ? 'Actualizando...' : 'Cambiar Contraseña' }}
-        </button>
+      <div class="form-section">
+        <div class="section-header">
+          <i class="fa-solid fa-lock"></i>
+          <h3>Seguridad</h3>
+        </div>
+
+        <div class="compact-grid">
+          <!-- 🔥 CONTRASEÑA ACTUAL CON OJITO -->
+          <div class="form-group">
+            <label>Contraseña Actual</label>
+            <div class="input-group-password">
+              <input [type]="verPassActual ? 'text' : 'password'" [(ngModel)]="passActual" placeholder="••••••••" class="input-flat pe-5">
+              <button class="btn-ver-pass" (click)="verPassActual = !verPassActual" type="button">
+                <i class="fa-solid" [ngClass]="verPassActual ? 'fa-eye-slash' : 'fa-eye'"></i>
+              </button>
+            </div>
+          </div>
+          
+          <!-- 🔥 NUEVA CONTRASEÑA CON OJITO -->
+          <div class="form-group">
+            <label>Nueva Contraseña</label>
+            <div class="input-group-password">
+              <input [type]="verPassNueva ? 'text' : 'password'" [(ngModel)]="passNueva" placeholder="••••••••" class="input-flat pe-5">
+              <button class="btn-ver-pass" (click)="verPassNueva = !verPassNueva" type="button">
+                <i class="fa-solid" [ngClass]="verPassNueva ? 'fa-eye-slash' : 'fa-eye'"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-footer-right">
+          <button class="btn-action-compact btn-blue" (click)="actualizarPassword()" [disabled]="cargandoPass">
+            <i class="fa-solid fa-key" *ngIf="!cargandoPass"></i>
+            {{ cargandoPass ? '...' : 'Cambiar Contraseña' }}
+          </button>
+        </div>
       </div>
 
     </div>
-
   </div>
 </div>
