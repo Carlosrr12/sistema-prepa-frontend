@@ -3,12 +3,12 @@ import { RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { CommonModule } from '@angular/common';
 import { HeaderComponent } from "../../header/header";
-import { Footer } from "../../footer/footer";
+import { FooterComponent } from "../../footer/footer";
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [RouterModule, CommonModule, Footer, HeaderComponent], 
+  imports: [RouterModule, CommonModule, FooterComponent, HeaderComponent], 
   templateUrl: './admin.html',
   styleUrls: ['./admin.css']
 })

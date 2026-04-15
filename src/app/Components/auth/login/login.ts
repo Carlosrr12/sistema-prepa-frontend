@@ -16,6 +16,7 @@ export class LoginComponent {
   password: string = '';
   errorMessage: string = '';
   isLoading: boolean = false;
+  
   // ✅ FIX: Agregamos de nuevo estas dos líneas
   verPassword: boolean = false;
 
@@ -34,9 +35,15 @@ export class LoginComponent {
 
     this.authService.login(data).subscribe({
       next: (res: any) => {
+        // Guardamos en el servicio
         this.authService.guardarSesion(res.token, res.rol, res.usuario);
+        
+        // Guardamos en LocalStorage para los componentes como el Header
         localStorage.setItem('usuario_correo', this.correo);
         localStorage.setItem('usuario_nombre', res.usuario);
+        
+        // 🔥 NUEVO: Guardamos el rol para que el Header sepa si es Alumno o Admin 🔥
+        localStorage.setItem('usuario_rol', res.rol);
 
         const rolesAdministrativos = ['SISTEMAS', 'ADMIN', 'LECTURA'];
 

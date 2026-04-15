@@ -59,17 +59,25 @@ export class PerfilComponent implements OnInit {
     this.actualizarIniciales();
   }
 
-  // ✅ Genera las iniciales para el avatar circular
+  // ✅ Genera las iniciales para el avatar circular (A prueba de errores y espacios dobles)
   actualizarIniciales() {
     if (this.nombreUsuario) {
-      const nombres = this.nombreUsuario.trim().split(' ');
+      // 🔥 EL TRUCO ESTÁ AQUÍ: filter(Boolean) elimina todos los espacios en blanco "fantasmas"
+      const nombres = this.nombreUsuario.trim().split(' ').filter(Boolean);
+      
       if (nombres.length > 1) {
-        this.iniciales = (nombres[0][0] + nombres[1][0]).toUpperCase();
-      } else {
+        // Tomamos la primera letra del primer nombre y la primera del segundo
+        const letra1 = nombres[0][0] || '';
+        const letra2 = nombres[1][0] || '';
+        this.iniciales = (letra1 + letra2).toUpperCase();
+      } else if (nombres.length === 1 && nombres[0]) {
+        // Si solo tiene un nombre, tomamos las dos primeras letras de ese nombre
         this.iniciales = nombres[0].substring(0, 2).toUpperCase();
+      } else {
+        this.iniciales = 'U'; // Por si acaso todo falla
       }
     } else {
-      this.iniciales = 'CR';
+      this.iniciales = 'U'; // Inicial por defecto (Usuario)
     }
   }
 
@@ -96,7 +104,7 @@ export class PerfilComponent implements OnInit {
            localStorage.setItem('usuario_correo', this.correoUsuario);
            
            this.correoOriginal = this.correoUsuario;
-           this.actualizarIniciales();
+           this.actualizarIniciales(); // Recalcula las iniciales si el usuario cambió su nombre
            alert('✅ Información personal actualizada correctamente.');
         }
       },

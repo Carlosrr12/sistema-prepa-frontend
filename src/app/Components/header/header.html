@@ -6,7 +6,17 @@
     </div>
     <div class="institution-details">
       <h1 class="school-name">Preparatoria Juan Miranda Uresti N°16</h1>
-      <span class="location-tag">Gestión Administrativa</span>
+      
+      <!-- 🔥 TEXTO DINÁMICO BASADO EN EL ROL 🔥 -->
+      <span class="location-tag">
+        <ng-container *ngIf="rolUsuario === 'ALUMNO'; else adminText">
+          Portal Estudiantil
+        </ng-container>
+        <ng-template #adminText>
+          Gestión Administrativa
+        </ng-template>
+      </span>
+
     </div>
   </div>
 
@@ -30,7 +40,6 @@
       <i class="fa-solid fa-chevron-down arrow-icon"></i>
     </div>
 
-    <!-- 🔥 MENÚ DESPLEGABLE (Ahora controlado por CSS) 🔥 -->
     <div class="user-dropdown-menu" *ngIf="menuAbierto">
       
       <button class="dropdown-item" (click)="irAPerfil()">
@@ -52,7 +61,7 @@
   </div>
 </header>
 
-<!-- MODAL DE SALIDA (Se queda igual pero ordenado) -->
+<!-- MODAL DE SALIDA -->
 <div class="modal-backdrop-salir" *ngIf="mostrarModalSalir">
   <div class="modal-box-salir">
     <div class="icono-salida">

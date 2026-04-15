@@ -1,78 +1,55 @@
-/* ========================================================
-   BASE DEL FOOTER (MODO CLARO) - ULTRA DELGADO
-======================================================== */
-.slim-footer {
-  background: #f8fafc; 
-  border-top: 1px solid #e2e8f0;
-  padding: 10px 24px; /* 🔥 Muy poco relleno para que sea delgado */
-  font-family: 'Inter', system-ui, sans-serif;
-  font-size: 0.75rem; /* 🔥 Letra pequeña y elegante */
-  color: #64748b;
+:host {
+  display: block;
   width: 100%;
-  margin-top: auto; /* 🔥 Ayuda a empujarlo al fondo si el contenedor padre es flex */
+}
+
+.slim-footer {
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  padding: 12px 30px;
+  font-family: 'Inter', sans-serif;
 }
 
 .footer-content {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  width: 100%;
 }
 
-.footer-left span {
-  font-weight: 600;
-  color: #475569;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
+.system-badge { display: flex; align-items: center; gap: 10px; font-size: 0.75rem; }
+.system-name { font-weight: 700; color: #1e293b; }
+.separator { color: #cbd5e1; margin: 0 5px; font-weight: 200; }
+.institution-unit { color: #64748b; font-weight: 500; }
 .text-primary { color: #3b82f6; }
 
-.footer-center {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  color: #94a3b8;
+.footer-center { display: flex; align-items: center; gap: 20px; }
+.status-container {
+  display: flex; align-items: center; gap: 8px;
+  background: #f0fdf4; padding: 4px 12px; border-radius: 20px; border: 1px solid #dcfce7;
+}
+.status-text { font-size: 0.65rem; font-weight: 700; color: #16a34a; text-transform: uppercase; }
+
+.pulse-dot {
+  width: 6px; height: 6px; background-color: #22c55e; border-radius: 50%; position: relative;
+}
+.pulse-dot::after {
+  content: ''; position: absolute; width: 100%; height: 100%; background: inherit;
+  border-radius: inherit; animation: pulse-animation 2s infinite;
 }
 
-/* Punto verde minimalista */
-.status-dot {
-  width: 6px;
-  height: 6px;
-  background-color: #10b981;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+@keyframes pulse-animation {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(3); opacity: 0; }
 }
 
-.footer-right span {
-  font-weight: 500;
-}
+.version-tag { font-size: 0.7rem; color: #94a3b8; font-family: monospace; }
+.copyright { font-size: 0.72rem; color: #64748b; }
+.copyright strong { color: #475569; }
+.legal-text { opacity: 0.7; margin-left: 4px; font-weight: 400; }
 
-/* RESPONSIVE PARA TELÉFONOS */
-@media (max-width: 768px) {
-  .footer-content {
-    flex-direction: column;
-    gap: 8px;
-    text-align: center;
-  }
-  .slim-footer { padding: 12px 15px; }
-}
-
-/* ========================================================
-   🌙 MODO OSCURO (INYECCIÓN SEGURA PARA ANGULAR)
-======================================================== */
-:host-context([data-theme='dark']) .slim-footer { 
-  background: var(--bg-app, #0f172a); 
-  border-top-color: var(--border-color, #1e293b); 
-  color: var(--text-muted, #94a3b8);
-}
-
-:host-context([data-theme='dark']) .footer-left span { 
-  color: var(--text-main, #f8fafc); 
-}
-
-:host-context([data-theme='dark']) .footer-center { 
-  color: var(--text-muted, #64748b); 
-}
+/* MODO OSCURO */
+:host-context([data-theme='dark']) .slim-footer { background: #0f172a; border-top-color: #1e293b; }
+:host-context([data-theme='dark']) .system-name { color: #f1f5f9; }
+:host-context([data-theme='dark']) .status-container { background: rgba(22, 163, 74, 0.1); border-color: rgba(34, 197, 94, 0.2); }
+:host-context([data-theme='dark']) .status-text { color: #4ade80; }
+:host-context([data-theme='dark']) .copyright strong { color: #cbd5e1; }

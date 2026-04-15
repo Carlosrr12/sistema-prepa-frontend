@@ -17,13 +17,17 @@ export class HeaderComponent implements OnInit {
 
   nombreUsuario: string = '';
   iniciales: string = '';
+  rolUsuario: string = ''; // 🔥 Nueva variable para guardar el rol
+  
   menuAbierto: boolean = false; 
   mostrarModalSalir: boolean = false;
-  isDarkMode: boolean = false; // 🔥 Nueva variable
+  isDarkMode: boolean = false; 
 
   ngOnInit() {
-    // 1. Cargar datos de usuario
+    // 1. Cargar datos de usuario y ROL
     const usuarioLogueado = localStorage.getItem('usuario_nombre');
+    this.rolUsuario = localStorage.getItem('usuario_rol') || 'ADMIN'; // Extraemos el rol
+    
     if (usuarioLogueado) {
       this.nombreUsuario = usuarioLogueado;
       this.iniciales = this.obtenerIniciales(usuarioLogueado);
@@ -32,7 +36,7 @@ export class HeaderComponent implements OnInit {
       this.iniciales = 'AD';
     }
 
-    // 2. 🔥 Cargar preferencia de tema
+    // 2. Cargar preferencia de tema
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme === 'dark') {
       this.isDarkMode = true;
@@ -40,7 +44,6 @@ export class HeaderComponent implements OnInit {
     }
   }
 
-  // 🔥 NUEVA FUNCIÓN PARA CAMBIAR TEMA
   toggleDarkMode() {
     this.isDarkMode = !this.isDarkMode;
     if (this.isDarkMode) {
@@ -75,13 +78,19 @@ export class HeaderComponent implements OnInit {
   }
 
   cancelarSalida() { this.mostrarModalSalir = false; }
+  
   confirmarSalida() {
     this.mostrarModalSalir = false;
     this.authService.cerrarSesion();
   }
 
+  // 🔥 ENRUTAMIENTO INTELIGENTE SEGÚN EL ROL 🔥
   irAPerfil() {
     this.menuAbierto = false; 
-    this.router.navigate(['/admin/perfil']); 
+    if (this.rolUsuario === 'ALUMNO') {
+      this.router.navigate(['/alumno/perfil']); // Ruta para el estudiante
+    } else {
+      this.router.navigate(['/admin/perfil']); // Ruta para el personal
+    }
   }
 }

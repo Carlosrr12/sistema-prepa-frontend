@@ -1,1 +1,106 @@
-<p>estado-cuenta works!</p>
+<div class="wallet-wrapper animate-in">
+  @if (cargando) {
+    <div class="loading-state">
+      <i class="fa-solid fa-circle-notch fa-spin text-primary fs-1 mb-3"></i>
+      <p>Sincronizando información...</p>
+    </div>
+  } @else {
+    
+    <div class="student-summary-card mb-4">
+      <div class="header-row-integrated">
+        <div class="identity-block">
+          <div class="name-status-group">
+            <h2 class="student-name">{{ alumno?.nombre }}</h2>
+            <div class="status-chip" [class.chip-danger]="totalDeuda > 0" [class.chip-success]="totalDeuda === 0">
+              <i class="fa-solid" [class.fa-check-double]="totalDeuda === 0" [class.fa-triangle-exclamation]="totalDeuda > 0"></i>
+              {{ totalDeuda > 0 ? 'Con Adeudo' : 'Al Corriente' }}
+            </div>
+          </div>
+          <p class="student-meta">Matrícula: {{ alumno?.matricula }} | Grupo: {{ alumno?.grupo }}</p>
+        </div>
+
+        <div class="stats-mini-row">
+          <div class="stat-mini-box s-blue">
+            <span class="s-label">Inscripciones</span>
+            <span class="s-value">{{ deudaPorCategoria('INSCRIPCION') | currency }}</span>
+          </div>
+          <div class="stat-mini-box s-purple">
+            <span class="s-label">Mensualidades</span>
+            <span class="s-value">{{ deudaPorCategoria('MENSUALIDAD') | currency }}</span>
+          </div>
+          <div class="stat-mini-box s-orange">
+            <span class="s-label">Extras / EEE</span>
+            <span class="s-value">{{ deudaPorCategoria('EXTRAS') | currency }}</span>
+          </div>
+          <div class="stat-mini-box s-red">
+            <span class="s-label">Total Deuda</span>
+            <span class="s-value">{{ totalDeuda | currency }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="semester-scroller mb-3">
+      @for (s of semestres; track s) {
+        <button class="pill-btn" [class.active]="semestreActivo === s" (click)="semestreActivo = s">
+          {{ s }}° Semestre
+        </button>
+      }
+    </div>
+
+    <div class="category-tabs mb-4">
+      <button class="cat-btn" [class.active]="categoriaActiva === 'INSCRIPCION'" (click)="categoriaActiva = 'INSCRIPCION'">Inscripciones</button>
+      <button class="cat-btn" [class.active]="categoriaActiva === 'MENSUALIDAD'" (click)="categoriaActiva = 'MENSUALIDAD'">Mensualidades</button>
+      <button class="cat-btn" [class.active]="categoriaActiva === 'EXTRAS'" (click)="categoriaActiva = 'EXTRAS'">Extras / EEE</button>
+    </div>
+    
+    <div class="transactions-container" [ngClass]="'layout-' + categoriaActiva">
+      @for (p of pagosFiltrados; track p.id) {
+        <div class="tinted-card" [ngClass]="'card-' + p.estado_ui">
+          <div class="card-header">
+            <h5 class="tx-title">{{ p.concepto }}</h5>
+            <span class="tx-status">{{ p.estado_ui | uppercase }}</span>
+          </div>
+          <div class="card-body">
+            <h4 class="tx-amount">{{ (p.pagado ? p.monto : (p.restante || p.monto)) | currency }} MXN</h4>
+          </div>
+          <div class="card-footer">
+            <span class="tx-date"><i class="fa-solid fa-calendar-day"></i> {{ p.fecha_pago || 'Esperando pago' }}</span>
+            @if (p.pagado || p.es_parcial) {
+              <span class="tx-folio"><i class="fa-solid fa-receipt"></i> {{ p.folio }}</span>
+            }
+          </div>
+        </div>
+      } @empty {
+        <div class="empty-banner-row animate-in">
+          <div class="banner-content">
+            <div class="banner-icon-mini">
+              <i class="fa-solid fa-folder-open"></i>
+            </div>
+            <div class="banner-text">
+              <h5 class="banner-title-text">SIN CARGOS PENDIENTES</h5>
+              <p class="banner-subtitle-text">No se encontraron registros de {{ categoriaActiva | lowercase }} en el periodo seleccionado.</p>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="payment-instruction-banner mt-4">
+      <div class="banner-icon">
+        <i class="fa-solid fa-building-columns"></i>
+      </div>
+      <div class="banner-body">
+        <h4 class="banner-title">Información para realizar tus pagos</h4>
+        <div class="bank-details">
+          <span><strong>Banco:</strong> Banco Azteca</span>
+          <span class="divider">•</span>
+          <span><strong>Cuenta:</strong> 0000 2114 5748 96</span>
+          <span class="divider">•</span>
+          <span><strong>Nombre titular:</strong> Maria de los Angeles Gonzalez Bocanegra</span>
+        </div>
+      </div>
+    </div>
+
+  }
+</div>
