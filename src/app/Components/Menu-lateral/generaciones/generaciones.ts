@@ -2,17 +2,15 @@ import { Component, OnInit, inject, HostListener, ElementRef } from '@angular/co
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { RouterModule } from '@angular/router';
+import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/services/auth.service';
 
 export interface GrupoCiclo {
   id?: number;
   id_generacion?: number;
-  id_grupo?: number; 
   nombre?: string;
   nombre_generacion: string;
-  nombre_grupo?: string;     
   fecha_inicio: string;
   fecha_fin: string;
   estado: 'ACTIVA' | 'CERRADA';
@@ -28,35 +26,42 @@ export interface GrupoCiclo {
   styleUrls: ['./generaciones.css']
 })
 export class GeneracionesComponent implements OnInit {
-  
+
   private http = inject(HttpClient);
   private auth = inject(AuthService);
-  private elementRef = inject(ElementRef);
-  
-  private apiUrl = `${environment.apiUrl}/generaciones`;
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private elementRef = inject(ElementRef); // ✅ INYECTADO PARA QUE AGARRE EL CSS
 
+  private apiUrl = `${environment.apiUrl}/generaciones`;
+  
   listaGrupos: GrupoCiclo[] = [];
   textoBusqueda: string = '';
-  rolActual: string = ''; 
-  
-  mostrarModal: boolean = false;
-  mostrarModalEliminar: boolean = false;
-  mostrarModalEstado: boolean = false; 
-  modoEdicion: boolean = false;
-  cargando: boolean = true;
-  
+  rolActual: string = '';
+
+  mostrarModal = false;
+  mostrarModalEliminar = false;
+  mostrarModalEstado = false;
+  modoEdicion = false;
+  cargando = true;
+
   generacionAEliminar: GrupoCiclo | null = null;
-  generacionAEstado: GrupoCiclo | null = null; 
+  generacionAEstado: GrupoCiclo | null = null;
+
+  private currentDropdown: HTMLElement | null = null;
 
   nuevoRegistro: GrupoCiclo = {
-    nombre_generacion: '', 
-    fecha_inicio: '', 
-    fecha_fin: '', 
+    nombre_generacion: '',
+    fecha_inicio: '',
+    fecha_fin: '',
     estado: 'ACTIVA'
   };
 
   ngOnInit() {
-    this.rolActual = this.auth.obtenerRol() || ''; 
+    this.rolActual = this.auth.obtenerRol() || '';
+    this.route.queryParams.subscribe(params => {
+      if (params['buscar']) this.textoBusqueda = params['buscar'];
+    });
     this.cargarDatos();
   }
 
@@ -67,7 +72,7 @@ export class GeneracionesComponent implements OnInit {
         this.listaGrupos = data.sort((a, b) => a.estado === 'CERRADA' ? 1 : -1);
         this.cargando = false;
       },
-      error: (err: HttpErrorResponse) => {
+      error: (err) => {
         console.error(err);
         this.cargando = false;
       }
@@ -78,7 +83,7 @@ export class GeneracionesComponent implements OnInit {
     let filtrados = this.listaGrupos;
     if (this.textoBusqueda) {
       const busqueda = this.textoBusqueda.toLowerCase();
-      filtrados = filtrados.filter(g => 
+      filtrados = filtrados.filter(g =>
         (g.nombre || '').toLowerCase().includes(busqueda) ||
         (g.nombre_generacion || '').toLowerCase().includes(busqueda)
       );
@@ -87,9 +92,105 @@ export class GeneracionesComponent implements OnInit {
   }
 
   get formularioValido(): boolean {
-    return !!(this.nuevoRegistro.nombre_generacion?.trim() && this.nuevoRegistro.fecha_inicio && this.nuevoRegistro.fecha_fin);
+    return !!(this.nuevoRegistro.nombre_generacion?.trim() && 
+              this.nuevoRegistro.fecha_inicio && 
+              this.nuevoRegistro.fecha_fin);
   }
 
+  // ====================== MENÚ DE 3 PUNTITOS DINÁMICO ======================
+  toggleDropdown(event: MouseEvent, id: number | undefined) {
+    if (!id) return;
+
+    this.closeDropdown();
+
+    const gen = this.listaGrupos.find(g => (g.id || g.id_generacion) === id);
+    if (!gen) return;
+
+    const menu = document.createElement('div');
+    menu.className = 'dropdown-menu show';
+
+    // ✅ CORRECCIÓN 1: TODO SON BOTONES CON DATA-ACTION
+    menu.innerHTML = `
+      <button class="dropdown-item" data-action="grupos" data-id="${id}">
+        <i class="fa-solid fa-layer-group"></i> Ver Grupos
+      </button>
+      <button class="dropdown-item" data-action="alumnos" data-id="${id}">
+        <i class="fa-solid fa-users-viewfinder"></i> Ver Alumnos
+      </button>
+      ${this.rolActual !== 'LECTURA' ? `
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item" data-action="edit" data-id="${id}">
+          <i class="fa-solid fa-pen"></i> Editar
+        </button>
+        <button class="dropdown-item" data-action="estado" data-id="${id}">
+          <i class="fa-solid fa-power-off"></i> ${gen.estado === 'ACTIVA' ? 'Cerrar Ciclo' : 'Reabrir Ciclo'}
+        </button>
+        <button class="dropdown-item delete-item" data-action="delete" data-id="${id}">
+          <i class="fa-solid fa-trash-can"></i> Eliminar
+        </button>
+      ` : ''}
+    `;
+
+    // ✅ CORRECCIÓN 2: INYECTAR EN ELEMENTREF PARA QUE HEREDE CSS
+    this.elementRef.nativeElement.appendChild(menu);
+    this.currentDropdown = menu;
+
+    const buttonRect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const menuHeight = menu.offsetHeight || 220;
+    const menuWidth = menu.offsetWidth || 210;
+
+    let top = buttonRect.bottom + 6;
+    let left = buttonRect.right - menuWidth + 4;
+
+    // Si no cabe abajo → abrir hacia arriba
+    if (top + menuHeight > window.innerHeight - 20) {
+      top = buttonRect.top - menuHeight - 6;
+    }
+
+    // Evitar que se salga por la izquierda
+    if (left < 10) left = buttonRect.left;
+
+    menu.style.position = 'fixed';
+    menu.style.top = `${top}px`;
+    menu.style.left = `${left}px`;
+    menu.style.zIndex = '9999';
+
+    // ✅ CORRECCIÓN 3: CAPTURAR EVENTOS PARA NAVEGACIÓN Y MODALES
+    menu.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.getAttribute('data-action');
+        const itemId = Number(btn.getAttribute('data-id'));
+        const item = this.listaGrupos.find(g => (g.id || g.id_generacion) === itemId);
+
+        if (action === 'grupos') this.router.navigate(['/admin/grupos'], { queryParams: { generacion: itemId } });
+        if (action === 'alumnos') this.router.navigate(['/admin/alumnos'], { queryParams: { generacion: itemId } });
+        if (action === 'edit' && item) this.abrirModalEditar(item);
+        if (action === 'estado' && item) this.abrirModalEstado(item);
+        if (action === 'delete' && item) this.abrirModalEliminar(item);
+
+        this.closeDropdown();
+      });
+    });
+
+    setTimeout(() => {
+      document.addEventListener('click', this.closeOnOutsideClick.bind(this), { once: true });
+    }, 100);
+  }
+
+  private closeOnOutsideClick(e: MouseEvent) {
+    if (this.currentDropdown && !this.currentDropdown.contains(e.target as Node)) {
+      this.closeDropdown();
+    }
+  }
+
+  private closeDropdown() {
+    if (this.currentDropdown) {
+      this.currentDropdown.remove();
+      this.currentDropdown = null;
+    }
+  }
+
+  // ====================== MÉTODOS EXISTENTES ======================
   abrirModalNuevo() {
     this.modoEdicion = false;
     this.nuevoRegistro = { nombre_generacion: '', fecha_inicio: '', fecha_fin: '', estado: 'ACTIVA' };
@@ -98,7 +199,7 @@ export class GeneracionesComponent implements OnInit {
 
   abrirModalEditar(item: GrupoCiclo) {
     this.modoEdicion = true;
-    this.nuevoRegistro = { ...item, nombre_generacion: item.nombre || item.nombre_generacion }; 
+    this.nuevoRegistro = { ...item, nombre_generacion: item.nombre || item.nombre_generacion };
     this.mostrarModal = true;
   }
 
@@ -111,7 +212,7 @@ export class GeneracionesComponent implements OnInit {
       fecha_fin: this.nuevoRegistro.fecha_fin,
       estado: this.nuevoRegistro.estado
     };
-    
+
     const id = this.nuevoRegistro.id || this.nuevoRegistro.id_generacion;
     const peticion = (this.modoEdicion && id)
       ? this.http.put(`${this.apiUrl}/${id}`, payload)
@@ -163,6 +264,7 @@ export class GeneracionesComponent implements OnInit {
   confirmarEliminacion() {
     const id = this.generacionAEliminar?.id || this.generacionAEliminar?.id_generacion;
     if (!id) return;
+
     this.http.delete(`${this.apiUrl}/${id}`).subscribe({
       next: () => { this.cargarDatos(); this.cerrarModalEliminar(); },
       error: (err: HttpErrorResponse) => {
@@ -172,6 +274,7 @@ export class GeneracionesComponent implements OnInit {
     });
   }
 }
+
 /* import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';

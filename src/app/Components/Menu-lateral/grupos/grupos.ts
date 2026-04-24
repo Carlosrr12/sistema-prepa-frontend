@@ -2,7 +2,7 @@ import { Component, OnInit, inject, HostListener, ElementRef } from '@angular/co
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { RouterModule, ActivatedRoute } from '@angular/router'; // ✅ Agregamos ActivatedRoute
+import { RouterModule, ActivatedRoute, Router } from '@angular/router'; // ✅ Añadimos Router
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/services/auth.service';
 
@@ -27,7 +27,8 @@ export class GruposComponent implements OnInit {
   private http = inject(HttpClient);
   private auth = inject(AuthService);
   private elementRef = inject(ElementRef);
-  private route = inject(ActivatedRoute); // ✅ Inyectamos la ruta para leer la URL
+  private route = inject(ActivatedRoute);
+  private router = inject(Router); // ✅ Inyectamos el Router
 
   private apiUrl = `${environment.apiUrl}/grupos`; 
   private apiGen = `${environment.apiUrl}/generaciones`; 
@@ -57,9 +58,11 @@ export class GruposComponent implements OnInit {
   cargando: boolean = true;
   mensajeAlerta: string = '';
 
-  // ✅ VARIABLES PARA MODALES DE CONFIRMACIÓN
   mostrarModalEliminar: boolean = false;
   grupoAEliminar: Grupo | null = null;
+
+  // Variable para el menú de los 3 puntitos
+  private currentActionDropdown: HTMLElement | null = null;
 
   nuevoGrupo: Grupo = {
     nombre_grupo: '', 
@@ -72,7 +75,6 @@ export class GruposComponent implements OnInit {
     this.cargarGrupos();
     this.cargarGeneraciones();
 
-    // ✅ NUEVO: Leemos si la URL trae el ID de la generación desde la pantalla anterior
     this.route.queryParams.subscribe(params => {
       if (params['generacion']) {
         this.filtroGeneracion = Number(params['generacion']);
@@ -90,7 +92,7 @@ export class GruposComponent implements OnInit {
     }
   }
 
-  // LOGICA TOOLBAR
+  // ====================== LÓGICA DE FILTROS ======================
   toggleDropdownGen() { this.dropdownGenAbierto = !this.dropdownGenAbierto; this.dropdownLetraAbierto = false; }
   toggleDropdownLetra() { this.dropdownLetraAbierto = !this.dropdownLetraAbierto; this.dropdownGenAbierto = false; }
   
@@ -106,7 +108,7 @@ export class GruposComponent implements OnInit {
     this.dropdownLetraAbierto = false;
   }
 
-  // LOGICA MODAL
+  // ====================== LÓGICA DE MODAL DE GRUPOS ======================
   toggleModalLetra() { this.dropdownModalLetraAbierto = !this.dropdownModalLetraAbierto; this.dropdownModalGenAbierto = false; }
   toggleModalGen() { this.dropdownModalGenAbierto = !this.dropdownModalGenAbierto; this.dropdownModalLetraAbierto = false; }
 
@@ -143,7 +145,6 @@ export class GruposComponent implements OnInit {
       next: (data) => { 
         this.generacionesDisponibles = data.filter(g => g.estado === 'ACTIVA'); 
         
-        // ✅ NUEVO: Si entramos con un filtro desde la URL, actualizamos el nombre en el dropdown visual
         if (this.filtroGeneracion > 0) {
           const genEncontrada = data.find(g => g.id === this.filtroGeneracion);
           if (genEncontrada) {
@@ -169,6 +170,89 @@ export class GruposComponent implements OnInit {
     return !!(this.nuevoGrupo.nombre_grupo && this.nuevoGrupo.id_generacion > 0);
   }
 
+  // ====================== MENÚ DE 3 PUNTITOS DINÁMICO ======================
+  toggleActionDropdown(event: MouseEvent, idGrupo: number | undefined) {
+    if (!idGrupo) return;
+
+    this.closeActionDropdown();
+
+    const grupo = this.grupos.find(g => g.id_grupo === idGrupo);
+    if (!grupo) return;
+
+    const menu = document.createElement('div');
+    menu.className = 'dropdown-menu show';
+
+    menu.innerHTML = `
+      <button class="dropdown-item" data-action="alumnos" data-id="${idGrupo}">
+        <i class="fa-solid fa-users-viewfinder"></i> Ver Alumnos
+      </button>
+      ${this.rolActual !== 'LECTURA' ? `
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item" data-action="edit" data-id="${idGrupo}">
+          <i class="fa-solid fa-pen"></i> Editar
+        </button>
+        <button class="dropdown-item delete-item" data-action="delete" data-id="${idGrupo}">
+          <i class="fa-solid fa-trash-can"></i> Eliminar
+        </button>
+      ` : ''}
+    `;
+
+    this.elementRef.nativeElement.appendChild(menu);
+    this.currentActionDropdown = menu;
+
+    const buttonRect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const menuHeight = menu.offsetHeight || 160; 
+    const menuWidth = menu.offsetWidth || 190;
+
+    let top = buttonRect.bottom + 6;
+    let left = buttonRect.right - menuWidth + 4;
+
+    if (top + menuHeight > window.innerHeight - 20) {
+      top = buttonRect.top - menuHeight - 6;
+    }
+
+    if (left < 10) left = buttonRect.left;
+
+    menu.style.position = 'fixed';
+    menu.style.top = `${top}px`;
+    menu.style.left = `${left}px`;
+    menu.style.zIndex = '9999';
+
+    menu.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.getAttribute('data-action');
+        const itemId = Number(btn.getAttribute('data-id'));
+        const item = this.grupos.find(g => g.id_grupo === itemId);
+
+        if (action === 'alumnos' && item) {
+          this.router.navigate(['/admin/alumnos'], { queryParams: { generacion: item.id_generacion, grupo: item.id_grupo } });
+        }
+        if (action === 'edit' && item) this.abrirModalEditar(item);
+        if (action === 'delete' && item) this.abrirModalEliminar(item);
+
+        this.closeActionDropdown();
+      });
+    });
+
+    setTimeout(() => {
+      document.addEventListener('click', this.closeOnOutsideActionClick.bind(this), { once: true });
+    }, 100);
+  }
+
+  private closeOnOutsideActionClick(e: MouseEvent) {
+    if (this.currentActionDropdown && !this.currentActionDropdown.contains(e.target as Node)) {
+      this.closeActionDropdown();
+    }
+  }
+
+  private closeActionDropdown() {
+    if (this.currentActionDropdown) {
+      this.currentActionDropdown.remove();
+      this.currentActionDropdown = null;
+    }
+  }
+
+  // ====================== MÉTODOS EXISTENTES ======================
   abrirModalNuevo() {
     this.modoEdicion = false;
     this.nuevoGrupo = { nombre_grupo: '', turno: 'Vespertino', id_generacion: 0 };
@@ -199,9 +283,6 @@ export class GruposComponent implements OnInit {
     });
   }
 
-  // ==========================================
-  // 🔥 ACCIÓN: ELIMINAR GRUPO (CONECTADO REAL)
-  // ==========================================
   abrirModalEliminar(grupo: Grupo) {
     this.grupoAEliminar = grupo;
     this.mostrarModalEliminar = true;

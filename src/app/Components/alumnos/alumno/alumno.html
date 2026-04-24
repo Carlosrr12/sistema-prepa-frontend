@@ -19,7 +19,6 @@
             </button>
           </div>
         }
-        <!-- 🔥 BOTÓN ACTUALIZADO CON ESTILO DINÁMICO 🔥 -->
         <button *ngIf="rolActual !== 'LECTURA'" class="btn-inscribir-dinamico shadow-sm" (click)="abrirModalNuevo()">
           <i class="fa-solid fa-user-plus"></i> Inscribir Alumno
         </button>
@@ -130,18 +129,11 @@
                   </span>
                 </td>
                 
-                <td class="text-center">
-                  <div class="actions-group">
-                    <button class="btn-action-icon btn-pagos" (click)="irAPagos(alumno.matricula)" title="Ver Estado de Cuenta / Pagos">
-                      <i class="fa-solid fa-file-invoice-dollar"></i>
+                <td class="actions-col text-center">
+                  <div class="actions-dropdown">
+                    <button class="menu-dots" (click)="toggleActionDropdown($event, alumno.matricula)">
+                      <i class="fa-solid fa-ellipsis-vertical"></i>
                     </button>
-                    <button *ngIf="rolActual === 'SISTEMAS'" class="btn-action-icon btn-key" (click)="confirmarResetAlumno(alumno)" title="Restablecer Clave de Acceso">
-                      <i class="fa-solid fa-key"></i>
-                    </button>
-                    @if (rolActual !== 'LECTURA') {
-                      <button class="btn-action-icon btn-edit" (click)="abrirModalEditar(alumno)" title="Editar"><i class="fa-solid fa-pen"></i></button>
-                      <button class="btn-action-icon btn-delete" (click)="abrirModalEliminar(alumno.matricula)" title="Eliminar"><i class="fa-solid fa-trash-can"></i></button>
-                    }
                   </div>
                 </td>
 
@@ -161,7 +153,6 @@
     }
   </div>
 
-  <!-- MODALES DE REGISTRO/EDICIÓN SE MANTIENEN IGUAL (Solo el html no necesita cambios aquí) -->
   @if (mostrarModal) {
     <div class="modal-backdrop">
       <div class="modal-box">
@@ -314,6 +305,7 @@
     </div>
   }
 </div>
+
 <!-- <p>alumno works!</p>
 <div class="container-registro">
   <div class="card">

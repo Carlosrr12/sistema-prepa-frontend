@@ -33,7 +33,12 @@ export class BitacoraComponent implements OnInit {
 
   obtenerLogs() {
     this.cargando = true;
-    this.http.get<LogSistema[]>(`${environment.apiUrl}/bitacora`).subscribe({
+    
+    // 🔥 TRUCO ANTI-CACHÉ: Generamos una marca de tiempo única
+    const params = { t: new Date().getTime().toString() };
+
+    // Le pasamos el parámetro a la petición HTTP
+    this.http.get<LogSistema[]>(`${environment.apiUrl}/bitacora`, { params }).subscribe({
       next: (data) => {
         this.logs = data;
         this.cargando = false;
@@ -45,7 +50,7 @@ export class BitacoraComponent implements OnInit {
     });
   }
 
-  // 🔥 NUEVA FUNCIÓN: Descargar Respaldo SQL
+  // 🔥 NUEVA FUNCIÓN: Descargar Respaldo SQL (Corregida la zona horaria)
   descargarRespaldo() {
     this.cargandoRespaldo = true;
     const urlRespaldo = `${environment.apiUrl}/reportes/respaldo`; 
@@ -56,8 +61,16 @@ export class BitacoraComponent implements OnInit {
         const enlace = document.createElement('a');
         enlace.href = urlTemporal;
         
-        const fecha = new Date().toISOString().slice(0, 10); 
-        enlace.download = `Respaldo_BD_${fecha}.sql`;
+        // 🕒 OBTENEMOS LA FECHA LOCAL EXACTA DE TU COMPUTADORA
+        const fechaLocal = new Date();
+        const dia = String(fechaLocal.getDate()).padStart(2, '0');
+        const mes = String(fechaLocal.getMonth() + 1).padStart(2, '0'); // Los meses empiezan en 0
+        const anio = fechaLocal.getFullYear();
+        const horas = String(fechaLocal.getHours()).padStart(2, '0');
+        const minutos = String(fechaLocal.getMinutes()).padStart(2, '0');
+
+        // Armamos el nombre: Respaldo_Prepa_15_04_2026_2245.sql
+        enlace.download = `Respaldo_Prepa_${dia}_${mes}_${anio}_${horas}${minutos}.sql`;
         enlace.click();
         
         window.URL.revokeObjectURL(urlTemporal);

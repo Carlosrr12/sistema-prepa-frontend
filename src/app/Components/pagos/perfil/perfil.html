@@ -5,7 +5,6 @@
   </div>
 
   <div class="perfil-grid">
-    <!-- TARJETA IZQUIERDA -->
     <div class="perfil-card info-card">
       <div class="avatar-gigante">{{ iniciales }}</div>
       <h2 class="user-name-large">{{ nombreUsuario }}</h2>
@@ -19,7 +18,7 @@
           </div>
         </div>
 
-        <div class="info-item-minimal" style="margin-bottom: 12px;">
+        <div class="info-item-minimal" style="margin-bottom: 12px;" *ngIf="rolUsuario === 'SISTEMAS'">
           <i class="fa-solid fa-shield-halved"></i>
           <div>
             <p class="label-mini">Nivel de Acceso</p>
@@ -28,16 +27,17 @@
         </div>
 
         <div class="info-item-minimal">
-          <i class="fa-solid fa-envelope"></i>
+          <i class="fa-solid" [ngClass]="rolUsuario === 'ALUMNO' ? 'fa-id-card' : 'fa-envelope'"></i>
           <div>
-            <p class="label-mini">Correo Institucional</p>
+            <p class="label-mini">
+              {{ rolUsuario === 'ALUMNO' ? 'Matrícula' : 'Correo Institucional' }}
+            </p>
             <p class="value-mini">{{ correoUsuario }}</p>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- TARJETA DERECHA -->
     <div class="perfil-card edit-card">
       
       <div class="form-section">
@@ -58,7 +58,6 @@
           </div>
 
           <div class="form-group button-container">
-            <!-- 🔥 El botón ahora se cambiará a azul mágicamente en CSS -->
             <button class="btn-action btn-dark" (click)="guardarInfoPersonal()" [disabled]="cargandoInfo">
               <i class="fa-solid fa-save" *ngIf="!cargandoInfo"></i>
               {{ cargandoInfo ? '...' : 'Actualizar Datos' }}
@@ -76,7 +75,6 @@
         </div>
 
         <div class="compact-grid">
-          <!-- 🔥 CONTRASEÑA ACTUAL CON OJITO -->
           <div class="form-group">
             <label>Contraseña Actual</label>
             <div class="input-group-password">
@@ -87,7 +85,6 @@
             </div>
           </div>
           
-          <!-- 🔥 NUEVA CONTRASEÑA CON OJITO -->
           <div class="form-group">
             <label>Nueva Contraseña</label>
             <div class="input-group-password">

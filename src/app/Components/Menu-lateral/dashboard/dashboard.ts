@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Router } from '@angular/router'; // 🔥 Importamos el Router para navegar
+import { Router } from '@angular/router'; 
 import { StatCardComponent } from '../../../shared/stat-card/stat-card';
 import { environment } from '../../../../environments/environment';
 import { Chart, registerables } from 'chart.js';
@@ -18,14 +18,14 @@ Chart.register(...registerables);
 export class DashboardComponent implements OnInit {
   
   private http = inject(HttpClient);
-  private router = inject(Router); // 🔥 Inyectamos el Router
+  private router = inject(Router); 
   private apiUrl = `${environment.apiUrl}/dashboard/admin`;
 
   totalAlumnos: number = 0;
   conAdeudo: number = 0;
   alCorriente: number = 0;
   
-  resumenGeneraciones: any[] = []; // 🔥 Cambiamos a Generaciones
+  resumenGeneraciones: any[] = []; 
   totalGeneraciones: number = 0;
   
   cargando: boolean = true; 
@@ -75,12 +75,14 @@ export class DashboardComponent implements OnInit {
 
   private procesarAcademico(generaciones: any[]) {
     this.totalGeneraciones = generaciones.length;
-    this.resumenGeneraciones = generaciones; // 🔥 Llenamos solo las generaciones
+    this.resumenGeneraciones = generaciones; 
   }
 
-  // 🔥 Función para ir a alumnos al dar clic
-  irAModuloAlumnos() {
-    this.router.navigate(['/admin/alumnos']);
+  // 🔥 FIX: Función para ir a la generación y filtrar
+  irAGeneracionEspecifica(nombreGen: string) {
+    this.router.navigate(['/admin/generaciones'], { 
+      queryParams: { buscar: nombreGen } 
+    });
   }
 
   renderizarGrafica(etiquetas: string[], valores: number[]) {

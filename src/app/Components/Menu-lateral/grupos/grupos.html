@@ -1,5 +1,4 @@
 <div class="page-wrapper" (click)="cerrarDropdowns($event)">
-  
   <div class="page-header">
     <div class="header-titles">
       <h1>Administración de Grupos</h1>
@@ -79,27 +78,13 @@
               <tr>
                 <td class="font-bold text-blue text-left">Grupo {{ grupo.nombre_grupo }}</td> 
                 <td class="font-medium text-center">{{ grupo.nombre_gen || 'Sin asignar' }}</td>
-                
                 <td class="text-center"><span class="badge-evening"><i class="fa-solid fa-moon"></i> Vespertino</span></td>
-                
                 <td class="text-center"><span class="stat-badge stat-neutral"><i class="fa-solid fa-users"></i> {{ grupo.total_alumnos || 0 }} activos</span></td>
                 
                 <td class="actions-col text-center">
-                  <div style="display: flex; justify-content: center; gap: 4px;">
-                    <button class="btn-icon view" title="Ver Alumnos" routerLink="/admin/alumnos" [queryParams]="{ generacion: grupo.id_generacion, grupo: grupo.id_grupo }">
-                      <i class="fa-solid fa-users-viewfinder"></i>
-                    </button>
-                    
-                    @if (rolActual !== 'LECTURA') {
-                      <button class="btn-icon edit" title="Editar" (click)="abrirModalEditar(grupo)">
-                        <i class="fa-solid fa-pen"></i>
-                      </button>
-                      
-                      <button class="btn-icon delete" title="Eliminar Grupo" (click)="abrirModalEliminar(grupo)">
-                        <i class="fa-solid fa-trash-can"></i>
-                      </button>
-                    }
-                  </div>
+                  <button class="menu-dots" (click)="toggleActionDropdown($event, grupo.id_grupo)">
+                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                  </button>
                 </td>
               </tr>
             } @empty {
@@ -116,7 +101,6 @@
     </div>
   </div>
 
-  <!-- MODAL CREAR / EDITAR -->
   @if (mostrarModal) {
     <div class="modal-backdrop">
       <div class="modal-box">
@@ -180,7 +164,6 @@
     </div>
   }
 
-  <!-- 🔥 MODAL ELIMINAR (PELIGRO) 🔥 -->
   @if (mostrarModalEliminar) {
     <div class="modal-backdrop">
       <div class="modal-box modal-confirm">

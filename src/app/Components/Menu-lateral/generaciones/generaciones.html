@@ -5,7 +5,6 @@
       <p>Administra las generaciones de la institución</p>
     </div>
     <div class="header-actions">
-      <!-- ✅ Usamos btn-dinamico para que herede tu estilo exacto de Grupos -->
       <button *ngIf="rolActual !== 'LECTURA'" class="btn-dinamico shadow-sm" (click)="abrirModalNuevo()">
         <i class="fa-solid fa-plus"></i> Nuevo Registro
       </button>
@@ -14,7 +13,6 @@
 
   <div class="table-card">
     <div class="table-toolbar">
-      <!-- ✅ Buscador movido a la izquierda, sin filtros estorbando -->
       <div class="search-box">
         <i class="fa-solid fa-magnifying-glass search-icon"></i>
         <input type="text" placeholder="Buscar por ciclo escolar..." [(ngModel)]="textoBusqueda">
@@ -36,45 +34,42 @@
         <tbody>
           @if (cargando) {
             <tr>
-              <td colspan="6" class="empty-table"><i class="fa-solid fa-circle-notch fa-spin"></i> <p>Cargando...</p></td>
+              <td colspan="6" class="empty-table">
+                <i class="fa-solid fa-circle-notch fa-spin"></i> 
+                <p>Cargando...</p>
+              </td>
             </tr>
           } @else {
-            @for (gen of datosFiltrados; track gen.id) {
+            @for (gen of datosFiltrados; track gen.id || gen.id_generacion) {
               <tr [class.row-closed]="gen.estado === 'CERRADA'">
-                <td class="font-bold text-blue text-left">Ciclo {{ gen.nombre || gen.nombre_generacion }}</td>
+                <td class="font-bold text-blue text-left">
+                  Ciclo {{ gen.nombre || gen.nombre_generacion }}
+                </td>
                 <td class="text-center">
                   <div class="stats-group">
-                    <span class="stat-badge stat-active" title="Alumnos Activos"><i class="fa-solid fa-user-check"></i> {{ gen.activos || 0 }}</span>
-                    <span class="stat-badge stat-inactive" title="Bajas"><i class="fa-solid fa-user-minus"></i> {{ gen.bajas || 0 }}</span>
+                    <span class="stat-badge stat-active" title="Alumnos Activos">
+                      <i class="fa-solid fa-user-check"></i> {{ gen.activos || 0 }}
+                    </span>
+                    <span class="stat-badge stat-inactive" title="Bajas">
+                      <i class="fa-solid fa-user-minus"></i> {{ gen.bajas || 0 }}
+                    </span>
                   </div>
                 </td>
                 <td class="text-center">{{ gen.fecha_inicio | date:'dd/MM/yyyy' }}</td>
                 <td class="text-center">{{ gen.fecha_fin | date:'dd/MM/yyyy' }}</td>
                 <td class="text-center">
-                  <span class="badge" [class.badge-active]="gen.estado === 'ACTIVA'" [class.badge-closed]="gen.estado === 'CERRADA'">
+                  <span class="badge" 
+                        [class.badge-active]="gen.estado === 'ACTIVA'" 
+                        [class.badge-closed]="gen.estado === 'CERRADA'">
                     {{ gen.estado }}
                   </span>
                 </td>
                 <td class="actions-col text-center">
-                  <div style="display: flex; justify-content: center; gap: 4px;">
-                    
-                    <!-- ✅ NUEVO: Botón para ir a Grupos (Icono de capas) -->
-                    <button class="btn-icon grupos" title="Ver Grupos" routerLink="/admin/grupos" [queryParams]="{ generacion: gen.id || gen.id_generacion }">
-                      <i class="fa-solid fa-layer-group"></i>
+                  <div class="actions-dropdown">
+                    <button class="menu-dots" 
+                            (click)="toggleDropdown($event, gen.id || gen.id_generacion)">
+                      <i class="fa-solid fa-ellipsis-vertical"></i>
                     </button>
-
-                    <!-- ✅ EXISTENTE: Botón para ir a Alumnos -->
-                    <button class="btn-icon view" title="Ver Alumnos" routerLink="/admin/alumnos" [queryParams]="{ generacion: gen.id || gen.id_generacion }">
-                      <i class="fa-solid fa-users-viewfinder"></i>
-                    </button>
-
-                    @if (rolActual !== 'LECTURA') {
-                      <button class="btn-icon edit" title="Editar" (click)="abrirModalEditar(gen)"><i class="fa-solid fa-pen"></i></button>
-                      <button class="btn-icon power" [title]="gen.estado === 'ACTIVA' ? 'Cerrar Ciclo' : 'Reabrir Ciclo'" (click)="abrirModalEstado(gen)">
-                        <i class="fa-solid fa-power-off" [style.color]="gen.estado === 'ACTIVA' ? '#ef4444' : '#10b981'"></i>
-                      </button>
-                      <button class="btn-icon delete" title="Eliminar" (click)="abrirModalEliminar(gen)"><i class="fa-solid fa-trash-can"></i></button>
-                    }
                   </div>
                 </td>
               </tr>
@@ -92,7 +87,7 @@
     </div>
   </div>
 
-  <!-- MODAL DE REGISTRO / EDICIÓN -->
+  <!-- MODAL NUEVO / EDITAR -->
   @if (mostrarModal) {
     <div class="modal-backdrop">
       <div class="modal-box">
@@ -120,7 +115,8 @@
         </div>
         <div class="modal-footer">
           <button class="btn-secondary" (click)="cerrarModal()">Cancelar</button>
-          <button class="btn-dinamico" (click)="guardarRegistro()" [disabled]="!formularioValido" [class.btn-disabled]="!formularioValido">
+          <button class="btn-dinamico" (click)="guardarRegistro()" 
+                  [disabled]="!formularioValido" [class.btn-disabled]="!formularioValido">
             Guardar Registro
           </button>
         </div>
@@ -128,7 +124,7 @@
     </div>
   }
 
-  <!-- MODAL DE ESTADO (NARANJA) -->
+  <!-- MODAL ESTADO -->
   @if (mostrarModalEstado) {
     <div class="modal-backdrop">
       <div class="modal-box modal-confirm">
@@ -136,7 +132,9 @@
           <div class="modal-icon-warning">
             <i class="fa-solid fa-circle-exclamation"></i>
           </div>
-          <h2 class="modal-title-confirm">{{ generacionAEstado?.estado === 'ACTIVA' ? '¿Cerrar Ciclo Escolar?' : '¿Reabrir Ciclo Escolar?' }}</h2>
+          <h2 class="modal-title-confirm">
+            {{ generacionAEstado?.estado === 'ACTIVA' ? '¿Cerrar Ciclo Escolar?' : '¿Reabrir Ciclo Escolar?' }}
+          </h2>
           <p class="modal-text-confirm">
             @if (generacionAEstado?.estado === 'ACTIVA') {
               Al cerrar <strong>{{ generacionAEstado?.nombre || generacionAEstado?.nombre_generacion }}</strong>, los alumnos dejarán de contar como matrícula activa.
@@ -153,7 +151,7 @@
     </div>
   }
 
-  <!-- MODAL DE ELIMINAR (ROJO) -->
+  <!-- MODAL ELIMINAR -->
   @if (mostrarModalEliminar) {
     <div class="modal-backdrop">
       <div class="modal-box modal-confirm">
@@ -163,7 +161,8 @@
           </div>
           <h2 class="modal-title-confirm">¿Eliminar Generación?</h2>
           <p class="modal-text-confirm">
-            Esta acción borrará permanentemente el ciclo <strong>{{ generacionAEliminar?.nombre || generacionAEliminar?.nombre_generacion }}</strong>.<br>
+            Esta acción borrará permanentemente el ciclo 
+            <strong>{{ generacionAEliminar?.nombre || generacionAEliminar?.nombre_generacion }}</strong>.<br>
             No se podrá deshacer.
           </p>
         </div>
@@ -175,6 +174,8 @@
     </div>
   }
 </div>
+
+
 <!-- <div class="page-wrapper">
   
   <div class="page-header">

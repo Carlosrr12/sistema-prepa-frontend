@@ -2,7 +2,7 @@ import { Component, OnInit, inject, HostListener, ElementRef } from '@angular/co
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Router, RouterModule, ActivatedRoute } from '@angular/router'; // ✅ Agregado ActivatedRoute
+import { Router, RouterModule, ActivatedRoute } from '@angular/router'; 
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/services/auth.service';
 import Swal from 'sweetalert2'; 
@@ -36,7 +36,7 @@ export class AlumnoComponent implements OnInit {
   private auth = inject(AuthService);
   private elementRef = inject(ElementRef); 
   private router = inject(Router); 
-  private route = inject(ActivatedRoute); // ✅ Inyectado para leer la URL
+  private route = inject(ActivatedRoute); 
   private apiUrl = `${environment.apiUrl}/alumnos`;
 
   listaGeneraciones: any[] = [];
@@ -71,6 +71,9 @@ export class AlumnoComponent implements OnInit {
   alertaNombre: boolean = false;
   alertaApellido: boolean = false;
 
+  // ✅ Variable para el menú dinámico de 3 puntitos
+  private currentActionDropdown: HTMLElement | null = null;
+
   nuevoAlumno: Alumno = {
     matricula: '', nombre: '', apellido: '', fecha_nacimiento: '',
     id_generacion: null, id_grupo: null,
@@ -85,7 +88,6 @@ export class AlumnoComponent implements OnInit {
     this.cargarGrupos();
     this.cargarAlumnos(); 
 
-    // ✅ NUEVO: Leemos los parámetros de la URL automáticamente
     this.route.queryParams.subscribe(params => {
       if (params['generacion']) {
         this.filtroGeneracion = Number(params['generacion']);
@@ -132,7 +134,8 @@ export class AlumnoComponent implements OnInit {
   }
 
   irAPagos(matricula: string) {
-    this.router.navigate(['/admin/caja'], { queryParams: { buscar: matricula } });
+    // En lugar de usar un buscador genérico, mandamos la variable 'matricula' directamente
+    this.router.navigate(['/admin/caja'], { queryParams: { matricula: matricula } });
   }
 
   confirmarResetAlumno(alumno: any) {
@@ -209,7 +212,6 @@ export class AlumnoComponent implements OnInit {
     return texto.replace(/[^0-9]/g, '');
   }
 
-  // 🔥 MAGIA DE BÚSQUEDA AUTOMÁTICA CON PRIORIDAD PARA ALUMNOS VIGENTES
   buscarAlumno() {
     const busqueda = this.textoBusqueda.toLowerCase().trim();
     if (!busqueda) return;
@@ -222,22 +224,18 @@ export class AlumnoComponent implements OnInit {
     });
 
     if (todosLosEncontrados.length > 0) {
-      // 🎯 BUSCAMOS AL VIGENTE: Que sea ACTIVO y que NO tenga la palabra "baja" en su matrícula
       let alumnoPrincipal = todosLosEncontrados.find(a => 
         a.estatus === 'ACTIVO' && !a.matricula.toLowerCase().includes('baja')
       );
 
-      // Si no hay ninguno con esas condiciones, buscamos cualquiera que no sea baja
       if (!alumnoPrincipal) {
         alumnoPrincipal = todosLosEncontrados.find(a => !a.matricula.toLowerCase().includes('baja'));
       }
 
-      // Si de plano todos son bajas, agarramos el primero
       if (!alumnoPrincipal) {
         alumnoPrincipal = todosLosEncontrados[0];
       }
 
-      // 🔮 Aplicamos los filtros basados en el alumno vigente
       if (alumnoPrincipal.id_generacion) {
         this.filtroGeneracion = alumnoPrincipal.id_generacion;
         const gen = this.listaGeneraciones.find(g => g.id === alumnoPrincipal!.id_generacion || g.id_generacion === alumnoPrincipal!.id_generacion);
@@ -280,20 +278,16 @@ export class AlumnoComponent implements OnInit {
     return Array.from({ length: maxSemestre }, (_, i) => i + 1);
   }
 
-  // 🔥 FILTRO DE TABLA (SOPORTA BÚSQUEDA GLOBAL O POR PESTAÑA)
   get alumnosFiltrados() {
     const busqueda = this.textoBusqueda.toLowerCase().trim();
 
     if (busqueda) {
       const terminos = busqueda.split(/\s+/); 
       const resultadosBusqueda = this.alumnos.filter(a => {
-        // 🛑 CRÍTICO: Si estamos buscando por nombre, ignoramos los registros "-BAJA"
-        // para que no estorben en la tabla y solo veas el actual.
         if (a.matricula.toLowerCase().includes('baja')) return false;
 
         const fullString = `${a.matricula} ${a.nombre} ${a.apellido} ${a.apellido} ${a.nombre}`.toLowerCase();
         const coincideBusqueda = terminos.every(termino => fullString.includes(termino));
-        
         const coincideGen = this.filtroGeneracion === 0 ? true : a.id_generacion === this.filtroGeneracion;
         const coincideGrupo = this.filtroGrupo === 0 ? true : a.id_grupo === this.filtroGrupo;
 
@@ -307,7 +301,6 @@ export class AlumnoComponent implements OnInit {
       });
     }
 
-    // Si NO hay búsqueda (navegación por pestañas normal)
     if (this.filtroGeneracion === 0) return [];
 
     return this.alumnos.filter(a => {
@@ -319,6 +312,104 @@ export class AlumnoComponent implements OnInit {
       const fullB = `${b.apellido || ''} ${b.nombre || ''}`.toLowerCase().trim();
       return fullA.localeCompare(fullB);
     });
+  }
+
+  // ====================== LÓGICA DEL MENÚ DE 3 PUNTOS ======================
+  toggleActionDropdown(event: MouseEvent, matricula: string) {
+    if (!matricula) return;
+    this.closeActionDropdown();
+
+    const alumno = this.alumnos.find(a => a.matricula === matricula);
+    if (!alumno) return;
+
+    const menu = document.createElement('div');
+    menu.className = 'dropdown-menu show';
+
+    // Construimos el HTML pieza por pieza según el Rol
+    let htmlContent = `
+      <button class="dropdown-item" data-action="pagos" data-id="${matricula}">
+        <i class="fa-solid fa-file-invoice-dollar"></i> Estado de Cuenta
+      </button>
+    `;
+
+    if (this.rolActual === 'SISTEMAS') {
+      htmlContent += `
+        <button class="dropdown-item text-warning" data-action="reset" data-id="${matricula}">
+          <i class="fa-solid fa-key" style="color: #f59e0b;"></i> Restablecer Clave
+        </button>
+      `;
+    }
+
+    if (this.rolActual !== 'LECTURA') {
+      htmlContent += `
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item" data-action="edit" data-id="${matricula}">
+          <i class="fa-solid fa-pen"></i> Editar Alumno
+        </button>
+        <button class="dropdown-item delete-item" data-action="delete" data-id="${matricula}">
+          <i class="fa-solid fa-trash-can"></i> Eliminar
+        </button>
+      `;
+    }
+
+    menu.innerHTML = htmlContent;
+    this.elementRef.nativeElement.appendChild(menu);
+    this.currentActionDropdown = menu;
+
+    const buttonRect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const menuHeight = menu.offsetHeight || 190;
+    const menuWidth = menu.offsetWidth || 210;
+
+    let top = buttonRect.bottom + 6;
+    let left = buttonRect.right - menuWidth + 4;
+
+    // Ajuste inteligente hacia arriba si no hay espacio
+    if (top + menuHeight > window.innerHeight - 20) {
+      top = buttonRect.top - menuHeight - 6;
+      menu.style.transformOrigin = 'bottom right';
+    } else {
+      menu.style.transformOrigin = 'top right';
+    }
+
+    if (left < 10) left = buttonRect.left;
+
+    menu.style.position = 'fixed';
+    menu.style.top = `${top}px`;
+    menu.style.left = `${left}px`;
+    menu.style.zIndex = '9999';
+
+    // Interceptar clics en los botones dinámicos
+    menu.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.getAttribute('data-action');
+        const itemMatricula = btn.getAttribute('data-id');
+        const item = this.alumnos.find(a => a.matricula === itemMatricula);
+
+        if (action === 'pagos' && itemMatricula) this.irAPagos(itemMatricula);
+        if (action === 'reset' && item) this.confirmarResetAlumno(item);
+        if (action === 'edit' && item) this.abrirModalEditar(item);
+        if (action === 'delete' && itemMatricula) this.abrirModalEliminar(itemMatricula);
+
+        this.closeActionDropdown();
+      });
+    });
+
+    setTimeout(() => {
+      document.addEventListener('click', this.closeOnOutsideActionClick.bind(this), { once: true });
+    }, 100);
+  }
+
+  private closeOnOutsideActionClick(e: MouseEvent) {
+    if (this.currentActionDropdown && !this.currentActionDropdown.contains(e.target as Node)) {
+      this.closeActionDropdown();
+    }
+  }
+
+  private closeActionDropdown() {
+    if (this.currentActionDropdown) {
+      this.currentActionDropdown.remove();
+      this.currentActionDropdown = null;
+    }
   }
 
   get hayAlumnosSeleccionados(): boolean { return this.alumnosFiltrados.some(a => a.seleccionado); }
@@ -342,8 +433,6 @@ export class AlumnoComponent implements OnInit {
   cargarGeneraciones() { 
     this.http.get<any[]>(`${environment.apiUrl}/generaciones`, { headers: this.getHeaders() }).subscribe(res => { 
       this.listaGeneraciones = res.filter(g => g.estado === 'ACTIVA'); 
-      
-      // ✅ NUEVO: Si entramos desde otra pantalla con un filtro, actualizamos el nombre visual del dropdown
       if (this.filtroGeneracion > 0) {
         const genEncontrada = this.listaGeneraciones.find(g => g.id === this.filtroGeneracion || g.id_generacion === this.filtroGeneracion);
         if (genEncontrada) {
@@ -356,8 +445,6 @@ export class AlumnoComponent implements OnInit {
   cargarGrupos() { 
     this.http.get<any[]>(`${environment.apiUrl}/grupos`, { headers: this.getHeaders() }).subscribe(res => {
       this.listaGrupos = res; 
-      
-      // ✅ NUEVO: Actualizamos visualmente el nombre del grupo si ya viene filtrado
       if (this.filtroGrupo > 0) {
         const grupoEncontrado = this.listaGrupos.find(g => g.id_grupo === this.filtroGrupo);
         if (grupoEncontrado) {
@@ -458,6 +545,8 @@ export class AlumnoComponent implements OnInit {
   cerrarModalEditar() { this.mostrarModalEditar = false; this.alumnoAEditar = null; }
   limpiarFormulario() { this.nuevoAlumno = { matricula: '', nombre: '', apellido: '', fecha_nacimiento: '', id_generacion: null, id_grupo: null, semestre_actual: 1, estatus: 'ACTIVO' }; }
 }
+
+
 /* import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';

@@ -55,6 +55,13 @@ export class PerfilComponent implements OnInit {
     // Si el rol existe lo asignamos, si no, lo dejamos como 'SISTEMAS' 
     // para que no te aparezca 'USUARIO' erróneamente.
     this.rolUsuario = rol ? rol.toUpperCase() : 'SISTEMAS';
+
+    // 🔥 LÓGICA DINÁMICA: Si es ALUMNO, cambiamos el puesto automáticamente
+    if (this.rolUsuario === 'ALUMNO') {
+      this.puestoUsuario = 'Alumno';
+    } else {
+      this.puestoUsuario = 'Administrativo';
+    }
     
     this.actualizarIniciales();
   }

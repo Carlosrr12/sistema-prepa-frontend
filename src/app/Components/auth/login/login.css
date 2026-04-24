@@ -7,7 +7,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: var(--bg-app); /* 🔥 Antes: #f1f5f9 */
+  background-color: var(--bg-app);
   padding: 20px;
   transition: background-color 0.3s ease;
 }
@@ -20,18 +20,16 @@
   width: 100%;
   max-width: 950px;
   min-height: 600px;
-  background: var(--bg-card); /* 🔥 Antes: white */
+  background: var(--bg-card);
   border-radius: 24px;
   overflow: hidden;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-  border: 1px solid var(--border-color); /* 🔥 Agregamos borde sutil para modo oscuro */
+  border: 1px solid var(--border-color);
   transition: background-color 0.3s ease;
 }
 
 /* ================================
    LADO IZQUIERDO (IMAGEN)
-   Nota: Este lado se mantiene igual porque el 
-   fondo es oscuro por defecto con el gradiente.
 ================================ */
 .login-visual {
   flex: 1.2;
@@ -95,7 +93,7 @@
 .cap-icon {
   width: 60px;
   height: 60px;
-  background-color: rgba(37, 99, 235, 0.1); /* 🔥 Sutil transparencia */
+  background-color: rgba(37, 99, 235, 0.1);
   color: #2563eb;
   border-radius: 16px;
   display: flex;
@@ -108,12 +106,12 @@
 .form-header h2 {
   font-size: 1.8rem;
   font-weight: 800;
-  color: var(--text-main); /* 🔥 Antes: #1e293b */
+  color: var(--text-main);
 }
 
 .form-header p {
   font-size: 0.95rem;
-  color: var(--text-muted); /* 🔥 Antes: #64748b */
+  color: var(--text-muted);
   max-width: 320px;
   margin: 0 auto;
 }
@@ -130,7 +128,7 @@
   display: block;
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--text-muted); /* 🔥 Antes: #475569 */
+  color: var(--text-muted);
   margin-bottom: 8px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -153,18 +151,18 @@
   width: 100%;
   height: 48px;
   padding: 0 45px 0 45px;
-  border: 1.5px solid var(--border-color); /* 🔥 Antes: #e2e8f0 */
+  border: 1.5px solid var(--border-color);
   border-radius: 12px;
   font-size: 0.95rem;
   outline: none;
   transition: 0.2s;
-  background-color: var(--bg-app); /* 🔥 Fondo adaptable */
+  background-color: var(--bg-app);
   color: var(--text-main);
 }
 
 .input-wrapper input:focus {
   border-color: #3b82f6;
-  background-color: var(--bg-card); /* 🔥 Resalta al escribir */
+  background-color: var(--bg-card);
   box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
 }
 
@@ -180,12 +178,31 @@
 }
 
 /* ================================
+   🔥 FIX PARA EL AUTOCOMPLETADO (VERSIÓN ANGULAR) 🔥
+================================ */
+::ng-deep input:-webkit-autofill,
+::ng-deep input:-webkit-autofill:hover, 
+::ng-deep input:-webkit-autofill:focus, 
+::ng-deep input:-webkit-autofill:active {
+    /* Usamos el color de fondo oscuro directamente como respaldo si falla la variable */
+    -webkit-box-shadow: 0 0 0 50px var(--bg-app, #0f172a) inset !important;
+    /* Forzamos el texto a blanco/claro */
+    -webkit-text-fill-color: var(--text-main, #ffffff) !important;
+    caret-color: var(--text-main, #ffffff) !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+::ng-deep .input-wrapper input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 50px var(--bg-card, #1e293b) inset, 0 0 0 4px rgba(59, 130, 246, 0.1) !important;
+}
+
+/* ================================
    BOTÓN LOGIN
 ================================ */
 .btn-login {
   width: 100%;
   height: 48px;
-  background-color: #3b82f6; /* 🔥 Un azul más vibrante */
+  background-color: #3b82f6;
   color: white;
   border: none;
   border-radius: 12px;
@@ -211,7 +228,7 @@
    ERROR
 =============================== */
 .error-banner {
-  background-color: rgba(220, 38, 38, 0.1); /* 🔥 Rojo adaptable */
+  background-color: rgba(220, 38, 38, 0.1);
   color: #ef4444;
   padding: 12px;
   border-radius: 10px;
@@ -238,18 +255,71 @@
   color: #2563eb;
   font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
+  transition: 0.2s ease;
 }
+
+.form-footer a:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+/* ================================
+   CUSTOM SWEETALERT STYLES
+   (Sobrescribe estilos de la librería)
+================================ */
+/* Redondeado del modal principal */
+div:where(.swal2-container) div:where(.swal2-popup) {
+  border-radius: 24px !important;
+  padding: 2rem !important;
+  font-family: inherit !important;
+  background: var(--bg-card) !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+/* Título del modal */
+div:where(.swal2-container) .swal2-title {
+  color: var(--text-main) !important;
+  font-weight: 800 !important;
+  font-size: 1.6rem !important;
+}
+
+/* Texto del contenido */
+div:where(.swal2-container) .swal2-html-container {
+  color: var(--text-muted) !important;
+  line-height: 1.6 !important;
+}
+
+/* Botón de confirmación */
+div:where(.swal2-container) button:where(.swal2-styled).swal2-confirm {
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  padding: 12px 30px !important;
+  background-color: #3b82f6 !important;
+  transition: 0.3s !important;
+}
+
+div:where(.swal2-container) button:where(.swal2-styled).swal2-confirm:hover {
+  background-color: #2563eb !important;
+  transform: translateY(-2px) !important;
+}
+
+/* Overlay / Fondo oscuro con desenfoque */
+div:where(.swal2-container).swal2-backdrop-show {
+  background: rgba(15, 23, 42, 0.6) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
 /* ================================
    RESPONSIVE
 ================================ */
 
 /* Tablets */
 @media (max-width: 768px) {
-
   .login-card {
     flex-direction: column;
   }
-
   .login-visual {
     min-height: 220px;
     padding: 40px 25px;
@@ -257,15 +327,12 @@
     text-align: center;
     background-position: top center;
   }
-
   .visual-content h1 {
     font-size: 1.6rem;
   }
-
   .visual-content p {
     font-size: 0.9rem;
   }
-
   .login-form-container {
     padding: 40px 25px;
   }
@@ -273,24 +340,19 @@
 
 /* Celulares pequeños */
 @media (max-width: 480px) {
-
   .login-wrapper {
     padding: 10px;
   }
-
   .login-visual {
     min-height: 180px;
     padding: 30px 20px;
   }
-
   .visual-content h1 {
     font-size: 1.4rem;
   }
-
   .login-form-container {
     padding: 30px 18px;
   }
-
   .cap-icon {
     width: 55px;
     height: 55px;

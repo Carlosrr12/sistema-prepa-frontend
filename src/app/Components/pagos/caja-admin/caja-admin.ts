@@ -2,6 +2,7 @@ import { Component, OnInit, inject, HostListener, ElementRef } from '@angular/co
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { ActivatedRoute } from '@angular/router'; // ✅ Importamos ActivatedRoute
 import { RegistrarPagoComponent } from '../registrar-pago/registrar-pago';
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/services/auth.service';
@@ -18,6 +19,7 @@ export class CajaComponent implements OnInit {
   private http = inject(HttpClient);
   private auth = inject(AuthService);
   private elementRef = inject(ElementRef); 
+  private route = inject(ActivatedRoute); // ✅ Inyectamos ActivatedRoute para leer la URL
 
   private apiUrlGeneraciones = `${environment.apiUrl}/generaciones`;
   private apiUrlCaja = `${environment.apiUrl}/caja/alumnos`;
@@ -38,9 +40,24 @@ export class CajaComponent implements OnInit {
   nombreGenSeleccionada: string = '-- Selecciona Generación --';
   nombreGrupoSeleccionado: string = '-- Todos los Grupos --';
 
+  // ✅ Variable para guardar la matrícula si venimos desde otra pantalla
+  private matriculaPendiente: string | null = null; 
+
   ngOnInit() {
     this.rolActual = this.auth.obtenerRol() || '';
     this.cargarGeneraciones();
+
+    // ✅ LEER LA URL AUTOMÁTICAMENTE AL ENTRAR
+    this.route.queryParams.subscribe(params => {
+      // Soportamos si mandaste ?matricula= o ?buscar=
+      const matriculaUrl = params['matricula'] || params['buscar'];
+      
+      if (matriculaUrl) {
+        this.textoBusqueda = matriculaUrl; // Lo ponemos en el buscador visualmente
+        this.matriculaPendiente = matriculaUrl; // Lo guardamos para abrir el perfil en cuanto carguen los datos
+      }
+    });
+
     this.buscarAlumnos(); 
   }
 
@@ -67,11 +84,17 @@ export class CajaComponent implements OnInit {
     this.filtroGeneracion = id;
     this.nombreGenSeleccionada = nombre;
     this.dropdownGenAbierto = false;
+    
+    // Limpiamos el grupo
     this.filtroGrupo = '0';
     this.nombreGrupoSeleccionado = '-- Todos los Grupos --';
+    
+    // ✅ LA SOLUCIÓN: Limpiamos el buscador automáticamente al cambiar o quitar generación
+    this.textoBusqueda = ''; 
+
     this.buscarAlumnos();
   }
-
+  
   seleccionarGrupo(valor: string) {
     this.filtroGrupo = valor;
     this.nombreGrupoSeleccionado = valor === '0' ? '-- Todos los Grupos --' : 'Grupo ' + valor;
@@ -82,6 +105,11 @@ export class CajaComponent implements OnInit {
     this.http.get<any[]>(this.apiUrlGeneraciones).subscribe({
       next: (res: any[]) => {
         this.listaGeneraciones = res.filter((g: any) => g.estado === 'ACTIVA');
+        
+        // Si hay una matrícula pendiente, actualizamos los selectores visuales al instante
+        if (this.matriculaPendiente) {
+          this.autoSeleccionarSiEsUnico(); 
+        }
       },
       error: (err: any) => console.error('Error cargando generaciones', err)
     });
@@ -107,6 +135,16 @@ export class CajaComponent implements OnInit {
             this.gruposDinamicos = [];
           }
           
+          // ✅ SI HAY UNA MATRÍCULA PENDIENTE EN LA URL, LA ABRIMOS DIRECTAMENTE
+          if (this.matriculaPendiente) {
+            const alumnoEncontrado = this.alumnos.find(a => a.matricula === this.matriculaPendiente);
+            if (alumnoEncontrado) {
+              this.alumnoSeleccionado = alumnoEncontrado; // ¡Esto abre el componente RegistrarPagoComponent!
+              this.autoSeleccionarSiEsUnico(); // Aseguramos que los filtros de grupo y generación se pinten correctos
+            }
+            this.matriculaPendiente = null; // Limpiamos para que no vuelva a autoabrir si el usuario hace otra búsqueda
+          }
+
           this.cargando = false;
         },
         error: () => this.cargando = false
