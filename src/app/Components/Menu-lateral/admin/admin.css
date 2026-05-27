@@ -1,213 +1,297 @@
 /* ================================
-   ESTRUCTURA BASE
+   BASE LAYOUT
 ================================ */
-.app-layout {
-  display: flex;
-  height: 100vh;
-  width: 100vw;
-  background-color: var(--bg-app); /* 🔥 Antes: #f1f5f9 */
-  overflow: hidden;
-  font-family: 'Inter', 'Segoe UI', sans-serif;
-  transition: background-color 0.3s ease;
+
+.app-layout{
+display:flex;
+height:100vh;
+width:100vw;
+background:var(--bg-app);
+overflow:hidden;
+font-family:'Inter','Segoe UI',sans-serif;
+transition:background .3s ease;
 }
+
 
 /* ================================
-   SIDEBAR (MENÚ LATERAL)
+   SIDEBAR
 ================================ */
-.sidebar {
-  width: 270px;
-  /* El sidebar suele mantenerse oscuro, pero usamos variables 
-     para que se adapte sutilmente si el tema cambia */
-  background-color: #0f172a; 
-  color: #94a3b8;
-  display: flex;
-  flex-direction: column;
-  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease;
-  box-shadow: 4px 0 15px rgba(0,0,0,0.1);
-  z-index: 100;
+
+.sidebar{
+width:270px;
+background:#0f172a;
+color:#94a3b8;
+display:flex;
+flex-direction:column;
+transition:width .3s cubic-bezier(.4,0,.2,1);
+box-shadow:4px 0 20px rgba(0,0,0,.25);
+z-index:100;
 }
 
-/* 🚀 LÓGICA PARA COLAPSAR EL MENÚ (ESCRITORIO) */
-.app-layout.sidebar-collapsed .sidebar { width: 85px; }
-.app-layout.sidebar-collapsed .brand-info { display: none; }
-.app-layout.sidebar-collapsed .sidebar-brand { justify-content: center; }
-.app-layout.sidebar-collapsed .nav-text { display: none; }
-.app-layout.sidebar-collapsed .nav-section { display: none; } 
 
-/* Cabecera del Sidebar */
-.sidebar-brand {
-  height: 80px; /* Sincronizado con la altura del header */
+/* ================================
+   COLAPSADO
+================================ */
+
+.app-layout.sidebar-collapsed .sidebar{
+width:80px;
+}
+
+.app-layout.sidebar-collapsed .brand-info{
+display:none;
+}
+
+.app-layout.sidebar-collapsed .nav-text{
+display:none;
+}
+
+.app-layout.sidebar-collapsed .nav-section{
+display:none;
+}
+
+.app-layout.sidebar-collapsed .sidebar-brand{
+justify-content:center;
+}
+
+.app-layout.sidebar-collapsed .sidebar-nav a{
+justify-content:center;
+}
+
+
+/* ================================
+   BRAND
+================================ */
+
+.sidebar-brand{
+  /* 🔥 REDUCE ESTE VALOR: Antes era 80px. 
+     Cámbialo (ej. 60px, 65px o 70px) hasta que la línea empate exacto con tu header blanco 🔥 */
+  height: 61px; 
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  padding: 0 20px;
   border-bottom: 1px solid rgba(255,255,255,0.05);
-  color: #ffffff;
-  white-space: nowrap;
+  color: white;
 }
 
-.brand-info { display: flex; align-items: center; gap: 12px; }
-.logo-icon { font-size: 1.4rem; color: #3b82f6; }
-.brand-text { font-weight: 800; font-size: 1.1rem; letter-spacing: 1px; }
-
-/* Botón de 3 líneas (Escritorio) */
-.btn-toggle {
-  background: none;
-  border: none;
-  color: #94a3b8;
-  font-size: 1.3rem;
-  cursor: pointer;
-  padding: 5px;
-  transition: color 0.3s;
-}
-.btn-toggle:hover { color: #ffffff; }
-
-/* Navegación */
-.sidebar-nav {
-  flex: 1;
-  padding: 20px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  overflow-y: auto; 
-}
-.sidebar-nav::-webkit-scrollbar { display: none; } 
-
-.nav-section {
-  color: #475569; /* Gris azulado para secciones */
-  font-size: 0.65rem;
-  font-weight: 800;
-  padding: 15px 14px 5px;
-  margin-top: 5px;
-  letter-spacing: 1px;
+.brand-info{
+display:flex;
+align-items:center;
+gap:12px;
 }
 
-.sidebar-nav a {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: 12px 14px;
-  color: #94a3b8;
-  text-decoration: none;
-  border-radius: 10px;
-  font-weight: 500;
-  font-size: 0.95rem;
-  transition: all 0.2s ease;
-  white-space: nowrap;
+.logo-icon{
+font-size:1.4rem;
+color:#3b82f6;
 }
 
-.sidebar-nav a i {
-  font-size: 1.1rem;
-  width: 24px;
-  text-align: center;
+.brand-text{
+font-weight:800;
+font-size:1.1rem;
+letter-spacing:1px;
 }
 
-.sidebar-nav a:hover {
-  background-color: #1e293b;
-  color: #ffffff;
+
+/* ================================
+   BOTON MENU
+================================ */
+
+.btn-toggle{
+background:none;
+border:none;
+color:#94a3b8;
+font-size:1.3rem;
+cursor:pointer;
+transition:.2s;
 }
 
-/* Estado Activo */
-.sidebar-nav a.active {
-  background-color: #2563eb;
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+.btn-toggle:hover{
+color:white;
 }
 
-/* 🛡️ BITÁCORA (SISTEMAS) */
-.sidebar-nav a.menu-item-sistemas i { color: #f59e0b; } 
-.sidebar-nav a.menu-item-sistemas:hover { color: #f59e0b; }
-.sidebar-nav a.menu-item-sistemas.active {
-  background-color: #1e293b; 
-  color: #f59e0b;
-  box-shadow: none;
-  border-left: 3px solid #f59e0b;
+
+/* ================================
+   NAV
+================================ */
+
+.sidebar-nav{
+flex:1;
+padding:20px 10px;
+display:flex;
+flex-direction:column;
+gap:6px;
+overflow-y:auto;
 }
 
-/* ================= ENVOLTURA DERECHA ================= */
-.main-wrapper {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background-color: var(--bg-app);
+.sidebar-nav::-webkit-scrollbar{
+display:none;
 }
 
-/* ================= CONTENIDO ================= */
-.content-area {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+
+.nav-section{
+color:#475569;
+font-size:.65rem;
+font-weight:800;
+padding:15px 14px 5px;
+letter-spacing:1px;
 }
 
-.scroll-container {
-  flex: 1;
-  overflow-y: auto;
-  padding: 30px;
-  background-color: var(--bg-app); /* 🔥 Sincronizado */
+
+/* ================================
+   LINKS
+================================ */
+
+.sidebar-nav a{
+display:flex;
+align-items:center;
+gap:15px;
+padding:12px 14px;
+color:#94a3b8;
+text-decoration:none;
+border-radius:10px;
+font-weight:500;
+font-size:.95rem;
+transition:all .2s ease;
 }
 
-/* SCROLLBAR ADAPTABLE */
-.scroll-container::-webkit-scrollbar { width: 6px; }
-.scroll-container::-webkit-scrollbar-track { background: transparent; }
-.scroll-container::-webkit-scrollbar-thumb { 
-  background: var(--border-color); /* 🔥 Cambia según el tema */
-  border-radius: 10px; 
+.sidebar-nav a i{
+font-size:1.1rem;
+width:24px;
+text-align:center;
 }
 
-/* ================= RESPONSIVO (MÓVILES) ================= */
-.btn-mobile-menu { display: none; }
-.sidebar-backdrop { display: none; }
 
-@media (max-width: 768px) {
-  
-  .btn-mobile-menu {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: fixed;
-    bottom: 25px;
-    right: 25px;
-    width: 50px;
-    height: 50px;
-    background-color: #2563eb;
-    color: white;
-    border: none;
-    border-radius: 50%;
-    font-size: 1.2rem;
-    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
-    z-index: 1100; /* Por encima del botón de tema */
-    cursor: pointer;
-  }
+/* hover */
 
-  .sidebar {
-    position: fixed;
-    height: 100vh;
-    z-index: 2000;
-    transform: translateX(0);
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
+.sidebar-nav a:hover{
+background:#1e293b;
+color:white;
+transform:translateX(4px);
+}
 
-  .app-layout.sidebar-collapsed .sidebar {
-    transform: translateX(-100%);
-    width: 270px; 
-  }
 
-  .sidebar-backdrop {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.5); /* 🔥 Más oscuro en móvil */
-    backdrop-filter: blur(4px);
-    z-index: 1500; 
-  }
+/* active */
 
-  .main-wrapper {
-    width: 100vw;
-  }
-  
-  .scroll-container {
-    padding: 15px; 
-  }
+.sidebar-nav a.active{
+background:#2563eb;
+color:white;
+box-shadow:0 4px 14px rgba(37,99,235,.35);
+}
+
+
+/* sistemas */
+
+.sidebar-nav a.menu-item-sistemas i{
+color:#f59e0b;
+}
+
+.sidebar-nav a.menu-item-sistemas.active{
+background:#1e293b;
+color:#f59e0b;
+border-left:3px solid #f59e0b;
+}
+
+
+/* ================================
+   MAIN WRAPPER
+================================ */
+
+.main-wrapper{
+flex:1;
+display:flex;
+flex-direction:column;
+background:var(--bg-app);
+}
+
+
+/* ================================
+   CONTENT
+================================ */
+
+.content-area{
+flex:1;
+display:flex;
+flex-direction:column;
+overflow:hidden;
+}
+
+.scroll-container{
+flex:1;
+overflow-y:auto;
+padding:30px;
+background:var(--bg-app);
+}
+
+
+/* scrollbar */
+
+.scroll-container::-webkit-scrollbar{
+width:6px;
+}
+
+.scroll-container::-webkit-scrollbar-thumb{
+background:var(--border-color);
+border-radius:10px;
+}
+
+
+/* ================================
+   MOBILE
+================================ */
+
+.btn-mobile-menu{
+display:none;
+}
+
+.sidebar-backdrop{
+display:none;
+}
+
+
+@media(max-width:768px){
+
+.btn-mobile-menu{
+display:flex;
+align-items:center;
+justify-content:center;
+position:fixed;
+bottom:25px;
+right:25px;
+width:50px;
+height:50px;
+background:#2563eb;
+color:white;
+border:none;
+border-radius:50%;
+font-size:1.2rem;
+box-shadow:0 4px 15px rgba(37,99,235,.4);
+z-index:1100;
+cursor:pointer;
+}
+
+.sidebar{
+position:fixed;
+height:100vh;
+z-index:2000;
+transform:translateX(0);
+}
+
+.app-layout.sidebar-collapsed .sidebar{
+transform:translateX(-100%);
+width:270px;
+}
+
+.sidebar-backdrop{
+display:block;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.5);
+backdrop-filter:blur(4px);
+z-index:1500;
+}
+
+.scroll-container{
+padding:15px;
+}
+
 }

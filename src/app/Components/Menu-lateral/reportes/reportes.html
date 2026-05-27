@@ -52,17 +52,18 @@
           <h5 class="fw-bold mb-3"><i class="fas fa-coins text-success me-2"></i> Corte de Caja</h5>
           <p class="text-muted flex-grow-1" style="font-size: 0.95rem;">Resumen detallado de todos los pagos cobrados durante el día de hoy.</p>
           
-          <!-- 🔥 Este era el bloque blanco cegador. Le quitamos bg-light y text-secondary -->
           <div class="caja-reporte-hoy rounded p-3 mb-4 d-flex align-items-center justify-content-center">
             <i class="fas fa-calendar-day me-2"></i>
             <span class="fw-bold" style="font-size: 0.9rem;">Reporte del día actual</span>
           </div>
 
           <div class="mt-auto d-grid gap-2 d-sm-flex">
-            <button class="btn btn-outline-danger flex-fill" (click)="descargarCorteCaja('pdf')">
+            <!-- 🔥 BOTÓN PDF PREMIUM 🔥 -->
+            <button class="btn btn-pdf flex-fill" (click)="descargarCorteCaja('pdf')">
               <i class="fas fa-file-pdf me-1"></i> PDF
             </button>
-            <button class="btn btn-outline-success flex-fill" (click)="descargarCorteCaja('excel')">
+            <!-- 🔥 BOTÓN EXCEL PREMIUM 🔥 -->
+            <button class="btn btn-excel flex-fill" (click)="descargarCorteCaja('excel')">
               <i class="fas fa-file-excel me-1"></i> Excel
             </button>
           </div>
@@ -78,7 +79,6 @@
           <div class="row g-2 mb-4">
             <div class="col-12 col-sm-6">
               <label class="form-label text-muted small fw-bold">Inicio</label>
-              <!-- 🔥 Le quitamos bg-light y border-0 -->
               <input type="date" class="form-control form-control-sm custom-date-input" [(ngModel)]="fechaInicio">
             </div>
             <div class="col-12 col-sm-6">
@@ -87,8 +87,9 @@
             </div>
           </div>
           <div class="mt-auto d-grid gap-2 d-sm-flex">
-            <button class="btn btn-outline-danger flex-fill" (click)="descargarIngresos('pdf')">PDF</button>
-            <button class="btn btn-outline-success flex-fill" (click)="descargarIngresos('excel')">Excel</button>
+            <!-- 🔥 BOTONES PREMIUM 🔥 -->
+            <button class="btn btn-pdf flex-fill" (click)="descargarIngresos('pdf')"><i class="fas fa-file-pdf me-1"></i> PDF</button>
+            <button class="btn btn-excel flex-fill" (click)="descargarIngresos('excel')"><i class="fas fa-file-excel me-1"></i> Excel</button>
           </div>
         </div>
       </div>
@@ -151,8 +152,9 @@
 
           </div>
           <div class="mt-auto d-grid gap-2 d-sm-flex">
-            <button class="btn btn-outline-danger flex-fill" (click)="descargarDeudores('pdf')">PDF</button>
-            <button class="btn btn-outline-success flex-fill" (click)="descargarDeudores('excel')">Excel</button>
+            <!-- 🔥 BOTONES PREMIUM 🔥 -->
+            <button class="btn btn-pdf flex-fill" (click)="descargarDeudores('pdf')"><i class="fas fa-file-pdf me-1"></i> PDF</button>
+            <button class="btn btn-excel flex-fill" (click)="descargarDeudores('excel')"><i class="fas fa-file-excel me-1"></i> Excel</button>
           </div>
         </div>
       </div>
@@ -215,8 +217,9 @@
 
           </div>
           <div class="mt-auto d-grid gap-2 d-sm-flex">
-            <button class="btn btn-outline-danger flex-fill" (click)="descargarAlCorriente('pdf')">PDF</button>
-            <button class="btn btn-outline-success flex-fill" (click)="descargarAlCorriente('excel')">Excel</button>
+            <!-- 🔥 BOTONES PREMIUM 🔥 -->
+            <button class="btn btn-pdf flex-fill" (click)="descargarAlCorriente('pdf')"><i class="fas fa-file-pdf me-1"></i> PDF</button>
+            <button class="btn btn-excel flex-fill" (click)="descargarAlCorriente('excel')"><i class="fas fa-file-excel me-1"></i> Excel</button>
           </div>
         </div>
       </div>

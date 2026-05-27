@@ -2,7 +2,7 @@ import { Component, OnInit, inject, HostListener, ElementRef } from '@angular/co
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { ActivatedRoute } from '@angular/router'; // ✅ Importamos ActivatedRoute
+import { ActivatedRoute } from '@angular/router'; 
 import { RegistrarPagoComponent } from '../registrar-pago/registrar-pago';
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/services/auth.service';
@@ -19,7 +19,7 @@ export class CajaComponent implements OnInit {
   private http = inject(HttpClient);
   private auth = inject(AuthService);
   private elementRef = inject(ElementRef); 
-  private route = inject(ActivatedRoute); // ✅ Inyectamos ActivatedRoute para leer la URL
+  private route = inject(ActivatedRoute); 
 
   private apiUrlGeneraciones = `${environment.apiUrl}/generaciones`;
   private apiUrlCaja = `${environment.apiUrl}/caja/alumnos`;
@@ -40,21 +40,18 @@ export class CajaComponent implements OnInit {
   nombreGenSeleccionada: string = '-- Selecciona Generación --';
   nombreGrupoSeleccionado: string = '-- Todos los Grupos --';
 
-  // ✅ Variable para guardar la matrícula si venimos desde otra pantalla
   private matriculaPendiente: string | null = null; 
 
   ngOnInit() {
     this.rolActual = this.auth.obtenerRol() || '';
     this.cargarGeneraciones();
 
-    // ✅ LEER LA URL AUTOMÁTICAMENTE AL ENTRAR
     this.route.queryParams.subscribe(params => {
-      // Soportamos si mandaste ?matricula= o ?buscar=
       const matriculaUrl = params['matricula'] || params['buscar'];
       
       if (matriculaUrl) {
-        this.textoBusqueda = matriculaUrl; // Lo ponemos en el buscador visualmente
-        this.matriculaPendiente = matriculaUrl; // Lo guardamos para abrir el perfil en cuanto carguen los datos
+        this.textoBusqueda = matriculaUrl; 
+        this.matriculaPendiente = matriculaUrl; 
       }
     });
 
@@ -85,11 +82,8 @@ export class CajaComponent implements OnInit {
     this.nombreGenSeleccionada = nombre;
     this.dropdownGenAbierto = false;
     
-    // Limpiamos el grupo
     this.filtroGrupo = '0';
     this.nombreGrupoSeleccionado = '-- Todos los Grupos --';
-    
-    // ✅ LA SOLUCIÓN: Limpiamos el buscador automáticamente al cambiar o quitar generación
     this.textoBusqueda = ''; 
 
     this.buscarAlumnos();
@@ -106,7 +100,6 @@ export class CajaComponent implements OnInit {
       next: (res: any[]) => {
         this.listaGeneraciones = res.filter((g: any) => g.estado === 'ACTIVA');
         
-        // Si hay una matrícula pendiente, actualizamos los selectores visuales al instante
         if (this.matriculaPendiente) {
           this.autoSeleccionarSiEsUnico(); 
         }
@@ -135,14 +128,13 @@ export class CajaComponent implements OnInit {
             this.gruposDinamicos = [];
           }
           
-          // ✅ SI HAY UNA MATRÍCULA PENDIENTE EN LA URL, LA ABRIMOS DIRECTAMENTE
           if (this.matriculaPendiente) {
             const alumnoEncontrado = this.alumnos.find(a => a.matricula === this.matriculaPendiente);
             if (alumnoEncontrado) {
-              this.alumnoSeleccionado = alumnoEncontrado; // ¡Esto abre el componente RegistrarPagoComponent!
-              this.autoSeleccionarSiEsUnico(); // Aseguramos que los filtros de grupo y generación se pinten correctos
+              this.alumnoSeleccionado = alumnoEncontrado; 
+              this.autoSeleccionarSiEsUnico(); 
             }
-            this.matriculaPendiente = null; // Limpiamos para que no vuelva a autoabrir si el usuario hace otra búsqueda
+            this.matriculaPendiente = null; 
           }
 
           this.cargando = false;
@@ -151,7 +143,26 @@ export class CajaComponent implements OnInit {
       });
   }
 
-  // 🔥 MAGIA APLICADA: Búsqueda inteligente sin importar el orden de las palabras
+  onBusquedaChange() {
+    if (!this.textoBusqueda || this.textoBusqueda.trim() === '') {
+      this.filtroGeneracion = 0;
+      this.nombreGenSeleccionada = '-- Selecciona Generación --';
+      
+      this.filtroGrupo = '0';
+      this.nombreGrupoSeleccionado = '-- Todos los Grupos --';
+      this.gruposDinamicos = [];
+      
+      this.buscarAlumnos();
+    } else {
+      this.autoSeleccionarSiEsUnico();
+    }
+  }
+
+  limpiarBusqueda() {
+    this.textoBusqueda = '';
+    this.onBusquedaChange();
+  }
+
   get alumnosFiltrados() {
     const busqueda = this.textoBusqueda.toLowerCase().trim();
     const terminos = busqueda ? busqueda.split(/\s+/) : [];
@@ -159,19 +170,24 @@ export class CajaComponent implements OnInit {
     let filtrados = this.alumnos.filter(a => {
       const coincideGrupo = this.filtroGrupo === '0' || a.grupo === this.filtroGrupo;
       
-      // Si no hay búsqueda escrita, solo filtramos por grupo
       if (!busqueda) return coincideGrupo;
 
-      // Creamos una cadena con la matrícula y el nombre completo
       const fullString = `${a.matricula || ''} ${a.nombre || ''}`.toLowerCase();
-      
-      // Verificamos que TODOS los términos escritos estén en la cadena
       const coincideBusqueda = terminos.every(termino => fullString.includes(termino));
 
       return coincideGrupo && coincideBusqueda;
     });
     
-    return filtrados.sort((a, b) => (a.nombre || '').trim().localeCompare((b.nombre || '').trim()));
+    return filtrados.sort((a, b) => {
+      const esBajaA = (a.estatus === 'BAJA' || a.estatus === 'SUSPENDIDO') ? 1 : 0;
+      const esBajaB = (b.estatus === 'BAJA' || b.estatus === 'SUSPENDIDO') ? 1 : 0;
+
+      if (esBajaA !== esBajaB) {
+        return esBajaA - esBajaB; 
+      }
+      
+      return (a.nombre || '').trim().localeCompare((b.nombre || '').trim());
+    });
   }
 
   cerrarDetalle() {
@@ -179,14 +195,12 @@ export class CajaComponent implements OnInit {
     this.buscarAlumnos(); 
   }
 
-  // ✅ MAGIA APLICADA TAMBIÉN AQUÍ PARA AUTOSELECCIONAR EL CONTEXTO
   autoSeleccionarSiEsUnico() {
     const busqueda = this.textoBusqueda.toLowerCase().trim();
     if (!busqueda) return; 
 
     const terminos = busqueda.split(/\s+/);
 
-    // Filtramos manualmente ignorando el filtro actual de grupo para ver si damos en el clavo
     const filtrados = this.alumnos.filter(a => {
       const fullString = `${a.matricula || ''} ${a.nombre || ''}`.toLowerCase();
       return terminos.every(termino => fullString.includes(termino));
@@ -195,7 +209,6 @@ export class CajaComponent implements OnInit {
     if (filtrados.length === 1) {
       const alumno = filtrados[0];
 
-      // 1. Autoseleccionar Grupo
       if (alumno.grupo && alumno.grupo !== 'S/G') {
         this.filtroGrupo = alumno.grupo;
         this.nombreGrupoSeleccionado = 'Grupo ' + alumno.grupo;
@@ -206,7 +219,6 @@ export class CajaComponent implements OnInit {
         }
       }
 
-      // 2. Autoseleccionar Generación
       if (alumno.generacion_id) {
         this.filtroGeneracion = alumno.generacion_id;
         const genEncontrada = this.listaGeneraciones.find(g => g.id === alumno.generacion_id);

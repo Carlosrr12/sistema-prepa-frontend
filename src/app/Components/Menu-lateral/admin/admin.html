@@ -1,73 +1,127 @@
 <div class="app-layout" [class.sidebar-collapsed]="isCollapsed">
-  
+
   @if (!isCollapsed) {
     <div class="sidebar-backdrop" (click)="toggleSidebar()"></div>
   }
 
+  <!-- SIDEBAR -->
   <aside class="sidebar">
+
+    <!-- BRAND -->
     <div class="sidebar-brand">
       <div class="brand-info">
         <i class="fa-solid fa-graduation-cap logo-icon"></i>
         <span class="brand-text">PREPA 16</span>
       </div>
-      <button class="btn-toggle" (click)="toggleSidebar()" title="Expandir/Colapsar Menú">
+
+      <button class="btn-toggle"
+              (click)="toggleSidebar()"
+              title="Colapsar menú">
         <i class="fa-solid fa-bars"></i>
       </button>
     </div>
-    
+
+    <!-- MENU -->
     <nav class="sidebar-nav">
+
       @if (esPersonal()) {
-        
-        <a routerLink="/admin/dashboard" routerLinkActive="active" title="Dashboard">
-          <i class="fa-solid fa-chart-pie"></i> <span class="nav-text">Dashboard</span>
+
+        <!-- 🔥 Se agregó (click)="cerrarMenuMovil()" a cada enlace -->
+        <a routerLink="/admin/dashboard"
+           routerLinkActive="active"
+           title="Dashboard"
+           (click)="cerrarMenuMovil()">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span class="nav-text">Dashboard</span>
         </a>
 
         <div class="nav-section">ACADÉMICO</div>
-        <a routerLink="/admin/generaciones" routerLinkActive="active" title="Generaciones">
-          <i class="fa-solid fa-layer-group"></i> <span class="nav-text">Generaciones</span>
+
+        <a routerLink="/admin/generaciones"
+           routerLinkActive="active"
+           title="Generaciones"
+           (click)="cerrarMenuMovil()">
+          <i class="fa-solid fa-layer-group"></i>
+          <span class="nav-text">Generaciones</span>
         </a>
-        <a routerLink="/admin/grupos" routerLinkActive="active" title="Grupos">
-          <i class="fa-solid fa-users-viewfinder"></i> <span class="nav-text">Grupos</span>
+
+        <a routerLink="/admin/grupos"
+           routerLinkActive="active"
+           title="Grupos"
+           (click)="cerrarMenuMovil()">
+          <i class="fa-solid fa-users-viewfinder"></i>
+          <span class="nav-text">Grupos</span>
         </a>
-        <a routerLink="/admin/alumnos" routerLinkActive="active" title="Alumnos">
-          <i class="fa-solid fa-user-graduate"></i> <span class="nav-text">Alumnos</span>
+
+        <a routerLink="/admin/alumnos"
+           routerLinkActive="active"
+           title="Alumnos"
+           (click)="cerrarMenuMovil()">
+          <i class="fa-solid fa-user-graduate"></i>
+          <span class="nav-text">Alumnos</span>
         </a>
 
         <div class="nav-section">FINANCIERO</div>
-        <a routerLink="/admin/caja" routerLinkActive="active" title="Pagos">
-          <i class="fa-solid fa-money-bill-transfer"></i> <span class="nav-text">Pagos</span>
+
+        <a routerLink="/admin/caja"
+           routerLinkActive="active"
+           title="Pagos"
+           (click)="cerrarMenuMovil()">
+          <i class="fa-solid fa-money-bill-transfer"></i>
+          <span class="nav-text">Pagos</span>
         </a>
-        <a routerLink="/admin/reportes" routerLinkActive="active" title="Reportes">
-          <i class="fa-solid fa-file-invoice-dollar"></i> <span class="nav-text">Reportes</span>
+
+        <a routerLink="/admin/reportes"
+           routerLinkActive="active"
+           title="Reportes"
+           (click)="cerrarMenuMovil()">
+          <i class="fa-solid fa-file-invoice-dollar"></i>
+          <span class="nav-text">Reportes</span>
         </a>
 
         <div class="nav-section">CONFIGURACIÓN</div>
-        <a routerLink="/admin/usuarios" routerLinkActive="active" title="Gestión de Personal">
-          <i class="fa-solid fa-users-gear"></i> <span class="nav-text">Personal</span>
+
+        <a routerLink="/admin/usuarios"
+           routerLinkActive="active"
+           title="Personal"
+           (click)="cerrarMenuMovil()">
+          <i class="fa-solid fa-users-gear"></i>
+          <span class="nav-text">Personal</span>
         </a>
-        
+
         @if (rol === 'SISTEMAS') {
-          <a routerLink="/admin/bitacora" routerLinkActive="active" class="menu-item-sistemas" title="Bitácora">
-            <i class="fa-solid fa-shield-halved"></i> <span class="nav-text">Bitácora</span>
+          <a routerLink="/admin/bitacora"
+             routerLinkActive="active"
+             class="menu-item-sistemas"
+             title="Bitácora"
+             (click)="cerrarMenuMovil()">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span class="nav-text">Bitácora</span>
           </a>
         }
 
       }
+
     </nav>
+
   </aside>
 
+  <!-- CONTENIDO -->
   <div class="main-wrapper">
+
     <button class="btn-mobile-menu" (click)="toggleSidebar()">
       <i class="fa-solid fa-bars"></i>
     </button>
 
-    <app-header class="top-bar-component"></app-header>
+    <app-header></app-header>
 
     <main class="content-area">
       <div class="scroll-container">
         <router-outlet></router-outlet>
       </div>
-      <app-footer class="bottom-bar-component"></app-footer>
+      <app-footer></app-footer>
     </main>
+
   </div>
+
 </div>

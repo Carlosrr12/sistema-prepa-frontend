@@ -1,4 +1,7 @@
-/* --- BASE Y CONTENEDOR PRINCIPAL --- */
+/* ==========================================================================
+   1. CONTENEDOR PRINCIPAL
+   Define el tamaño máximo de la página y su animación.
+   ========================================================================== */
 .page-wrapper {
   padding: 15px 30px 30px 30px;
   max-width: 1100px;
@@ -11,7 +14,10 @@
   to { opacity: 1; }
 }
 
-/* --- CABECERA --- */
+/* ==========================================================================
+   2. CABECERA
+   Acomoda el título principal y el botón de "Nuevo Registro".
+   ========================================================================== */
 .page-header {
   display: flex;
   justify-content: space-between;
@@ -33,7 +39,10 @@
   margin-top: 5px;
 }
 
-/* --- TOOLBAR --- */
+/* ==========================================================================
+   3. BARRA DE BÚSQUEDA (TOOLBAR) Y TARJETA
+   Crea la caja blanca y la cajita gris de búsqueda.
+   ========================================================================== */
 .table-card {
   background: var(--bg-card);
   border-radius: 15px;
@@ -85,13 +94,17 @@
   box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
 }
 
-/* --- TABLA --- */
+/* ==========================================================================
+   4. DISEÑO Y DISTRIBUCIÓN PERFECTA DE LA TABLA
+   Reparto de porcentajes. (Suma 100%)
+   ========================================================================== */
 .table-scroll {
   max-height: 500px;
   overflow-y: auto;
   overflow-x: auto;
   background: var(--bg-card);
   position: relative;
+  -webkit-overflow-scrolling: touch;
 }
 
 .table-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -106,9 +119,22 @@
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  text-align: left;
+  table-layout: fixed; 
 }
 
+/* 1. Ciclo: Empujado a la derecha desde el borde izquierdo */
+.modern-table th:nth-child(1), .modern-table td:nth-child(1) { width: 18%; padding-left: 35px !important; text-align: left !important; }
+/* 2. Estadísticas: Más ancho porque tiene 2 cuadritos */
+.modern-table th:nth-child(2), .modern-table td:nth-child(2) { width: 22%; text-align: center !important; }
+/* 3 y 4. Fechas: Con espacio suficiente para que respiren */
+.modern-table th:nth-child(3), .modern-table td:nth-child(3) { width: 16%; text-align: center !important; }
+.modern-table th:nth-child(4), .modern-table td:nth-child(4) { width: 16%; text-align: center !important; }
+/* 5. Estado: Centrado de forma normal */
+.modern-table th:nth-child(5), .modern-table td:nth-child(5) { width: 14%; text-align: center !important; }
+/* 6. Acciones: Totalmente centrado 🔥 */
+.modern-table th:nth-child(6), .modern-table td:nth-child(6) { width: 14%; text-align: center !important; }
+
+/* Títulos de la tabla */
 .modern-table th {
   position: sticky;
   top: 0;
@@ -118,12 +144,13 @@
   font-size: 0.8rem;
   font-weight: 800;
   text-transform: uppercase;
-  padding: 15px 15px;
+  padding: 10px 15px; 
   box-shadow: inset 0 -1px 0 var(--border-color);
 }
 
+/* Filas delgadas y compactas */
 .modern-table td {
-  padding: 15px 15px;
+  padding: 8px 15px; 
   border-bottom: 1px solid var(--border-color);
   color: var(--text-main);
   font-size: 0.95rem;
@@ -133,420 +160,298 @@
   background: var(--bg-app);
 }
 
-.font-bold { font-weight: 700; color: var(--text-main); }
+/* Clases de texto */
+.font-medium { font-weight: 500; color: var(--text-main); }
+.font-normal { font-weight: 400 !important; color: var(--text-main); }
 .text-blue { color: #2563eb; }
-.text-center { text-align: center !important; }
-.text-left { text-align: left !important; }
 
-/* ESTADOS */
+/* ==========================================================================
+   5. ELEMENTOS VISUALES (BADGES Y ESTADÍSTICAS)
+   ========================================================================== */
 .row-closed td {
   opacity: 0.6;
   background-color: rgba(0,0,0,0.03);
   filter: grayscale(0.3);
 }
 
-.empty-table {
-  text-align: center;
-  padding: 50px 20px !important;
-  color: var(--text-muted);
-  font-size: 1rem;
-}
-
-.empty-table i {
-  font-size: 2.5rem;
-  margin-bottom: 10px;
-  display: block;
-  color: #3b82f6;
-  opacity: 0.8;
-}
-
+.empty-table { text-align: center; padding: 50px 20px !important; color: var(--text-muted); font-size: 1rem; }
+.empty-table i { font-size: 2.5rem; margin-bottom: 10px; display: block; color: #3b82f6; opacity: 0.8; }
 .empty-table p { margin: 0; font-weight: 500; }
 
-/* BADGES Y STATS */
-.badge {
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
+.badge { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+.badge-active { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
+.badge-closed { background: var(--bg-app); color: var(--text-muted); border: 1px solid var(--border-color); }
 
-.badge-active { background: #dcfce7; color: #166534; }
-.badge-closed {
-  background: var(--bg-app);
-  color: var(--text-muted);
-  border: 1px solid var(--border-color);
-}
+.stats-group { display: inline-flex; justify-content: center; gap: 10px; align-items: center; }
+.stat-badge { padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; gap: 6px; justify-content: center; }
+.stat-active { background-color: rgba(34, 197, 94, 0.1); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.2); }
+.stat-inactive { background-color: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); }
 
-.stats-group {
-  display: inline-flex;
-  justify-content: center;
-  gap: 10px;
+/* ==========================================================================
+   6. MENÚ DE 3 PUNTITOS (DROPDOWN FLOTANTE)
+   ========================================================================== */
+.actions-dropdown { 
+  position: relative; 
+  display: flex; 
+  justify-content: center; 
   align-items: center;
-}
-
-.stat-badge {
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  justify-content: center;
-}
-
-.stat-active { background-color: #f0fdf4; color: #16a34a; border: 1px solid rgba(22, 163, 74, 0.2); }
-.stat-inactive { background-color: #fef2f2; color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); }
-
-/* ====================== MENÚ DE 3 PUNTITOS (CORREGIDO) ====================== */
-.actions-dropdown {
-  position: relative;
-  display: inline-block;
+  width: 100%; 
 }
 
 .menu-dots {
-  font-size: 1.25rem;
-  color: var(--text-muted);
-  width: 36px;
-  height: 36px;
+  font-size: 1.25rem; 
+  color: var(--text-muted); 
+  width: 36px; 
+  height: 36px; 
   border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;  
-  background: transparent;
-  border: 1px solid transparent;
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  transition: color 0.2s ease;
+  background: transparent; 
+  border: none; 
+  cursor: pointer; 
+  margin: 0 auto; 
 }
+.menu-dots:hover { color: #2563eb; background: transparent; border: none; }
 
-.menu-dots:hover {
-  color: var(--text-main);
-  background: var(--bg-app);
-  border-color: var(--border-color);
-}
-
-/* ✅ LA MAGIA: ::ng-deep fuerza a Angular a pintar el HTML inyectado desde TypeScript */
 ::ng-deep .dropdown-menu {
-  position: fixed; /* Importante para que flote libre */
-  background: var(--bg-card, #ffffff);
+  position: fixed; 
+  background: var(--bg-card, #ffffff); 
   border: 1px solid var(--border-color, #e5e7eb);
-  border-radius: 12px;
-  box-shadow: 0 15px 35px -10px rgba(0,0,0,0.2);
+  border-radius: 12px; 
+  box-shadow: 0 15px 35px -10px rgba(0,0,0,0.3); 
   min-width: 210px;
-  z-index: 9999;
-  padding: 6px;
-  opacity: 0;
-  visibility: hidden;
-  transform: scale(0.95);
+  z-index: 9999; 
+  padding: 6px; 
+  opacity: 0; 
+  visibility: hidden; 
+  transform: scale(0.95); 
   transition: all 0.2s ease;
 }
-
-::ng-deep .dropdown-menu.show {
-  opacity: 1;
-  visibility: visible;
-  transform: scale(1);
-}
+::ng-deep .dropdown-menu.show { opacity: 1; visibility: visible; transform: scale(1); }
 
 ::ng-deep .dropdown-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
+  display: flex; 
+  align-items: center; 
+  gap: 12px; 
+  padding: 10px 14px; 
   color: var(--text-main, #374151);
-  text-decoration: none;
-  border: none;
-  background: transparent;
-  width: 100%;
+  text-decoration: none; 
+  border: none; 
+  background: transparent; 
+  width: 100%; 
   text-align: left;
-  font-size: 0.93rem;
-  font-weight: 500;
-  border-radius: 8px;
-  cursor: pointer;
+  font-size: 0.93rem; 
+  font-weight: 500; 
+  border-radius: 8px; 
+  cursor: pointer; 
   transition: all 0.15s ease;
 }
 
-::ng-deep .dropdown-item:hover {
-  background: var(--bg-app, #f3f4f6);
-}
+::ng-deep .dropdown-item i { width: 20px; text-align: center; color: #9ca3af; transition: color 0.15s ease; }
 
-::ng-deep .dropdown-item i {
-  width: 20px;
-  text-align: center;
-  color: #9ca3af;
-}
+::ng-deep .dropdown-item.groups-item:hover { background: rgba(37, 99, 235, 0.1); color: #2563eb; }
+::ng-deep .dropdown-item.groups-item:hover i { color: #2563eb; }
+::ng-deep .dropdown-item.students-item:hover { background: rgba(147, 51, 234, 0.1); color: #9333ea; }
+::ng-deep .dropdown-item.students-item:hover i { color: #9333ea; }
+::ng-deep .dropdown-item.edit-item:hover { background: rgba(245, 158, 11, 0.1); color: #d97706; }
+::ng-deep .dropdown-item.edit-item:hover i { color: #d97706; }
+::ng-deep .dropdown-item.status-item:hover { background: rgba(13, 148, 136, 0.1); color: #0d9488; }
+::ng-deep .dropdown-item.status-item:hover i { color: #0d9488; }
+::ng-deep .dropdown-item.delete-item { color: #ef4444; }
+::ng-deep .dropdown-item.delete-item i { color: #ef4444; }
+::ng-deep .dropdown-item.delete-item:hover { background: rgba(239, 68, 68, 0.1); color: #dc2626; }
+::ng-deep .dropdown-item.delete-item:hover i { color: #dc2626; }
+::ng-deep .dropdown-divider { height: 1px; background-color: var(--border-color, #e5e7eb); margin: 6px 8px; }
 
-::ng-deep .dropdown-divider {
-  height: 1px;
-  background-color: var(--border-color, #e5e7eb);
-  margin: 6px 8px;
-}
-
-::ng-deep .dropdown-item.delete-item {
-  color: #ef4444;
-}
-
-::ng-deep .dropdown-item.delete-item:hover {
-  background: #fef2f2;
-  color: #dc2626;
-}
-
-/* --- BOTONES GENERALES --- */
+/* ==========================================================================
+   7. BOTONES PRINCIPALES (MODALES)
+   ========================================================================== */
 .btn-dinamico {
-  padding: 10px 20px;
-  font-size: 0.95rem !important;
-  font-weight: 700;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background-color: #2563eb;
-  color: white;
-  border: none;
-  height: 42px;
+  padding: 10px 20px; font-size: 0.95rem !important; font-weight: 700; border-radius: 12px; cursor: pointer;
+  transition: all 0.2s ease; display: flex; align-items: center; gap: 8px; background-color: #2563eb; color: white; border: none; height: 44px;
 }
+.btn-dinamico:hover:not(:disabled) { background-color: #1d4ed8; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
 
-.btn-dinamico:hover:not(:disabled) {
-  background-color: #1d4ed8;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+.btn-warning {
+  padding: 10px 24px; font-size: 0.95rem !important; font-weight: 700; border-radius: 12px; cursor: pointer;
+  transition: all 0.2s ease; color: white; border: none; height: 44px; background-color: #f9a826;
 }
+.btn-warning:hover:not(:disabled) { background-color: #e59a18; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(249, 168, 38, 0.25); }
 
-.btn-warning, .btn-danger {
-  padding: 10px 20px;
-  font-size: 0.95rem !important;
-  font-weight: 700;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  color: white;
-  border: none;
-  height: 42px;
+.btn-danger {
+  padding: 10px 24px; font-size: 0.95rem !important; font-weight: 700; border-radius: 12px; cursor: pointer;
+  transition: all 0.2s ease; color: white; border: none; height: 44px; background-color: #ef4444;
 }
-
-.btn-warning { background-color: #f59e0b; }
-.btn-warning:hover:not(:disabled) { background-color: #d97706; }
-
-.btn-danger { background-color: #ef4444; }
-.btn-danger:hover:not(:disabled) { background-color: #dc2626; }
+.btn-danger:hover:not(:disabled) { background-color: #dc2626; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(239, 68, 68, 0.25); }
 
 .btn-disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
 
 .btn-secondary {
-  background: var(--bg-app);
-  color: var(--text-main);
-  border: 1px solid var(--border-color);
-  padding: 10px 20px;
-  border-radius: 10px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: 0.2s;
-  height: 42px;
+  background: #e2e8f0; color: #1e293b; border: 1px solid #94a3b8; padding: 10px 24px; border-radius: 12px;
+  font-weight: 700; cursor: pointer; transition: all 0.2s ease; height: 44px; display: flex; align-items: center; gap: 8px;
 }
+.btn-secondary:hover { background: #cbd5e1; border-color: #64748b; color: #0f172a; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
 
-.btn-secondary:hover {
-  background: var(--border-color);
-  transform: translateY(-2px);
-}
-
-/* --- MODALES --- */
+/* ==========================================================================
+   8. VENTANAS MODALES (POP-UPS)
+   ========================================================================== */
 .modal-backdrop {
-  position: fixed;
-  top: 0; left: 0;
-  width: 100vw; height: 100vh;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(3px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 2000;
-  padding: 15px;
+  position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(3px); display: flex; justify-content: center; align-items: center; z-index: 2000; padding: 15px;
 }
 
 .modal-box {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 15px;
-  width: 100%;
-  max-width: 500px;
-  box-shadow: 0 15px 30px rgba(0,0,0,0.2);
-  animation: pop 0.2s ease-out;
-  overflow: hidden;
+  background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; width: 100%;
+  max-width: 420px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); animation: pop 0.2s ease-out; overflow: hidden;
 }
 
-@keyframes pop {
-  from { transform: scale(0.95); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
-}
+@keyframes pop { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-.modal-header {
-  padding: 15px 24px;
-  border-bottom: 1px solid var(--border-color);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.modal-header h2 {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: var(--text-main);
-  margin: 0;
-}
-
-.btn-modal-close {
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  font-size: 1.3rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease-in-out;
-}
-
-.btn-modal-close:hover {
-  color: #ef4444;
-  transform: scale(1.15);
-}
-
-.modal-body { padding: 20px 24px; background: var(--bg-card); }
+.modal-header { padding: 18px 24px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+.modal-header h2 { font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin: 0; }
+.btn-modal-close { background: transparent; border: none; color: var(--text-muted); font-size: 1.3rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease-in-out; }
+.btn-modal-close:hover { color: #ef4444; transform: scale(1.15); }
+.modal-body { padding: 24px; background: var(--bg-card); }
 .form-group { margin-bottom: 15px; }
 .form-row { display: flex; gap: 15px; }
+.form-group label { display: block; font-size: 0.9rem; color: var(--text-main); margin-bottom: 0.5rem; font-weight: 600; }
+.form-control { width: 100%; height: 42px; padding-left: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.95rem; color: var(--text-main); background-color: var(--bg-app); box-sizing: border-box; transition: all 0.2s; }
+.form-control:focus { border-color: #3b82f6; background-color: var(--bg-card); outline: none; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+.error-hint { font-size: 0.75rem; color: #ef4444; margin-top: 4px; display: block; }
+.modal-footer { padding: 18px 24px; background: var(--bg-app); border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 12px; border-radius: 0 0 18px 18px; }
 
-.form-group label {
-  display: block;
-  font-size: 0.9rem;
-  color: var(--text-main);
-  margin-bottom: 0.5rem;
-  font-weight: 600;
-}
+.modal-confirm { max-width: 380px; }
+.modal-confirm .modal-body { padding: 36px 28px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; background: var(--bg-card); }
+.modal-header-icon { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.9rem; margin-bottom: 4px; }
+.icon-warning { background: rgba(249, 168, 38, 0.15); color: #f9a826; }
+.icon-danger { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+.modal-title-confirm { font-size: 1.4rem; color: var(--text-main); font-weight: 800; margin: 0; letter-spacing: -0.3px; }
+.modal-text-confirm { font-size: 0.95rem; color: var(--text-muted); line-height: 1.6; margin: 0; }
+.footer-confirm { justify-content: center !important; gap: 12px !important; padding: 20px 28px !important; background: var(--bg-card) !important; border-top: 1px solid var(--border-color) !important; }
+.footer-confirm .btn-secondary, .footer-confirm .btn-danger, .footer-confirm .btn-warning { min-width: 120px; justify-content: center; }
 
-.form-control {
-  width: 100%;
-  height: 42px;
-  padding-left: 12px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  font-size: 0.95rem;
-  color: var(--text-main);
-  background-color: var(--bg-app);
-  box-sizing: border-box;
-  transition: all 0.2s;
-}
+/* ==========================================================================
+   9. TEMA MODO OSCURO (DARK MODE)
+   ========================================================================== */
+:host-context([data-theme='dark']) .modal-box { background: #1e2533; border-color: #2d3748; }
+:host-context([data-theme='dark']) .modal-body { background: #1e2533; }
+:host-context([data-theme='dark']) .modal-footer { background: #1a2030; border-color: #2d3748; }
+:host-context([data-theme='dark']) .footer-confirm { background: #1e2533 !important; border-color: #2d3748 !important; }
+:host-context([data-theme='dark']) .form-group label { color: var(--text-main) !important; }
+:host-context([data-theme='dark']) .form-control::placeholder, :host-context([data-theme='dark']) .search-box input::placeholder { color: #6b7280 !important; opacity: 1; }
+:host-context([data-theme='dark']) input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(40%) sepia(80%) saturate(500%) hue-rotate(200deg) brightness(110%); cursor: pointer; }
 
-.form-control:focus {
-  border-color: #3b82f6;
-  background-color: var(--bg-card);
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
+:host-context([data-theme='dark']) ::ng-deep .dropdown-menu { background: #1f2937; border-color: #374151; box-shadow: 0 10px 30px -8px rgba(0,0,0,0.5); }
+:host-context([data-theme='dark']) ::ng-deep .dropdown-item.groups-item:hover { background: rgba(59, 130, 246, 0.15) !important; color: #60a5fa !important; }
+:host-context([data-theme='dark']) ::ng-deep .dropdown-item.groups-item:hover i { color: #60a5fa !important; }
+:host-context([data-theme='dark']) ::ng-deep .dropdown-item.students-item:hover { background: rgba(168, 85, 247, 0.15) !important; color: #c084fc !important; }
+:host-context([data-theme='dark']) ::ng-deep .dropdown-item.students-item:hover i { color: #c084fc !important; }
+:host-context([data-theme='dark']) ::ng-deep .dropdown-item.edit-item:hover { background: rgba(251, 191, 36, 0.15); color: #fbbf24; }
+:host-context([data-theme='dark']) ::ng-deep .dropdown-item.status-item:hover { background: rgba(45, 212, 191, 0.15); color: #2dd4bf; }
+:host-context([data-theme='dark']) ::ng-deep .dropdown-item.delete-item i { color: #ef4444 !important; }
+:host-context([data-theme='dark']) ::ng-deep .dropdown-item.delete-item:hover { background: rgba(239, 68, 68, 0.15) !important; color: #ef4444 !important; }
 
-.modal-footer {
-  padding: 15px 24px;
-  background: var(--bg-app);
-  border-top: 1px solid var(--border-color);
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  border-radius: 0 0 15px 15px;
-}
+:host-context([data-theme='dark']) .modern-table td { color: #ffffff !important; }
+:host-context([data-theme='dark']) .font-normal { color: #ffffff !important; font-weight: 400 !important; }
+:host-context([data-theme='dark']) .font-medium { color: #ffffff !important; font-weight: 500 !important; }
+:host-context([data-theme='dark']) .modern-table tbody tr:hover td { background: rgba(37, 99, 235, 0.1) !important; }
 
-/* MODALES DE CONFIRMACIÓN */
-.modal-confirm .modal-body { text-align: center; padding: 30px 20px 15px; }
+:host-context([data-theme='dark']) .btn-secondary { background: rgba(59, 130, 246, 0.08); border-color: #3b82f6; color: #60a5fa; }
+:host-context([data-theme='dark']) .btn-secondary:hover { background: rgba(59, 130, 246, 0.15); border-color: #60a5fa; color: #93c5fd; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(59, 130, 246, 0.15); }
+:host-context([data-theme='dark']) .menu-dots:hover { color: #60a5fa; background: transparent; border: none; }
 
-.modal-title-confirm {
-  font-size: 1.4rem;
-  color: var(--text-main);
-  font-weight: 800;
-  margin-bottom: 10px;
-}
-
-.modal-text-confirm {
-  font-size: 0.95rem;
-  color: var(--text-muted);
-  line-height: 1.5;
-  margin-bottom: 0;
-}
-
-.footer-confirm {
-  justify-content: center !important;
-  gap: 12px !important;
-  padding-bottom: 25px !important;
-  border-top: none !important;
-}
-
-.modal-icon-warning {
-  width: 70px; height: 70px; border-radius: 50%;
-  background: rgba(245, 158, 11, 0.1);
-  color: #f59e0b;
-  font-size: 2.2rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 15px;
-}
-
-.modal-icon-danger {
-  width: 70px; height: 70px; border-radius: 50%;
-  background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
-  font-size: 2.2rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 15px;
-}
-
-/* ========================================================
-   🌙 MODO OSCURO (CORREGIDO PARA HTML DINÁMICO)
-======================================================== */
-:host-context([data-theme='dark']) ::ng-deep .dropdown-menu {
-  background: #1f2937;
-  border-color: #374151;
-  box-shadow: 0 10px 30px -8px rgba(0,0,0,0.5);
-}
-
-:host-context([data-theme='dark']) .menu-dots:hover {
-  background: rgba(255,255,255,0.06);
-  color: #e2e8f0;
-}
-
-:host-context([data-theme='dark']) ::ng-deep .dropdown-item {
-  color: #e2e8f0;
-}
-:host-context([data-theme='dark']) ::ng-deep .dropdown-item i {
-  color: #9ca3af;
-}
-:host-context([data-theme='dark']) ::ng-deep .dropdown-item:hover {
-  background: rgba(255,255,255,0.08);
-}
-
-:host-context([data-theme='dark']) ::ng-deep .dropdown-divider {
-  background-color: #374151;
-}
-
-:host-context([data-theme='dark']) ::ng-deep .dropdown-item.delete-item:hover {
-  background: rgba(239, 68, 68, 0.2);
-  color: #fca5a5;
-}
-
-:host-context([data-theme='dark']) .btn-dinamico {
-  background-color: rgba(37, 99, 235, 0.15) !important;
-  border: 1px solid rgba(37, 99, 235, 0.3) !important;
-  color: #60a5fa !important;
-}
-
-:host-context([data-theme='dark']) .modern-table td { color: #fff !important; }
-:host-context([data-theme='dark']) .font-bold { color: #fff !important; }
-
-/* Responsividad */
+/* ==========================================================================
+   10. RESPONSIVIDAD (ADAPTACIÓN A CELULARES Y TABLETS)
+   ========================================================================== */
 @media screen and (max-width: 768px) {
   .page-wrapper { padding: 15px; }
-  .page-header { flex-direction: column; align-items: flex-start; gap: 15px; }
-  .table-toolbar { justify-content: center; }
+  .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .header-titles h1 { font-size: 1.4rem; }
+  .header-titles p { font-size: 0.9rem; }
+  .btn-dinamico { width: 100%; justify-content: center; }
+  .btn-secondary { width: 100%; justify-content: center; }
+  .table-toolbar { padding: 12px 16px; }
   .search-box { max-width: 100%; }
-  .modern-table { min-width: 800px; }
+  
+  .table-scroll::before {
+    display: none; /* Quitamos el mensaje de deslizar porque ya cabe perfecto */
+  }
+  
+  /* Dejamos que la tabla ocupe el 100% de la pantalla sin scroll horizontal */
+  .modern-table { min-width: 100%; } 
+  .modern-table th { padding: 12px 10px; font-size: 0.72rem; }
+  .modern-table td { padding: 12px 10px; font-size: 0.88rem; }
+  
+  /* 🔥 MAGIA RESPONSIVA: Ocultar Estadísticas y Fechas en móviles para ahorrar espacio */
+  .modern-table th:nth-child(2),
+  .modern-table td:nth-child(2),
+  .modern-table th:nth-child(3),
+  .modern-table td:nth-child(3),
+  .modern-table th:nth-child(4),
+  .modern-table td:nth-child(4) {
+    display: none !important;
+  }
+
+  /* Ajustar padding a las orillas para aprovechar el espacio en el celular */
+  .modern-table th:nth-child(1),
+  .modern-table td:nth-child(1) {
+    padding-left: 15px !important;
+  }
+  .modern-table th:nth-child(6),
+  .modern-table td:nth-child(6) {
+    padding-right: 15px !important;
+  }
+
   .form-row { flex-direction: column; gap: 0; }
+  .modal-box { max-width: 100%; border-radius: 14px; }
+  .modal-header { padding: 16px 18px; }
+  .modal-body { padding: 18px; }
+  .modal-footer { padding: 14px 18px; }
+}
+
+@media screen and (max-width: 480px) {
+  .page-wrapper { padding: 12px; }
+  .header-titles h1 { font-size: 1.2rem; }
+  .modal-confirm { max-width: 95vw; }
+  .footer-confirm { flex-direction: column !important; padding: 16px 18px !important; }
+  .footer-confirm .btn-secondary, .footer-confirm .btn-danger, .footer-confirm .btn-warning { width: 100% !important; min-width: unset; height: 48px; font-size: 1rem !important; justify-content: center; }
+  .modal-footer { flex-direction: column; gap: 10px; }
+  .modal-footer .btn-secondary, .modal-footer .btn-dinamico { width: 100%; justify-content: center; height: 48px; font-size: 1rem !important; }
+  .modal-header-icon { width: 60px; height: 60px; font-size: 1.6rem; }
+  .modal-title-confirm { font-size: 1.2rem; }
+  .modal-text-confirm { font-size: 0.88rem; }
+  ::ng-deep .dropdown-item { padding: 13px 14px; font-size: 0.97rem; }
+  .stat-badge { padding: 3px 7px; font-size: 0.75rem; gap: 4px; }
+  .stats-group { gap: 6px; }
+}
+
+/* ==========================================================================
+   11. ALERTA DE ERROR ELEGANTE (REEMPLAZA AL NATIVE ALERT)
+   ========================================================================== */
+.alert-error {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  animation: fadeIn 0.3s ease;
+}
+
+.alert-error i {
+  font-size: 1.1rem;
+}
+
+/* Modo oscuro para la alerta */
+:host-context([data-theme='dark']) .alert-error {
+  background-color: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #f87171;
 }

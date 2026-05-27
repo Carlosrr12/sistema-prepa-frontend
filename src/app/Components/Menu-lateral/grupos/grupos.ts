@@ -2,7 +2,7 @@ import { Component, OnInit, inject, HostListener, ElementRef } from '@angular/co
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { RouterModule, ActivatedRoute, Router } from '@angular/router'; // ✅ Añadimos Router
+import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/services/auth.service';
 
@@ -13,6 +13,7 @@ export interface Grupo {
   id_generacion: number;
   nombre_gen?: string; 
   total_alumnos?: number; 
+  semestre_actual?: number; // 🔥 NUEVO CAMPO AGREGADO
 }
 
 @Component({
@@ -28,7 +29,7 @@ export class GruposComponent implements OnInit {
   private auth = inject(AuthService);
   private elementRef = inject(ElementRef);
   private route = inject(ActivatedRoute);
-  private router = inject(Router); // ✅ Inyectamos el Router
+  private router = inject(Router);
 
   private apiUrl = `${environment.apiUrl}/grupos`; 
   private apiGen = `${environment.apiUrl}/generaciones`; 
@@ -66,7 +67,7 @@ export class GruposComponent implements OnInit {
 
   nuevoGrupo: Grupo = {
     nombre_grupo: '', 
-    turno: 'Vespertino', 
+    turno: 'Vespertino', // Se sigue mandando al backend por si la base de datos lo exige
     id_generacion: 0
   };
 
@@ -183,12 +184,12 @@ export class GruposComponent implements OnInit {
     menu.className = 'dropdown-menu show';
 
     menu.innerHTML = `
-      <button class="dropdown-item" data-action="alumnos" data-id="${idGrupo}">
+      <button class="dropdown-item students-item" data-action="alumnos" data-id="${idGrupo}">
         <i class="fa-solid fa-users-viewfinder"></i> Ver Alumnos
       </button>
       ${this.rolActual !== 'LECTURA' ? `
         <div class="dropdown-divider"></div>
-        <button class="dropdown-item" data-action="edit" data-id="${idGrupo}">
+        <button class="dropdown-item edit-item" data-action="edit" data-id="${idGrupo}">
           <i class="fa-solid fa-pen"></i> Editar
         </button>
         <button class="dropdown-item delete-item" data-action="delete" data-id="${idGrupo}">
@@ -255,7 +256,7 @@ export class GruposComponent implements OnInit {
   // ====================== MÉTODOS EXISTENTES ======================
   abrirModalNuevo() {
     this.modoEdicion = false;
-    this.nuevoGrupo = { nombre_grupo: '', turno: 'Vespertino', id_generacion: 0 };
+    this.nuevoGrupo = { nombre_grupo: '', turno: 'Vespertino', id_generacion: 0, semestre_actual: 1 };
     this.nombreModalLetra = '-- Selecciona --';
     this.nombreModalGen = '-- Selecciona el ciclo escolar --';
     this.mostrarModal = true;

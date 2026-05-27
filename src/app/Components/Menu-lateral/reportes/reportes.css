@@ -1,6 +1,6 @@
 /* --- Fondo y Contenedor --- */
 .container-fluid {
-    background-color: var(--bg-app); /* 🔥 Adaptable */
+    background-color: var(--bg-app); 
     min-height: 100vh;
     padding-top: 0.5rem; 
     padding-bottom: 2rem;
@@ -8,7 +8,7 @@
 }
 
 /* =========================================
-   🔥 NUEVO HEADER CON MINI-TARJETAS (MÁS GRANDES)
+   HEADER CON MINI-TARJETAS
    ========================================= */
 .header-dashboard-row {
     display: flex;
@@ -22,7 +22,7 @@
 .h2 { 
     letter-spacing: -0.5px; 
     margin-bottom: 0;
-    color: var(--text-main); /* 🔥 Adaptable */
+    color: var(--text-main); 
 }
 
 .dashboard-mini-cards {
@@ -32,14 +32,14 @@
 }
 
 .mini-card {
-    background: var(--bg-card); /* 🔥 Adaptable */
+    background: var(--bg-card); 
     border-radius: 12px;
     padding: 12px 22px; 
     display: flex;
     align-items: center;
     gap: 15px; 
     min-width: 230px; 
-    border: 1px solid var(--border-color); /* 🔥 Borde sutil para modo oscuro */
+    border: 1px solid var(--border-color); 
     box-shadow: 0 2px 4px rgba(0,0,0,0.02);
     transition: background-color 0.3s ease, border-color 0.3s ease;
 }
@@ -62,7 +62,7 @@
 .mini-label {
     font-size: 0.7rem; 
     font-weight: 700;
-    color: var(--text-muted); /* 🔥 Adaptable */
+    color: var(--text-muted); 
     text-transform: uppercase;
     letter-spacing: 0.5px;
     margin-bottom: 4px;
@@ -71,22 +71,22 @@
 .mini-value {
     font-size: 1.25rem; 
     font-weight: 800;
-    color: var(--text-main); /* 🔥 Adaptable */
+    color: var(--text-main); 
     line-height: 1;
 }
 
 .mini-value small {
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--text-muted); /* 🔥 Adaptable */
+    color: var(--text-muted); 
     margin-left: 2px;
 }
 
 /* --- Tarjetas Estáticas --- */
 .card {
-    background: var(--bg-card); /* 🔥 Adaptable */
+    background: var(--bg-card); 
     border-radius: 15px;
-    border: 1px solid var(--border-color); /* 🔥 Reemplazado "none" por borde adaptable */
+    border: 1px solid var(--border-color); 
     box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05) !important;
     overflow: visible !important; 
     color: var(--text-main);
@@ -97,7 +97,7 @@
    ========================================= */
 .form-label.small {
     font-size: 0.9rem !important; 
-    color: var(--text-main) !important; /* 🔥 Adaptable */
+    color: var(--text-main) !important; 
     font-weight: 600;
     letter-spacing: 0.3px;
     margin-bottom: 0.3rem;
@@ -109,7 +109,7 @@
     height: 42px; 
     font-size: 0.95rem !important; 
     padding-left: 12px;
-    background-color: var(--bg-app); /* 🔥 Adaptable */
+    background-color: var(--bg-app); 
     color: var(--text-main);
     transition: 0.2s;
 }
@@ -123,29 +123,55 @@
 .card-body p.text-muted { 
     font-size: 0.95rem !important; 
     line-height: 1.5; 
-    color: var(--text-muted) !important; /* 🔥 Forzamos el color muteado en ambos modos */
+    color: var(--text-muted) !important; 
 }
 .card-body h5 { 
     font-size: 1.25rem; 
     color: var(--text-main); 
 }
 
-/* --- Botones --- */
+/* =========================================
+   🔥 ESTILOS BASE BOTONES
+   ========================================= */
 .btn {
     border-radius: 10px; font-weight: 700; font-size: 0.85rem !important;
     padding: 0.8rem 1rem; text-transform: uppercase; letter-spacing: 0.8px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 @media (min-width: 992px) {
     .btn:hover {
         transform: translateY(-3px);
-        box-shadow: 0 5px 15px rgba(0,0,0,0.1) !important;
     }
 }
 
+/* 🔥 BOTONES PREMIUM (PDF y EXCEL) 🔥 */
+.btn-pdf {
+    background-color: rgba(239, 68, 68, 0.1); /* Rojo suave */
+    color: #ef4444; 
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+.btn-pdf:hover {
+    background-color: #ef4444;
+    color: #ffffff;
+    border-color: #ef4444;
+    box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3) !important;
+}
+
+.btn-excel {
+    background-color: rgba(16, 185, 129, 0.1); /* Verde suave */
+    color: #10b981; 
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+.btn-excel:hover {
+    background-color: #10b981;
+    color: #ffffff;
+    border-color: #10b981;
+    box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3) !important;
+}
+
 /* =========================================
-   🔥 CUSTOM DROPDOWNS PREMIUM
+   CUSTOM DROPDOWNS PREMIUM
    ========================================= */
 .custom-dropdown { position: relative; user-select: none; width: 100%; }
 
@@ -154,8 +180,8 @@
     height: 42px; padding: 0 12px; 
     border: 1px solid var(--border-color); 
     border-radius: 8px;
-    background-color: var(--bg-app); /* 🔥 Adaptable */
-    color: var(--text-main); /* 🔥 Adaptable */
+    background-color: var(--bg-app); 
+    color: var(--text-main); 
     font-size: 0.95rem; font-weight: 500;
     cursor: pointer; transition: all 0.2s ease;
     outline: none !important; 
@@ -184,7 +210,7 @@
 
 .dropdown-menu-custom {
     position: absolute; top: calc(100% + 6px); left: 0; width: 100%;
-    background: var(--bg-card); /* 🔥 Adaptable */
+    background: var(--bg-card); 
     border: 1px solid var(--border-color); 
     border-radius: 8px;
     box-shadow: 0 10px 25px -5px rgba(0,0,0,0.25); 
@@ -210,10 +236,10 @@
    ========================================= */
 .custom-toast {
     position: fixed; top: 25px; right: 25px; 
-    background-color: var(--bg-card); /* 🔥 Cambia de blanco a fondo de tarjeta oscuro */
-    color: var(--text-main); /* 🔥 Texto adaptable */
-    border: 1px solid var(--border-color); /* 🔥 Borde para delimitar */
-    border-left: 5px solid #dc3545; /* La franja roja se mantiene igual */
+    background-color: var(--bg-card); 
+    color: var(--text-main); 
+    border: 1px solid var(--border-color); 
+    border-left: 5px solid #dc3545; 
     padding: 1rem 1.25rem; border-radius: 12px;
     z-index: 1050; min-width: 320px; max-width: 400px;
     box-shadow: 0 10px 25px rgba(0,0,0,0.2);
@@ -235,11 +261,8 @@
    ========================================= */
 @media (max-width: 768px) {
     .header-dashboard-row { flex-direction: column; align-items: flex-start; }
-    
-    /* En móvil las mini tarjetas ocupan todo el ancho y se adaptan */
     .dashboard-mini-cards { width: 100%; justify-content: space-between; }
-    .mini-card { flex: 1; min-width: 100%; } /* Fuerza a que en celular se apilen una sobre otra */
-    
+    .mini-card { flex: 1; min-width: 100%; } 
     .h2 { font-size: 1.5rem; }
     .d-grid.gap-2.d-sm-flex { display: flex; flex-direction: column; }
     .btn { width: 100%; transform: none !important; }
@@ -250,49 +273,63 @@
 /* =========================================
    🔥 FIXES PARA MODO OSCURO EN REPORTES
    ========================================= */
-
-/* Caja "Reporte del día actual" */
 .caja-reporte-hoy {
     background-color: var(--bg-app);
     color: var(--text-muted);
     border: 1px dashed var(--border-color);
     transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
-/* Inputs de Fecha (Inicio/Fin) */
+
 .custom-date-input {
     background-color: var(--bg-app) !important;
     color: var(--text-main) !important;
     border: 1px solid var(--border-color) !important;
-    color-scheme: light; /* Por defecto calendario claro */
-    accent-color: #3b82f6; /* Cambia el color del día seleccionado */
+    color-scheme: light; 
+    accent-color: #3b82f6; 
 }
 
-/* 🔥 MAGIA: Obligamos al navegador a usar su calendario oscuro nativo 🔥 */
 :host-context([data-theme='dark']) .custom-date-input {
     color-scheme: dark !important;
-    accent-color: #3b82f6 !important; /* Mantenemos nuestro azul corporativo */
+    accent-color: #3b82f6 !important; 
 }
 
-/* 🔥 FIX PARA QUE EL ÍCONO DEL CALENDARIO SE VEA (BLANCO) 🔥 */
-/* 🔥 FIX: REEMPLAZAR EL ÍCONO DEL CALENDARIO POR UNO AZUL 🔥 */
 :host-context([data-theme='dark']) .custom-date-input::-webkit-calendar-picker-indicator {
-    /* Insertamos nuestro propio ícono SVG de calendario con el color #3b82f6 (%23 es el '#') */
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233b82f6'%3E%3Cpath d='M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z'/%3E%3C/svg%3E");
     opacity: 0.8;
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
-/* Efecto hover para que brille al pasar el mouse */
 :host-context([data-theme='dark']) .custom-date-input::-webkit-calendar-picker-indicator:hover {
     opacity: 1;
     transform: scale(1.1);
 }
-/* Arreglo global para Títulos y Toast en Modo Oscuro */
+
 h5.fw-bold, h6.fw-bold {
     color: var(--text-main) !important;
 }
 
 .custom-toast h6 {
     color: var(--text-main) !important;
+}
+
+/* 🔥 BOTONES PDF Y EXCEL MODO OSCURO 🔥 */
+:host-context([data-theme='dark']) .btn-pdf {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border-color: rgba(239, 68, 68, 0.3);
+}
+:host-context([data-theme='dark']) .btn-pdf:hover {
+    background-color: #ef4444;
+    color: #ffffff;
+}
+
+:host-context([data-theme='dark']) .btn-excel {
+    background-color: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border-color: rgba(16, 185, 129, 0.3);
+}
+:host-context([data-theme='dark']) .btn-excel:hover {
+    background-color: #10b981;
+    color: #ffffff;
 }

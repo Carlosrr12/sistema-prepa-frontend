@@ -4,9 +4,16 @@
     <div class="footer-left">
       <div class="system-badge">
         <i class="fa-solid fa-shield-check text-primary"></i>
-        <span class="system-name">Portal de Gestión Financiera</span>
+        
+        <!-- 🔥 TEXTO DINÁMICO: Admin ve una cosa, Alumno otra -->
+        <span class="system-name">
+          {{ rolActual === 'ALUMNO' ? 'Portal Estudiantil' : 'Portal de Gestión Financiera' }}
+        </span>
         <span class="separator">|</span>
-        <span class="institution-unit">Control Escolar</span>
+        <span class="institution-unit">
+          {{ rolActual === 'ALUMNO' ? 'Servicios y Pagos' : 'Control Escolar' }}
+        </span>
+        
       </div>
     </div>
 
@@ -15,6 +22,7 @@
         <span class="pulse-dot"></span>
         <span class="status-text">Sistemas en línea</span>
       </div>
+      <!-- En móvil, esto bajará para verse centrado perfecto -->
       <span class="version-tag">v2.0.1</span>
     </div>
 

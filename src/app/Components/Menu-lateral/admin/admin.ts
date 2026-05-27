@@ -8,26 +8,34 @@ import { FooterComponent } from "../../footer/footer";
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [RouterModule, CommonModule, FooterComponent, HeaderComponent], 
+  imports: [RouterModule, CommonModule, FooterComponent, HeaderComponent],
   templateUrl: './admin.html',
   styleUrls: ['./admin.css']
 })
 export class AdminComponent implements OnInit {
-  private authService = inject(AuthService);
-  
-  rol: string = ''; 
-  isCollapsed: boolean = true; 
 
-  ngOnInit() {
-    // Aseguramos que el rol esté en mayúsculas para que el @if funcione sin fallos
+  private authService = inject(AuthService);
+
+  rol: string = '';
+  isCollapsed: boolean = false;
+
+  ngOnInit(): void {
     this.rol = (this.authService.obtenerRol() || '').toUpperCase();
   }
 
-  esPersonal() {
-    return ['SISTEMAS', 'ADMIN', 'LECTURA'].includes(this.rol);
+  esPersonal(): boolean {
+    return ['SISTEMAS','ADMIN','LECTURA'].includes(this.rol);
   }
 
-  toggleSidebar() {
+  toggleSidebar(): void {
     this.isCollapsed = !this.isCollapsed;
   }
+
+  // 🔥 NUEVA FUNCIÓN: Cierra el menú solo si estamos en tamaño celular (768px o menos)
+  cerrarMenuMovil(): void {
+    if (window.innerWidth <= 768) {
+      this.isCollapsed = true;
+    }
+  }
+
 }

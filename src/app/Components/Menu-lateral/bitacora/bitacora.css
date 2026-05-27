@@ -38,7 +38,7 @@
     padding: 8px 16px;
     border-radius: 8px; font-weight: 700; font-size: 0.9rem; cursor: pointer; 
     color: var(--text-main);
-    display: flex; align-items: center; gap: 8px; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s;
 }
 .btn-refresh:hover { 
     background: var(--bg-app); 
@@ -47,10 +47,11 @@
     transform: translateY(-2px);
 }
 
+/* BOTÓN DE RESPALDO (AZUL, PLANO Y SIN BRILLO) */
 .btn-respaldo {
-    background: #1e293b; 
-    color: white; 
-    border: none; 
+    background-color: #2563eb !important; 
+    color: white !important; 
+    border: none !important; 
     padding: 8px 16px;
     border-radius: 8px; 
     font-weight: 700; 
@@ -58,19 +59,23 @@
     cursor: pointer; 
     display: flex; 
     align-items: center; 
+    justify-content: center;
     gap: 8px; 
-    transition: all 0.2s;
+    box-shadow: none !important;
+    transition: background-color 0.2s ease !important;
 }
 .btn-respaldo:hover:not(:disabled) { 
-    transform: translateY(-2px); 
-    box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+    background-color: #1d4ed8 !important;
+    transform: none !important; 
+    box-shadow: none !important;
 }
+
 /* --- ESTADO DESHABILITADO (Mientras carga) --- */
 .btn-refresh:disabled,
 .btn-respaldo:disabled {
     opacity: 0.6;
     cursor: not-allowed;
-    transform: none !important; /* Evita que el botón brinque si intentan darle hover */
+    transform: none !important; 
     box-shadow: none !important;
 }
 
@@ -80,19 +85,16 @@
     border-radius: 12px; 
     border: 1px solid var(--border-color);
     box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); 
-    overflow: hidden;
+    overflow: hidden; 
 }
 
-/* 🔥 RESPONSIVIDAD Y SCROLLBAR ELEGANTE 🔥 */
+/* SE ELIMINÓ EL SCROLL INTERNO VERTICAL */
 .table-responsive { 
-    max-height: 600px; 
     overflow-x: auto; 
-    overflow-y: auto; 
 }
 
-/* Estilizamos la barra para que no se vea fea ni gruesa */
+/* Estilizamos la barra horizontal para que se vea integrada si llega a aparecer */
 .table-responsive::-webkit-scrollbar {
-    width: 8px; /* Más delgada */
     height: 8px;
 }
 .table-responsive::-webkit-scrollbar-track {
@@ -100,12 +102,11 @@
 }
 .table-responsive::-webkit-scrollbar-thumb {
     background: #cbd5e1; 
-    border-radius: 10px; /* Redondita */
+    border-radius: 10px; 
 }
 .table-responsive::-webkit-scrollbar-thumb:hover {
     background: #94a3b8; 
 }
-
 
 .modern-table {
     width: 100%; 
@@ -122,7 +123,7 @@
     z-index: 5; 
     background: var(--bg-card); 
     color: var(--text-muted); 
-    padding: 12px 15px;
+    padding: 14px 15px;
     font-size: 0.8rem; 
     font-weight: 700; 
     text-transform: uppercase;
@@ -134,13 +135,19 @@
     border-bottom: 1px solid var(--border-color); 
     color: var(--text-main); 
     font-size: 0.9rem; 
+    transition: background-color 0.2s ease;
+}
+
+/* Quitar el borde de la última fila */
+.modern-table tr:last-child td {
+    border-bottom: none;
 }
 
 .modern-table tbody tr:hover td { 
     background: var(--bg-app); 
 }
 
-/* Distribución de columnas */
+/* Distribución de columnas (PC) */
 .modern-table th:nth-child(1), .modern-table td:nth-child(1) { width: 140px; }
 .modern-table th:nth-child(2), .modern-table td:nth-child(2) { width: 180px; }
 .modern-table th:nth-child(3), .modern-table td:nth-child(3) { width: 220px; }
@@ -159,10 +166,11 @@
     border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
     font-size: 0.75rem; font-weight: 800; color: #3b82f6;
+    min-width: 28px; /* Previene que el círculo se aplaste en celulares */
 }
 .user-name { font-weight: 600; color: var(--text-main); }
 
-/* --- BADGES DE ACCIONES (Auto-ajustables) --- */
+/* --- BADGES DE ACCIONES --- */
 .badge-accion {
     padding: 5px 10px; 
     border-radius: 6px; 
@@ -176,31 +184,28 @@
     border: 1px solid var(--border-color);
 }
 
-/* 🔥 MAPEO DINÁMICO DE COLORES PARA LAS ETIQUETAS 🔥 */
-/* Verde: Altas, pagos, ingresos */
+/* MAPEO DINÁMICO DE COLORES */
 .insertar, .nuevo_alumno, .nuevo_grupo, .registro_usuario, .registro_personal, .cobro_realizado, .pago { 
     background: rgba(22, 101, 52, 0.1) !important; color: #16a34a !important; border: 1px solid rgba(22, 101, 52, 0.2) !important;
 }
 
-/* Amarillo/Naranja: Ediciones, advertencias */
 .editar, .editar_alumno, .editar_grupo, .liberar_matricula, .promocion_selectiva, .modificacion { 
     background: rgba(217, 119, 6, 0.1) !important; color: #d97706 !important; border: 1px solid rgba(217, 119, 6, 0.2) !important;
 }
 
-/* Rojo: Eliminaciones, reversos */
 .eliminar, .eliminar_alumno, .eliminar_usuario, .eliminar_recibo, .revertir_pago, .borrado { 
     background: rgba(220, 38, 38, 0.1) !important; color: #dc2626 !important; border: 1px solid rgba(220, 38, 38, 0.2) !important;
 }
 
-/* Azul/Morado: Accesos, reportes, respaldos (Las que te salían grises) */
 .login, .respaldo_bd, .descarga_ingresos, .descarga_corte_caja, .descarga_al_corriente, .descarga_deudores, .descarga { 
     background: rgba(59, 130, 246, 0.1) !important; color: #3b82f6 !important; border: 1px solid rgba(59, 130, 246, 0.2) !important;
 }
 
 /* ESTADO VACÍO */
-.no-data { text-align: center; padding: 60px !important; border-bottom: none; }
+.no-data { text-align: center; padding: 60px !important; border-bottom: none !important; }
 .empty-state { display: flex; flex-direction: column; align-items: center; }
 .empty-state i { font-size: 2.5rem; color: var(--border-color); margin-bottom: 15px; }
+
 
 /* =========================================
    📱 RESPONSIVO (Móvil y Tablets)
@@ -208,38 +213,103 @@
 @media screen and (max-width: 900px) {
     .bitacora-container { padding: 15px; }
     .page-header { flex-direction: column; align-items: flex-start; gap: 15px; }
-    .header-actions { width: 100%; flex-direction: column; }
-    .btn-refresh, .btn-respaldo { width: 100%; justify-content: center; padding: 12px; }
-    .modern-table { min-width: 1000px; }
+    
+    /* 🔥 ARREGLO DE BOTONES PARA CELULARES 🔥 */
+    .header-actions { 
+        width: 100%; 
+        flex-direction: row; /* Los pone uno al lado del otro */
+        flex-wrap: wrap; /* Si no caben, bajan de renglón de forma limpia */
+        gap: 10px; 
+    }
+    .btn-refresh, .btn-respaldo { 
+        width: max-content !important; /* Evita que abarquen el 100% de la pantalla */
+        padding: 8px 16px !important; 
+        font-size: 0.85rem !important; 
+    }
+    
+    .modern-table { min-width: 100%; } 
     .header-info h1 { font-size: 1.4rem; }
+
+    /* OCULTAR MÓDULO (4) Y DETALLE (5) EN RESPONSIVO */
+    .modern-table th:nth-child(4), .modern-table td:nth-child(4),
+    .modern-table th:nth-child(5), .modern-table td:nth-child(5) {
+        display: none !important;
+    }
+
+    /* 🔥 AJUSTES EXCLUSIVOS PARA COMPRIMIR COLUMNAS EN CELULARES 🔥 */
+    
+    /* 1. Fechas y Horas */
+    .modern-table th:nth-child(1), .modern-table td:nth-child(1) { 
+        width: 28%; 
+        padding: 10px 5px; 
+        font-size: 0.75rem; 
+    }
+    
+    /* 2. Nombres de Usuario */
+    .modern-table th:nth-child(2), .modern-table td:nth-child(2) { 
+        width: 42%; 
+        padding: 10px 5px; 
+        font-size: 0.8rem; 
+    }
+    
+    /* 3. Acción (Badges) */
+    .modern-table th:nth-child(3), .modern-table td:nth-child(3) { 
+        width: 30%; 
+        padding: 10px 5px; 
+        text-align: center; 
+    }
+
+    /* 🔥 TRUNCAR EL NOMBRE Y LA ACCIÓN INTELIGENTEMENTE 🔥 */
+    .user-name {
+        max-width: 80px; 
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+    .badge-accion { 
+        max-width: 75px; /* Limita el ancho del badge para abreviarlo */
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: 4px 6px; 
+        font-size: 0.6rem; 
+        letter-spacing: 0; 
+    }
+
+    /* Reducir el circulito de iniciales para ganar más espacio */
+    .user-initials {
+        width: 24px; height: 24px; min-width: 24px; font-size: 0.65rem;
+    }
+    .user-cell { gap: 6px; }
 }
+
 
 /* ========================================================
    🌙 MODO OSCURO (INYECCIÓN SEGURA PARA ANGULAR)
 ======================================================== */
+:host-context([data-theme='dark']) .modern-table tbody tr:hover td { 
+    background-color: rgba(37, 99, 235, 0.08) !important; 
+}
 
-/* 🔥 BOTÓN DE RESPALDO CORREGIDO PARA MODO OSCURO 🔥 */
 :host-context([data-theme='dark']) .btn-respaldo { 
-    background: rgba(59, 130, 246, 0.15); 
-    border: 1px solid rgba(59, 130, 246, 0.3); 
-    color: #60a5fa; 
+    background-color: #2563eb !important; 
+    border: none !important; 
+    color: #ffffff !important; 
+    box-shadow: none !important;
 }
 :host-context([data-theme='dark']) .btn-respaldo:hover:not(:disabled) { 
-    background: rgba(59, 130, 246, 0.25); 
-    color: #93c5fd;
-    border-color: rgba(59, 130, 246, 0.5);
-    box-shadow: none; 
+    background-color: #1d4ed8 !important; 
+    box-shadow: none !important; 
+    transform: none !important; 
 }
 
-/* Estilización del scrollbar para Modo Oscuro */
-:host-context([data-theme='dark']) .table-responsive::-webkit-scrollbar-thumb {
-    background: #334155; 
-}
-:host-context([data-theme='dark']) .table-responsive::-webkit-scrollbar-thumb:hover {
-    background: #475569; 
-}
+:host-context([data-theme='dark']) .table-responsive::-webkit-scrollbar-track { background: var(--bg-card); }
+:host-context([data-theme='dark']) .table-responsive::-webkit-scrollbar-thumb { background: #334155; }
+:host-context([data-theme='dark']) .table-responsive::-webkit-scrollbar-thumb:hover { background: #475569; }
 
-/* 🔥 HACK PARA LAS ETIQUETAS EN MODO OSCURO 🔥 */
 :host-context([data-theme='dark']) .insertar, 
 :host-context([data-theme='dark']) .nuevo_alumno, 
 :host-context([data-theme='dark']) .nuevo_grupo, 

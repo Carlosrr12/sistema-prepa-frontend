@@ -1,4 +1,5 @@
-/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
 /* --- VARIABLES POR DEFECTO (MODO CLARO) --- */
 :root {
   --bg-app: #f1f5f9;         /* Fondo de la página */
@@ -19,9 +20,16 @@
   --input-bg: #0f172a;       /* Buscador oscuro */
 }
 
-/* Aplica esto globalmente para que el fondo cambie solo */
+/* 1. FUENTE BASE: La heredan todos los contenedores de forma natural sin romper íconos */
 body {
   background-color: var(--bg-app);
   color: var(--text-main);
   transition: background-color 0.3s ease;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* 2. 🔥 CIRUGÍA DE PRECISIÓN: Forzamos la fuente moderna SOLO en los textos que causaban la "Negrita Falsa". 
+      Como aquí no incluimos "i", "svg" ni "div", los íconos de FontAwesome y SweetAlert2 quedan a salvo. 🔥 */
+h1, h2, h3, h4, h5, h6, p, a, button, input, select, textarea, label {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
 }

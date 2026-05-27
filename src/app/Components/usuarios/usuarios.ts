@@ -27,6 +27,13 @@ export class UsuariosComponent implements OnInit {
   dropdownRolAbierto: boolean = false;
   verPassword: boolean = false;
 
+  // 🔥 VARIABLES PARA EDICIÓN
+  modoEdicion: boolean = false;
+  idUsuarioEdicion: number | null = null;
+
+  // 🔥 VARIABLE PARA EL MENÚ DE 3 PUNTITOS
+  menuAbiertoId: number | null = null;
+
   puestosList = ['Director', 'Control Escolar A', 'Control Escolar B', 'Prefectura', 'Soporte Tecnico'];
   rolesList = ['SISTEMAS', 'ADMIN', 'LECTURA'];
 
@@ -35,10 +42,19 @@ export class UsuariosComponent implements OnInit {
   colorRolMap: { [key: string]: string } = {
     'SISTEMAS': 'bg-dark', 'ADMIN': 'bg-blue', 'LECTURA': 'bg-purple'
   };
+  passInput: any;
 
   private getHeaders() {
     const token = this.auth.obtenerToken();
     return new HttpHeaders({ 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' });
+  }
+
+  private getSwalConfig() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark' || document.body.getAttribute('data-theme') === 'dark';
+    return {
+      background: isDark ? '#1e293b' : '#ffffff',
+      color: isDark ? '#e2e8f0' : '#475569',
+    };
   }
 
   ngOnInit() {
@@ -53,12 +69,10 @@ export class UsuariosComponent implements OnInit {
     });
   }
 
-  // 🔥 VALIDACIÓN DE NOMBRE: Bloquea números y manda alerta
   validarNombre(event: any) {
     const input = event.target as HTMLInputElement;
     const valorOriginal = input.value;
     
-    // Si el usuario intentó meter un número
     if (/[0-9]/.test(valorOriginal)) {
       Swal.fire({
         toast: true,
@@ -67,28 +81,29 @@ export class UsuariosComponent implements OnInit {
         title: 'Solo se permiten letras en el nombre',
         showConfirmButton: false,
         timer: 2500,
-        timerProgressBar: true
+        timerProgressBar: true,
+        ...this.getSwalConfig()
       });
     }
 
-    // Limpiamos el valor para dejar solo letras y espacios
     const valorLimpio = valorOriginal.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ ]/g, '');
     input.value = valorLimpio;
     this.nuevoUsuario.nombre = valorLimpio;
   }
 
-  // 🔥 VALIDACIÓN DE CONTRASEÑA: Ahora incluye Números
   esPasswordValido(): boolean {
     const p = this.nuevoUsuario.password;
     const tieneMayuscula = /[A-Z]/.test(p);
     const tieneMinuscula = /[a-z]/.test(p);
-    const tieneNumero = /\d/.test(p); // Verifica si hay al menos un número
+    const tieneNumero = /\d/.test(p); 
     const largoSuficiente = p.length >= 6;
 
     return largoSuficiente && tieneMayuscula && tieneMinuscula && tieneNumero;
   }
 
   abrirModal() {
+    this.modoEdicion = false;
+    this.idUsuarioEdicion = null;
     this.nuevoUsuario = { nombre: '', correo: '', password: '', rol: 'ADMIN', puesto: 'Control Escolar A' };
     this.dropdownAbierto = false;
     this.dropdownRolAbierto = false;
@@ -97,8 +112,32 @@ export class UsuariosComponent implements OnInit {
     setTimeout(() => document.getElementById('inputNombre')?.focus(), 100);
   }
 
+  editarUsuario(user: any) {
+    this.modoEdicion = true;
+    this.idUsuarioEdicion = user.id_usuario;
+    this.nuevoUsuario = { 
+      nombre: user.nombre, 
+      correo: user.correo, 
+      password: '', 
+      rol: user.rol, 
+      puesto: user.puesto 
+    };
+    this.dropdownAbierto = false;
+    this.dropdownRolAbierto = false;
+    this.mostrarModal = true;
+  }
+
   toggleDropdown() { this.dropdownAbierto = !this.dropdownAbierto; this.dropdownRolAbierto = false; }
   toggleDropdownRol() { this.dropdownRolAbierto = !this.dropdownRolAbierto; this.dropdownAbierto = false; }
+
+  toggleMenu(id: number, event: Event) {
+    event.stopPropagation();
+    if (this.menuAbiertoId === id) {
+      this.menuAbiertoId = null;
+    } else {
+      this.menuAbiertoId = id;
+    }
+  }
 
   seleccionarPuesto(puesto: string) {
     this.nuevoUsuario.puesto = puesto;
@@ -110,24 +149,83 @@ export class UsuariosComponent implements OnInit {
 
   seleccionarRol(rol: string) { this.nuevoUsuario.rol = rol; this.dropdownRolAbierto = false; }
 
-  registrar() {
-    if (!this.nuevoUsuario.nombre || !this.nuevoUsuario.correo || !this.esPasswordValido()) {
-      Swal.fire('Atención', 'Revisa que el nombre sea válido y la contraseña cumpla los requisitos.', 'info');
+  guardarUsuario() {
+    if (!this.nuevoUsuario.nombre || this.nuevoUsuario.nombre.trim() === '') {
+      Swal.fire({ title: 'Falta el Nombre', text: 'Por favor, ingresa el nombre.', icon: 'info', confirmButtonColor: '#2563eb', ...this.getSwalConfig() });
       return;
     }
+
+    if (!this.nuevoUsuario.correo || this.nuevoUsuario.correo.trim() === '') {
+      Swal.fire({ title: 'Falta el Correo', text: 'Por favor, ingresa el correo.', icon: 'info', confirmButtonColor: '#2563eb', ...this.getSwalConfig() });
+      return;
+    }
+
+    if (!this.modoEdicion && !this.esPasswordValido()) {
+      Swal.fire({ title: 'Contraseña Inválida', text: 'Min. 6 caracteres, mayúscula, minúscula y número.', icon: 'warning', confirmButtonColor: '#2563eb', ...this.getSwalConfig() });
+      return;
+    }
+
     this.cargando = true;
-    this.http.post(this.apiUrl, {
-      nombre: this.nuevoUsuario.nombre,
-      correo: this.nuevoUsuario.correo,
-      contraseña: this.nuevoUsuario.password, 
-      rol: this.nuevoUsuario.rol,
-      puesto: this.nuevoUsuario.puesto
-    }, { headers: this.getHeaders() }).subscribe({
-      next: () => {
-        Swal.fire('¡Éxito!', 'Usuario registrado.', 'success');
-        this.cargarUsuarios(); this.mostrarModal = false; this.cargando = false;
-      },
-      error: (err) => { this.cargando = false; Swal.fire('Error', 'No se pudo completar el registro.', 'error'); }
+
+    if (this.modoEdicion) {
+      this.http.put(`${this.apiUrl}/${this.idUsuarioEdicion}`, {
+        nombre: this.nuevoUsuario.nombre,
+        correo: this.nuevoUsuario.correo,
+        rol: this.nuevoUsuario.rol,
+        puesto: this.nuevoUsuario.puesto
+      }, { headers: this.getHeaders() }).subscribe({
+        next: () => {
+          Swal.fire({ title: 'Actualizado', text: 'Información guardada.', icon: 'success', confirmButtonColor: '#22c55e', ...this.getSwalConfig() });
+          this.cargarUsuarios(); this.mostrarModal = false; this.cargando = false;
+        },
+        error: () => { this.cargando = false; Swal.fire({ title: 'Error', text: 'No se pudo actualizar.', icon: 'error', confirmButtonColor: '#ef4444', ...this.getSwalConfig() }); }
+      });
+    } else {
+      this.http.post(this.apiUrl, {
+        nombre: this.nuevoUsuario.nombre,
+        correo: this.nuevoUsuario.correo,
+        contraseña: this.nuevoUsuario.password, 
+        rol: this.nuevoUsuario.rol,
+        puesto: this.nuevoUsuario.puesto
+      }, { headers: this.getHeaders() }).subscribe({
+        next: () => {
+          Swal.fire({ title: '¡Éxito!', text: 'Usuario registrado.', icon: 'success', confirmButtonColor: '#22c55e', ...this.getSwalConfig() });
+          this.cargarUsuarios(); this.mostrarModal = false; this.cargando = false;
+        },
+        error: () => { this.cargando = false; Swal.fire({ title: 'Error', text: 'No se pudo registrar.', icon: 'error', confirmButtonColor: '#ef4444', ...this.getSwalConfig() }); }
+      });
+    }
+  }
+
+  // 🔥 CAMBIAR ESTADO (ACTIVO/BAJA) CORREGIDO 🔥
+  cambiarEstado(user: any) {
+    const nuevoEstado = (user.estado === 'BAJA') ? 'ACTIVO' : 'BAJA';
+    const msj = nuevoEstado === 'BAJA' ? '¿Dar de baja a este usuario?' : '¿Reactivar a este usuario?';
+
+    Swal.fire({
+      title: msj,
+      text: nuevoEstado === 'BAJA' ? 'No podrá iniciar sesión en el sistema.' : 'Podrá volver a iniciar sesión.',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, continuar',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#3b82f6',
+      cancelButtonColor: '#64748b',
+      ...this.getSwalConfig()
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.http.put(`${this.apiUrl}/${user.id_usuario}/estado`, { estado: nuevoEstado }, { headers: this.getHeaders() }).subscribe({
+          next: () => {
+            // 🔥 AQUÍ ESTÁ EL ARREGLO: Solo cambiamos el estado visualmente
+            user.estado = nuevoEstado;
+            
+            Swal.fire({ title: 'Actualizado', text: `El usuario ahora está en ${nuevoEstado}.`, icon: 'success', confirmButtonColor: '#22c55e', ...this.getSwalConfig() });
+            
+            // 🚫 Eliminamos el 'this.cargarUsuarios()' de aquí para evitar que traiga los datos viejos antes de que la BD termine de guardar.
+          },
+          error: () => Swal.fire({ title: 'Error', text: 'No se pudo cambiar el estado.', icon: 'error', confirmButtonColor: '#ef4444', ...this.getSwalConfig() })
+        });
+      }
     });
   }
 
@@ -138,18 +236,22 @@ export class UsuariosComponent implements OnInit {
       inputLabel: 'Min. 6 caracteres, Mayús., Minús. y Núm.',
       showCancelButton: true,
       confirmButtonText: 'Actualizar',
-      allowOutsideClick: false
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#d97706',
+      cancelButtonColor: '#64748b',
+      allowOutsideClick: false,
+      ...this.getSwalConfig()
     }).then((result) => {
       if (result.isConfirmed && result.value) {
         const p = result.value;
         const valido = p.length >= 6 && /[A-Z]/.test(p) && /[a-z]/.test(p) && /\d/.test(p);
         if (!valido) {
-          Swal.fire('Error', 'La clave no cumple con los requisitos de seguridad.', 'error');
+          Swal.fire({ title: 'Error', text: 'La clave no cumple con los requisitos.', icon: 'error', confirmButtonColor: '#ef4444', ...this.getSwalConfig() });
           return;
         }
         this.http.put(`${this.apiUrl}/${user.id_usuario}/cambiar-password`, { nueva_password: p }, { headers: this.getHeaders() }).subscribe({
-          next: () => Swal.fire('¡Listo!', 'Contraseña actualizada.', 'success'),
-          error: () => Swal.fire('Error', 'Ocurrió un problema.', 'error')
+          next: () => Swal.fire({ title: '¡Listo!', text: 'Contraseña actualizada.', icon: 'success', confirmButtonColor: '#22c55e', ...this.getSwalConfig() }),
+          error: () => Swal.fire({ title: 'Error', text: 'Ocurrió un problema.', icon: 'error', confirmButtonColor: '#ef4444', ...this.getSwalConfig() })
         });
       }
     });
@@ -157,84 +259,26 @@ export class UsuariosComponent implements OnInit {
 
   eliminarPersonal(id: number) {
     Swal.fire({
-      title: '¿Eliminar?',
+      title: '¿Eliminar físicamente?',
+      text: 'Bórralo solo si fue un error de registro. Se prefiere usar "Dar de Baja".',
       icon: 'warning',
       showCancelButton: true,
+      confirmButtonText: 'Sí, eliminar de la BD',
+      cancelButtonText: 'Cancelar',
       confirmButtonColor: '#ef4444',
-      allowOutsideClick: false
+      cancelButtonColor: '#64748b',
+      allowOutsideClick: false,
+      ...this.getSwalConfig()
     }).then((result) => {
       if (result.isConfirmed) {
         this.http.delete(`${this.apiUrl}/${id}`, { headers: this.getHeaders() }).subscribe({
-          next: () => { Swal.fire('Eliminado', 'Usuario borrado.', 'success'); this.cargarUsuarios(); },
-          error: () => Swal.fire('Error', 'No se pudo eliminar.', 'error')
+          next: () => { 
+            Swal.fire({ title: 'Eliminado', text: 'Usuario borrado.', icon: 'success', confirmButtonColor: '#22c55e', ...this.getSwalConfig() }); 
+            this.cargarUsuarios(); 
+          },
+          error: () => Swal.fire({ title: 'Error', text: 'No se pudo eliminar.', icon: 'error', confirmButtonColor: '#ef4444', ...this.getSwalConfig() })
         });
       }
     });
   }
 }
-/* import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
-
-@Component({
-  selector: 'app-usuarios',
-  standalone: true,
-  imports: [CommonModule, FormsModule], // Importaciones vitales
-  templateUrl: './usuarios.html',
-  styleUrls: ['./usuarios.css']
-})
-export class UsuariosComponent {
-  
-  // Inyectamos HttpClient para poder hablar con Flask
-  private http = inject(HttpClient);
-  
-  // Datos del formulario
-  nuevoUsuario = {
-    nombre: '',
-    correo: '',
-    password: '',
-    rol: 'ADMIN', // Por defecto creamos Admins aquí
-    puesto: ''    // El nuevo campo
-  };
-
-  // Variables para feedback visual
-  mensaje: string = '';
-  error: string = '';
-  cargando: boolean = false;
-
-  registrar() {
-    // Limpiamos mensajes previos
-    this.mensaje = '';
-    this.error = '';
-    this.cargando = true;
-
-    // Enviamos los datos a Flask
-    this.http.post('http://localhost:5000/usuarios', this.nuevoUsuario)
-      .subscribe({
-        next: (res: any) => {
-          this.mensaje = `¡Éxito! Usuario ${res.usuario} registrado.`;
-          this.cargando = false;
-          
-          // Limpiamos el formulario
-          this.limpiarFormulario();
-        },
-        error: (err) => {
-          console.error(err);
-          // Mostramos el error que venga de Flask o uno genérico
-          this.error = err.error.error || 'Ocurrió un error al registrar.';
-          this.cargando = false;
-        }
-      });
-  }
-
-  limpiarFormulario() {
-    this.nuevoUsuario = {
-      nombre: '',
-      correo: '',
-      password: '',
-      rol: 'ADMIN',
-      puesto: ''
-    };
-  }
-} */

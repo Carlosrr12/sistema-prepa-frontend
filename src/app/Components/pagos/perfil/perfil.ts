@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
+import { AuthService } from '../../../core/services/auth.service'; // 🔥 IMPORTACIÓN AÑADIDA
 
 @Component({
   selector: 'app-perfil',
@@ -13,12 +14,13 @@ import { environment } from '../../../../environments/environment';
 })
 export class PerfilComponent implements OnInit {
   private http = inject(HttpClient);
+  private authService = inject(AuthService); // 🔥 INYECCIÓN AÑADIDA
 
   // Variables de Usuario
   nombreUsuario: string = ''; 
   correoUsuario: string = '';
   correoOriginal: string = ''; 
-  puestoUsuario: string = 'Administrativo'; // Valor por defecto visual
+  puestoUsuario: string = 'Administrativo';
   rolUsuario: string = ''; 
   iniciales: string = '';
   verPassActual: boolean = false;
@@ -33,30 +35,22 @@ export class PerfilComponent implements OnInit {
   cargandoPass: boolean = false;
 
   ngOnInit() {
-    // 1. Recuperamos los datos del almacenamiento local
+    // Recuperamos los datos del almacenamiento local (ahora sí llegarán llenos)
     const nombre = localStorage.getItem('usuario_nombre');
     const correo = localStorage.getItem('usuario_correo');
     
-    /** * 🔍 CORRECCIÓN DEL ROL: 
-     * Buscamos bajo diferentes nombres por si acaso, 
-     * y forzamos a que si existe se vea en Mayúsculas.
-     */
     const rol = localStorage.getItem('usuario_rol') || 
                 localStorage.getItem('rol') || 
                 localStorage.getItem('tipo_usuario');
     
-    // 2. Asignamos valores a las variables de la interfaz
     if (nombre) this.nombreUsuario = nombre;
     if (correo) {
       this.correoUsuario = correo;
       this.correoOriginal = correo;
     }
     
-    // Si el rol existe lo asignamos, si no, lo dejamos como 'SISTEMAS' 
-    // para que no te aparezca 'USUARIO' erróneamente.
     this.rolUsuario = rol ? rol.toUpperCase() : 'SISTEMAS';
 
-    // 🔥 LÓGICA DINÁMICA: Si es ALUMNO, cambiamos el puesto automáticamente
     if (this.rolUsuario === 'ALUMNO') {
       this.puestoUsuario = 'Alumno';
     } else {
@@ -66,29 +60,24 @@ export class PerfilComponent implements OnInit {
     this.actualizarIniciales();
   }
 
-  // ✅ Genera las iniciales para el avatar circular (A prueba de errores y espacios dobles)
   actualizarIniciales() {
     if (this.nombreUsuario) {
-      // 🔥 EL TRUCO ESTÁ AQUÍ: filter(Boolean) elimina todos los espacios en blanco "fantasmas"
       const nombres = this.nombreUsuario.trim().split(' ').filter(Boolean);
       
       if (nombres.length > 1) {
-        // Tomamos la primera letra del primer nombre y la primera del segundo
         const letra1 = nombres[0][0] || '';
         const letra2 = nombres[1][0] || '';
         this.iniciales = (letra1 + letra2).toUpperCase();
       } else if (nombres.length === 1 && nombres[0]) {
-        // Si solo tiene un nombre, tomamos las dos primeras letras de ese nombre
         this.iniciales = nombres[0].substring(0, 2).toUpperCase();
       } else {
-        this.iniciales = 'U'; // Por si acaso todo falla
+        this.iniciales = 'U'; 
       }
     } else {
-      this.iniciales = 'U'; // Inicial por defecto (Usuario)
+      this.iniciales = 'U'; 
     }
   }
 
-  // ✅ Guarda Nombre y Correo
   guardarInfoPersonal() {
     if (!this.nombreUsuario || !this.correoUsuario) {
       alert('⚠️ Nombre y correo son obligatorios.');
@@ -106,12 +95,15 @@ export class PerfilComponent implements OnInit {
       next: (res: any) => {
         this.cargandoInfo = false;
         if (res.status === 'success') {
-           // Actualizamos almacenamiento local para que el Header también cambie
-           localStorage.setItem('usuario_nombre', this.nombreUsuario);
+           
+           // 🔥 MAGIA AQUÍ: Actualizamos globalmente el nombre (Header se entera instantáneamente)
+           this.authService.actualizarNombreGlobal(this.nombreUsuario);
+           
+           // El correo sí lo guardamos de forma tradicional porque no se muestra en el Header
            localStorage.setItem('usuario_correo', this.correoUsuario);
            
            this.correoOriginal = this.correoUsuario;
-           this.actualizarIniciales(); // Recalcula las iniciales si el usuario cambió su nombre
+           this.actualizarIniciales();
            alert('✅ Información personal actualizada correctamente.');
         }
       },
@@ -123,7 +115,6 @@ export class PerfilComponent implements OnInit {
     });
   }
 
-  // ✅ Actualiza la contraseña
   actualizarPassword() {
     if (!this.passActual || !this.passNueva) {
       alert('⚠️ Debes llenar ambos campos de contraseña.');

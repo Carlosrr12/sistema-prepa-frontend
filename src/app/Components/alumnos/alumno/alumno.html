@@ -1,19 +1,482 @@
-<div class="page-wrapper" (click)="cerrarDropdowns($event)">
+<div class="page-wrapper" (click)="cerrarTodosDropdowns()">
   
   <div class="page-header">
     <div class="header-titles">
-      <h1>Directorio de Alumnos</h1>
+      <h1>Lista de Alumnos</h1>
+      <p>Gestión de inscripciones y trayectoria académica</p>
+      
+      @if (alumnosFiltrados.length > 0 || textoBusqueda || filtroGeneracion != 0) {
+        <div class="student-count-badge">
+          <i class="fa-solid fa-users"></i> Cantidad de alumnos: <strong>{{ alumnosFiltrados.length }}</strong>
+        </div>
+      }
+    </div>
+    <div class="header-actions">
+      @if (filtroGeneracion != 0 || textoBusqueda) {
+        @if (hayAlumnosSeleccionados) {
+          <div class="promo-tool-box">
+            <span class="promo-txt">MOVER A:</span>
+            
+            <div class="custom-dropdown dropdown-align-right" style="min-width: 145px;" (click)="$event.stopPropagation()">
+              <div class="dropdown-trigger" style="height: 38px; padding: 0 12px; font-weight: normal;" [class.open]="dropdownPromoverAbierto" (click)="toggleDropdownPromover()">
+                <span style="color: var(--text-main);">
+                  {{ semestreDestino === 7 ? 'EGRESADO' : 'Semestre ' + semestreDestino }}
+                </span>
+                <i class="fa-solid fa-chevron-down icon-chevron"></i>
+              </div>
+              
+              <div class="dropdown-menu-custom" *ngIf="dropdownPromoverAbierto">
+                @for (s of [1,2,3,4,5,6]; track s) {
+                  <div class="dropdown-item-custom" [class.active]="semestreDestino === s" (click)="seleccionarDestinoPromover(s)">
+                    Semestre {{ s }}
+                  </div>
+                }
+                <div class="dropdown-item-custom" [class.active]="semestreDestino === 7" (click)="seleccionarDestinoPromover(7)">
+                  EGRESADO
+                </div>
+              </div>
+            </div>
+ 
+            <button *ngIf="rolActual !== 'LECTURA'" class="btn-promo-execute" (click)="abrirModalPromover()" [disabled]="cargando">
+              <i class="fa-solid fa-person-circle-check"></i> Enviar ({{ totalSeleccionados }})
+            </button>
+          </div>
+        }
+        <button *ngIf="rolActual !== 'LECTURA'" class="btn-inscribir-dinamico shadow-sm" (click)="abrirModalNuevo()">
+          <i class="fa-solid fa-user-plus"></i> Inscribir Alumno
+        </button>
+      }
+    </div>
+  </div>
+ 
+  <div class="table-card">
+    
+    <div class="table-toolbar">
+      <div class="filter-flex-row">
+        
+        <div class="custom-dropdown" (click)="$event.stopPropagation()">
+          <div class="dropdown-trigger" [class.open]="dropdownGenAbierto" (click)="toggleDropdownGen()">
+            <span [style.color]="filtroGeneracion === 0 ? 'var(--text-muted)' : 'var(--text-main)'">
+              {{ nombreGenSeleccionada }}
+            </span>
+            <i class="fa-solid fa-chevron-down icon-chevron"></i>
+          </div>
+          
+          <div class="dropdown-menu-custom" *ngIf="dropdownGenAbierto">
+            <div class="dropdown-item-custom" [class.active]="filtroGeneracion === 0" (click)="seleccionarGeneracion(0, '-- Selecciona Generación --')">
+              -- Selecciona Generación --
+            </div>
+            @for (gen of listaGeneraciones; track gen.id) { 
+              <div class="dropdown-item-custom" [class.active]="filtroGeneracion === gen.id" (click)="seleccionarGeneracion(gen.id, gen.nombre)">
+                {{ gen.nombre }}
+              </div>
+            }
+          </div>
+        </div>
+ 
+        <div class="custom-dropdown" [class.disabled-dropdown]="filtroGeneracion === 0" (click)="$event.stopPropagation()">
+          <div class="dropdown-trigger" [class.open]="dropdownGrupoAbierto" (click)="filtroGeneracion !== 0 ? toggleDropdownGrupo() : null">
+            <span [style.color]="filtroGrupo === 0 ? 'var(--text-muted)' : 'var(--text-main)'">
+              {{ nombreGrupoSeleccionado }}
+            </span>
+            <i class="fa-solid fa-chevron-down icon-chevron"></i>
+          </div>
+          
+          <div class="dropdown-menu-custom" *ngIf="dropdownGrupoAbierto">
+            <div class="dropdown-item-custom" [class.active]="filtroGrupo === 0" (click)="seleccionarGrupo(0, '-- Todos los Grupos --')">
+              -- Todos los Grupos --
+            </div>
+            @for (g of gruposFiltroMain; track g.id_grupo) { 
+              <div class="dropdown-item-custom" [class.active]="filtroGrupo === g.id_grupo" (click)="seleccionarGrupo(g.id_grupo, 'Grupo ' + g.nombre_grupo)">
+                Grupo {{ g.nombre_grupo }}
+              </div>
+            }
+          </div>
+        </div>
+ 
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" placeholder="Buscar por nombre o matrícula..." [(ngModel)]="textoBusqueda" (ngModelChange)="onBusquedaChange()">
+          @if (textoBusqueda) {
+            <button class="clear-search-btn" (click)="limpiarBusqueda()"><i class="fa-solid fa-xmark"></i></button>
+          }
+        </div>
+ 
+      </div>
+    </div>
+ 
+    @if (filtroGeneracion != 0 || textoBusqueda) {
+      
+      @if (filtroGeneracion != 0) {
+        <div class="tabs-header-row">
+          <div class="tabs-container">
+            @for (sem of semestresVisibles; track sem) {
+              <button class="tab-btn" [class.active]="semestreActivo === sem" (click)="cambiarSemestre(sem)">
+                <i class="fa-solid fa-graduation-cap"></i> {{ sem }}º Semestre
+              </button>
+            }
+          </div>
+          
+          <div class="historico-toggle" title="Mostrar semestres sin alumnos activos">
+            <label class="switch">
+              <input type="checkbox" [(ngModel)]="mostrarHistorico" (change)="alCambiarHistorico()">
+              <span class="slider round"></span>
+            </label>
+            <span class="toggle-label">Ver Historial</span>
+          </div>
+        </div>
+      }
+ 
+      <div class="table-scroll table-responsive" [style.padding-top.px]="textoBusqueda ? 10 : 0">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th style="width: 45px;" class="text-center">
+                <input *ngIf="rolActual !== 'LECTURA'" type="checkbox" class="custom-checkbox" (change)="seleccionarTodos($event)" title="Seleccionar todos">
+              </th>
+              <th>Matrícula</th>
+              <th>Nombre Completo</th> 
+              <th>Grupo</th>
+              <th>Estatus</th>
+              <th class="text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (alumno of alumnosFiltrados; track alumno.matricula) {
+              
+              <tr [class.row-selected]="alumno.seleccionado" 
+                  [class.row-baja]="alumno.estatus === 'BAJA' || alumno.matricula.includes('-BAJA')">
+                
+                <td class="text-center">
+                  <input *ngIf="rolActual !== 'LECTURA'" type="checkbox" [(ngModel)]="alumno.seleccionado" class="custom-checkbox">
+                </td>
+                
+                <td class="font-medium text-blue">{{ alumno.matricula }}</td>
+                
+                <td class="font-medium">
+                  {{ alumno.apellido }} {{ alumno.nombre }}
+                </td> 
+ 
+                <td>
+                  <span class="stat-badge">Grupo {{ alumno.nombre_grupo || 'S/G' }}</span>
+                </td>
+ 
+                <td>
+                  <span class="badge" [class.badge-active]="alumno.estatus === 'ACTIVO'" [class.badge-baja]="alumno.estatus === 'BAJA' || alumno.matricula.includes('-BAJA')" [class.badge-egresado]="alumno.estatus === 'EGRESADO'">
+                    {{ alumno.estatus }}
+                  </span>
+                </td>
+                
+                <td class="actions-col text-center">
+                  <div class="actions-dropdown">
+                    <button class="menu-dots" (click)="toggleActionDropdown($event, alumno.matricula)">
+                      <i class="fa-solid fa-ellipsis-vertical"></i>
+                    </button>
+                  </div>
+                </td>
+ 
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="empty-table"><i class="fa-solid fa-users-slash"></i><p>No se encontraron resultados.</p></td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-dashboard-state">
+        <div class="empty-icon-wrapper"><i class="fa-solid fa-users-viewfinder"></i></div>
+        <h3>Directorio Académico</h3>
+        <p>Selecciona una generación o escribe en el buscador para gestionar alumnos.</p>
+      </div>
+    }
+  </div>
+ 
+  @if (mostrarModal) {
+    <div class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2><i class="fa-solid fa-user-plus"></i> Inscribir Alumno</h2>
+          <button class="custom-close-btn" (click)="cerrarModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        @if (mensajeAlerta) { <div class="alert-box"><span>{{ mensajeAlerta }}</span></div> }
+        
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Matrícula</label>
+            <input type="text" class="form-control" placeholder="Ej. 123456" [ngModel]="nuevoAlumno.matricula" (keydown)="validarNumeros($event)" (ngModelChange)="nuevoAlumno.matricula = formatearNumeros($event)">
+            @if (alertaMatricula) { <span class="error-hint">Solo números</span> }
+          </div>
+          
+          <div style="display: flex; gap: 15px;">
+            <div class="form-group" style="flex: 1;">
+              <label>Nombre(s)</label>
+              <input type="text" class="form-control" placeholder="Ej. Juan" [ngModel]="nuevoAlumno.nombre" (keydown)="validarLetras($event, 'nombre')" (ngModelChange)="nuevoAlumno.nombre = formatearLetras($event)">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>Apellidos</label>
+              <input type="text" class="form-control" placeholder="Ej. Pérez" [ngModel]="nuevoAlumno.apellido" (keydown)="validarLetras($event, 'apellido')" (ngModelChange)="nuevoAlumno.apellido = formatearLetras($event)">
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>Fecha de Nacimiento</label>
+            <input type="date" class="form-control custom-date-input" [(ngModel)]="nuevoAlumno.fecha_nacimiento">
+          </div>
+          
+          <div style="display: flex; gap: 15px;">
+            
+            <div class="form-group" style="flex: 1;">
+              <label>Generación</label>
+              <div class="custom-dropdown form-custom-dropdown" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger dropdown-trigger-input" [class.open]="dropdownGenModalAbierto" (click)="toggleDropdownGenModal()">
+                  <span [style.color]="!nuevoAlumno.id_generacion ? 'var(--text-muted)' : 'var(--text-main)'">
+                    {{ obtenerNombreGenModal() }}
+                  </span>
+                  <i class="fa-solid fa-chevron-down icon-chevron"></i>
+                </div>
+                
+                <div class="dropdown-menu-custom" *ngIf="dropdownGenModalAbierto">
+                  <div class="dropdown-item-custom" [class.active]="!nuevoAlumno.id_generacion" (click)="seleccionarGenModal(null)">
+                    -- Selecciona --
+                  </div>
+                  @for (gen of listaGeneraciones; track gen.id) { 
+                    <div class="dropdown-item-custom" [class.active]="nuevoAlumno.id_generacion === gen.id" (click)="seleccionarGenModal(gen.id)">
+                      {{ gen.nombre }}
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+ 
+            <div class="form-group" style="flex: 1;">
+              <label>Grupo</label>
+              <div class="custom-dropdown form-custom-dropdown" [class.disabled-dropdown]="!nuevoAlumno.id_generacion" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger dropdown-trigger-input" [class.open]="dropdownGrupoModalAbierto" (click)="toggleDropdownGrupoModal()">
+                  <span [style.color]="!nuevoAlumno.id_grupo ? 'var(--text-muted)' : 'var(--text-main)'">
+                    {{ obtenerNombreGrupoModal() }}
+                  </span>
+                  <i class="fa-solid fa-chevron-down icon-chevron"></i>
+                </div>
+                
+                <div class="dropdown-menu-custom" *ngIf="dropdownGrupoModalAbierto">
+                  <div class="dropdown-item-custom" [class.active]="!nuevoAlumno.id_grupo" (click)="seleccionarGrupoModal(null)">
+                    -- Letra --
+                  </div>
+                  @for (grupo of gruposFiltradosModal; track grupo.id_grupo) { 
+                    <div class="dropdown-item-custom" [class.active]="nuevoAlumno.id_grupo === grupo.id_grupo" (click)="seleccionarGrupoModal(grupo.id_grupo)">
+                      Grupo {{ grupo.nombre_grupo }}
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+        
+        <div class="modal-footer footer-alineado-derecha">
+          <button class="btn-secondary" (click)="cerrarModal()">Cancelar</button>
+          <button class="btn-primary" (click)="registrarAlumno()" [disabled]="!formInscripcionValido || cargando">Inscribir</button>
+        </div>
+      </div>
+    </div>
+  }
+ 
+  @if (mostrarModalEditar) {
+    <div class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2><i class="fa-solid fa-pen-to-square"></i> Editar: {{ alumnoAEditar?.apellido }} {{ alumnoAEditar?.nombre }}</h2>
+          <button class="custom-close-btn" (click)="cerrarModalEditar()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div class="modal-body" style="padding-top: 15px;">
+          <div class="form-group"><label>Matrícula</label><input type="text" class="form-control" [(ngModel)]="alumnoAEditar.matricula" disabled></div>
+          <div style="display: flex; gap: 15px;">
+            <div class="form-group" style="flex: 1;"><label>Nombre(s)</label>
+              <input type="text" class="form-control" placeholder="Ej. Juan" [ngModel]="alumnoAEditar.nombre" (keydown)="validarLetras($event, 'nombre')" (ngModelChange)="alumnoAEditar.nombre = formatearLetras($event)">
+            </div>
+            <div class="form-group" style="flex: 1;"><label>Apellidos</label>
+              <input type="text" class="form-control" placeholder="Ej. Pérez" [ngModel]="alumnoAEditar.apellido" (keydown)="validarLetras($event, 'apellido')" (ngModelChange)="alumnoAEditar.apellido = formatearLetras($event)">
+            </div>
+          </div>
+          
+          <div style="display: flex; gap: 15px;">
+            <div class="form-group" style="flex: 1;">
+              <label>Fecha de Nacimiento</label>
+              <input type="date" class="form-control custom-date-input" [(ngModel)]="alumnoAEditar.fecha_nacimiento">
+            </div>
+ 
+            <div class="form-group" style="flex: 1;">
+              <label>Estatus</label>
+              <div class="custom-dropdown form-custom-dropdown" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger dropdown-trigger-input" [class.open]="dropdownEstatusEditAbierto" (click)="toggleDropdownEstatusEdit()">
+                  <span style="color: var(--text-main)">{{ alumnoAEditar.estatus }}</span>
+                  <i class="fa-solid fa-chevron-down icon-chevron"></i>
+                </div>
+                <div class="dropdown-menu-custom" *ngIf="dropdownEstatusEditAbierto">
+                  <div class="dropdown-item-custom" [class.active]="alumnoAEditar.estatus === 'ACTIVO'" (click)="seleccionarEstatusEdit('ACTIVO')">ACTIVO</div>
+                  <div class="dropdown-item-custom" [class.active]="alumnoAEditar.estatus === 'BAJA'" (click)="seleccionarEstatusEdit('BAJA')">BAJA</div>
+                  <div class="dropdown-item-custom" [class.active]="alumnoAEditar.estatus === 'EGRESADO'" (click)="seleccionarEstatusEdit('EGRESADO')">EGRESADO</div>
+                </div>
+              </div>
+            </div>
+          </div>
+ 
+          @if (alumnoAEditar.estatus === 'BAJA') {
+            <div class="form-group baja-date-box">
+              <label class="baja-label">
+                <i class="fa-solid fa-calendar-xmark"></i> Fecha de la Baja
+              </label>
+              <div class="baja-input-container">
+                 <input type="date" class="form-control custom-date-input baja-input" [(ngModel)]="alumnoAEditar.fecha_baja">
+              </div>
+              <p class="baja-hint">
+                *Las mensualidades posteriores a este mes serán eliminadas.
+              </p>
+            </div>
+          }
+ 
+          @if (alumnoAEditar.estatus === 'BAJA' && !alumnoAEditar.matricula.includes('-BAJA')) {
+            <div class="reingreso-card">
+              <div class="reingreso-info">
+                <div class="reingreso-icon">
+                  <i class="fa-solid fa-folder-open"></i>
+                </div>
+                <div class="reingreso-text">
+                  <h4>¿Regresa a otra generación?</h4>
+                  <p>Archiva este registro para inscribirlo como nuevo.</p>
+                </div>
+              </div>
+              <button type="button" class="btn-release" (click)="liberarMatricula(alumnoAEditar.matricula)" [disabled]="cargando">
+                <i class="fa-solid fa-unlock"></i> Liberar
+              </button>
+            </div>
+          }
+ 
+          <div style="display: flex; gap: 15px; margin-top: 0px; margin-bottom: 0px;">
+            
+            <div class="form-group" style="flex: 1; max-width: 50%;">
+              <label>Semestre</label>
+              <div class="custom-dropdown form-custom-dropdown" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger dropdown-trigger-input" [class.open]="dropdownSemestreEditAbierto" (click)="toggleDropdownSemestreEdit()">
+                  <span style="color: var(--text-main)">Semestre {{ alumnoAEditar.semestre_actual }}</span>
+                  <i class="fa-solid fa-chevron-down icon-chevron"></i>
+                </div>
+                <div class="dropdown-menu-custom" *ngIf="dropdownSemestreEditAbierto">
+                  @for (s of [1,2,3,4,5,6]; track s) { 
+                    <div class="dropdown-item-custom" [class.active]="alumnoAEditar.semestre_actual === s" (click)="seleccionarSemestreEdit(s)">
+                      Semestre {{ s }}
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+            
+            <div class="form-group" style="flex: 1; max-width: 50%;">
+              <label>Grupo</label>
+              <div class="custom-dropdown form-custom-dropdown" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger dropdown-trigger-input" [class.open]="dropdownGrupoEditAbierto" (click)="toggleDropdownGrupoEdit()">
+                  <span [style.color]="!alumnoAEditar.id_grupo ? 'var(--text-muted)' : 'var(--text-main)'">
+                    {{ obtenerNombreGrupoEdit() }}
+                  </span>
+                  <i class="fa-solid fa-chevron-down icon-chevron"></i>
+                </div>
+                <div class="dropdown-menu-custom" *ngIf="dropdownGrupoEditAbierto">
+                  <div class="dropdown-item-custom" [class.active]="!alumnoAEditar.id_grupo" (click)="seleccionarGrupoEdit(null)">Sin Grupo</div>
+                  @for (g of gruposEdicionFiltrados; track g.id_grupo) { 
+                    <div class="dropdown-item-custom" [class.active]="alumnoAEditar.id_grupo === g.id_grupo" (click)="seleccionarGrupoEdit(g.id_grupo)">
+                      Grupo {{ g.nombre_grupo }}
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+        <div class="modal-footer footer-alineado-derecha">
+            <button class="btn-secondary" (click)="cerrarModalEditar()">Cancelar</button>
+            <button class="btn-primary" (click)="actualizarTrayectoria()">Guardar</button>
+        </div>
+      </div>
+    </div>
+  }
+ 
+  @if (mostrarModalEliminar) {
+    <div class="modal-backdrop">
+      <div class="modal-box modal-confirm">
+        <div class="modal-body">
+          <div class="delete-icon-wrapper"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <h2>¿Eliminar alumno?</h2>
+          <p>Se borrará al alumno con matrícula <strong>{{ matriculaAEliminar }}</strong>.</p>
+        </div>
+        <div class="modal-footer footer-confirm">
+          <button class="btn-secondary" (click)="cerrarModalEliminar()">Cancelar</button>
+          <button class="btn-danger" (click)="confirmarEliminacion()" [disabled]="cargando">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  }
+ 
+  @if (mostrarModalPromover) {
+    <div class="modal-backdrop">
+      <div class="modal-box modal-confirm">
+        <div class="modal-body">
+          <div class="promo-confirm-icon"><i class="fa-solid fa-person-arrow-up-from-line"></i></div>
+          <h2>Confirmar Promoción</h2>
+          <!-- FIX: ahora muestra "EGRESADO" cuando semestreDestino === 7 -->
+          <p>Vas a promover a <strong>{{ totalSeleccionados }}</strong> alumnos al
+            <strong>{{ semestreDestino === 7 ? 'estado EGRESADO' : 'Semestre ' + semestreDestino }}</strong>.
+          </p>
+        </div>
+        <div class="modal-footer footer-confirm">
+          <button class="btn-secondary" (click)="cerrarModalPromover()">Revisar</button>
+          <button class="btn-primary" (click)="confirmarPromocion()" [disabled]="cargando">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+ 
+<!-- 2 <div class="page-wrapper" (click)="cerrarTodosDropdowns()">
+  
+  <div class="page-header">
+    <div class="header-titles">
+      <h1>Lista de Alumnos 
+        @if (alumnosFiltrados.length > 0 || textoBusqueda || filtroGeneracion != 0) {
+          <span class="total-badge">{{ alumnosFiltrados.length }}</span>
+        }
+      </h1>
       <p>Gestión de inscripciones y trayectoria académica</p>
     </div>
     <div class="header-actions">
       @if (filtroGeneracion != 0 || textoBusqueda) {
         @if (hayAlumnosSeleccionados) {
           <div class="promo-tool-box">
-            <span class="promo-txt">Promover a:</span>
-            <select class="mini-select" [(ngModel)]="semestreDestino">
-              @for (s of [1,2,3,4,5,6]; track s) { <option [value]="s">Semestre {{s}}</option> }
-              <option [value]="7">EGRESADO</option>
-            </select>
+            <span class="promo-txt">MOVER A:</span>
+            
+            <div class="custom-dropdown" style="min-width: 145px;" (click)="$event.stopPropagation()">
+              <div class="dropdown-trigger" style="height: 38px; padding: 0 12px; font-weight: normal;" [class.open]="dropdownPromoverAbierto" (click)="toggleDropdownPromover()">
+                <span style="color: var(--text-main);">
+                  {{ semestreDestino === 7 ? 'EGRESADO' : 'Semestre ' + semestreDestino }}
+                </span>
+                <i class="fa-solid fa-chevron-down icon-chevron"></i>
+              </div>
+              
+              <div class="dropdown-menu-custom" *ngIf="dropdownPromoverAbierto">
+                @for (s of [1,2,3,4,5,6]; track s) {
+                  <div class="dropdown-item-custom" [class.active]="semestreDestino === s" (click)="seleccionarDestinoPromover(s)">
+                    Semestre {{ s }}
+                  </div>
+                }
+                <div class="dropdown-item-custom" [class.active]="semestreDestino === 7" (click)="seleccionarDestinoPromover(7)">
+                  EGRESADO
+                </div>
+              </div>
+            </div>
+
             <button *ngIf="rolActual !== 'LECTURA'" class="btn-promo-execute" (click)="abrirModalPromover()" [disabled]="cargando">
               <i class="fa-solid fa-person-circle-check"></i> Enviar ({{ totalSeleccionados }})
             </button>
@@ -73,7 +536,10 @@
 
         <div class="search-box">
           <i class="fa-solid fa-magnifying-glass search-icon"></i>
-          <input type="text" placeholder="Buscar por nombre o matrícula..." [(ngModel)]="textoBusqueda" (ngModelChange)="buscarAlumno()">
+          <input type="text" placeholder="Buscar por nombre o matrícula..." [(ngModel)]="textoBusqueda" (ngModelChange)="onBusquedaChange()">
+          @if (textoBusqueda) {
+            <button class="clear-search-btn" (click)="limpiarBusqueda()"><i class="fa-solid fa-xmark"></i></button>
+          }
         </div>
 
       </div>
@@ -82,12 +548,22 @@
     @if (filtroGeneracion != 0 || textoBusqueda) {
       
       @if (filtroGeneracion != 0) {
-        <div class="tabs-container">
-          @for (sem of semestresVisibles; track sem) {
-            <button class="tab-btn" [class.active]="semestreActivo === sem" (click)="cambiarSemestre(sem)">
-              <i class="fa-solid fa-graduation-cap"></i> {{ sem }}º Semestre
-            </button>
-          }
+        <div class="tabs-header-row">
+          <div class="tabs-container">
+            @for (sem of semestresVisibles; track sem) {
+              <button class="tab-btn" [class.active]="semestreActivo === sem" (click)="cambiarSemestre(sem)">
+                <i class="fa-solid fa-graduation-cap"></i> {{ sem }}º Semestre
+              </button>
+            }
+          </div>
+          
+          <div class="historico-toggle" title="Mostrar semestres sin alumnos activos">
+            <label class="switch">
+              <input type="checkbox" [(ngModel)]="mostrarHistorico">
+              <span class="slider round"></span>
+            </label>
+            <span class="toggle-label">Ver Histórico</span>
+          </div>
         </div>
       }
 
@@ -113,7 +589,7 @@
                   <input *ngIf="rolActual !== 'LECTURA'" type="checkbox" [(ngModel)]="alumno.seleccionado" class="custom-checkbox">
                 </td>
                 
-                <td class="font-bold text-blue">{{ alumno.matricula }}</td>
+                <td class="font-medium text-blue">{{ alumno.matricula }}</td>
                 
                 <td class="font-medium">
                   {{ alumno.apellido }} {{ alumno.nombre }}
@@ -160,43 +636,87 @@
           <h2><i class="fa-solid fa-user-plus"></i> Inscribir Alumno</h2>
           <button class="custom-close-btn" (click)="cerrarModal()"><i class="fa-solid fa-xmark"></i></button>
         </div>
+        
         @if (mensajeAlerta) { <div class="alert-box"><span>{{ mensajeAlerta }}</span></div> }
+        
         <div class="modal-body">
           <div class="form-group">
             <label>Matrícula</label>
-            <input type="text" class="form-control" [ngModel]="nuevoAlumno.matricula" (keydown)="validarNumeros($event)" (ngModelChange)="nuevoAlumno.matricula = formatearNumeros($event)">
+            <input type="text" class="form-control" placeholder="Ej. 123456" [ngModel]="nuevoAlumno.matricula" (keydown)="validarNumeros($event)" (ngModelChange)="nuevoAlumno.matricula = formatearNumeros($event)">
             @if (alertaMatricula) { <span class="error-hint">Solo números</span> }
           </div>
+          
           <div style="display: flex; gap: 15px;">
             <div class="form-group" style="flex: 1;">
               <label>Nombre(s)</label>
-              <input type="text" class="form-control" [ngModel]="nuevoAlumno.nombre" (keydown)="validarLetras($event, 'nombre')" (ngModelChange)="nuevoAlumno.nombre = formatearLetras($event)">
+              <input type="text" class="form-control" placeholder="Ej. Juan" [ngModel]="nuevoAlumno.nombre" (keydown)="validarLetras($event, 'nombre')" (ngModelChange)="nuevoAlumno.nombre = formatearLetras($event)">
             </div>
             <div class="form-group" style="flex: 1;">
               <label>Apellidos</label>
-              <input type="text" class="form-control" [ngModel]="nuevoAlumno.apellido" (keydown)="validarLetras($event, 'apellido')" (ngModelChange)="nuevoAlumno.apellido = formatearLetras($event)">
+              <input type="text" class="form-control" placeholder="Ej. Pérez" [ngModel]="nuevoAlumno.apellido" (keydown)="validarLetras($event, 'apellido')" (ngModelChange)="nuevoAlumno.apellido = formatearLetras($event)">
             </div>
           </div>
+          
           <div class="form-group">
             <label>Fecha de Nacimiento</label>
             <input type="date" class="form-control custom-date-input" [(ngModel)]="nuevoAlumno.fecha_nacimiento">
           </div>
+          
           <div style="display: flex; gap: 15px;">
-            <div class="form-group" style="flex: 1;"><label>Generación</label>
-              <select class="form-control" [(ngModel)]="nuevoAlumno.id_generacion">
-                <option [ngValue]="null">-- Selecciona --</option>
-                @for (gen of listaGeneraciones; track gen.id) { <option [value]="gen.id">{{ gen.nombre }}</option> }
-              </select>
+            
+            <div class="form-group" style="flex: 1;">
+              <label>Generación</label>
+              <div class="custom-dropdown form-custom-dropdown" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger dropdown-trigger-input" [class.open]="dropdownGenModalAbierto" (click)="toggleDropdownGenModal()">
+                  <span [style.color]="!nuevoAlumno.id_generacion ? 'var(--text-muted)' : 'var(--text-main)'">
+                    {{ obtenerNombreGenModal() }}
+                  </span>
+                  <i class="fa-solid fa-chevron-down icon-chevron"></i>
+                </div>
+                
+                <div class="dropdown-menu-custom" *ngIf="dropdownGenModalAbierto">
+                  <div class="dropdown-item-custom" [class.active]="!nuevoAlumno.id_generacion" (click)="seleccionarGenModal(null)">
+                    -- Selecciona --
+                  </div>
+                  @for (gen of listaGeneraciones; track gen.id) { 
+                    <div class="dropdown-item-custom" [class.active]="nuevoAlumno.id_generacion === gen.id" (click)="seleccionarGenModal(gen.id)">
+                      {{ gen.nombre }}
+                    </div>
+                  }
+                </div>
+              </div>
             </div>
-            <div class="form-group" style="flex: 1;"><label>Grupo</label>
-              <select class="form-control" [(ngModel)]="nuevoAlumno.id_grupo" [disabled]="!nuevoAlumno.id_generacion">
-                <option [ngValue]="null">-- Letra --</option>
-                @for (grupo of gruposFiltradosModal; track grupo.id_grupo) { <option [value]="grupo.id_grupo">Grupo {{ grupo.nombre_grupo }}</option> }
-              </select>
+
+            <div class="form-group" style="flex: 1;">
+              <label>Grupo</label>
+              <div class="custom-dropdown form-custom-dropdown" [class.disabled-dropdown]="!nuevoAlumno.id_generacion" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger dropdown-trigger-input" [class.open]="dropdownGrupoModalAbierto" (click)="toggleDropdownGrupoModal()">
+                  <span [style.color]="!nuevoAlumno.id_grupo ? 'var(--text-muted)' : 'var(--text-main)'">
+                    {{ obtenerNombreGrupoModal() }}
+                  </span>
+                  <i class="fa-solid fa-chevron-down icon-chevron"></i>
+                </div>
+                
+                <div class="dropdown-menu-custom" *ngIf="dropdownGrupoModalAbierto">
+                  <div class="dropdown-item-custom" [class.active]="!nuevoAlumno.id_grupo" (click)="seleccionarGrupoModal(null)">
+                    -- Letra --
+                  </div>
+                  @for (grupo of gruposFiltradosModal; track grupo.id_grupo) { 
+                    <div class="dropdown-item-custom" [class.active]="nuevoAlumno.id_grupo === grupo.id_grupo" (click)="seleccionarGrupoModal(grupo.id_grupo)">
+                      Grupo {{ grupo.nombre_grupo }}
+                    </div>
+                  }
+                </div>
+              </div>
             </div>
+            
           </div>
         </div>
-        <div class="modal-footer"><button class="btn-secondary" (click)="cerrarModal()">Cancelar</button><button class="btn-primary" (click)="registrarAlumno()">Inscribir</button></div>
+        
+        <div class="modal-footer footer-alineado-derecha">
+          <button class="btn-secondary" (click)="cerrarModal()">Cancelar</button>
+          <button class="btn-primary" (click)="registrarAlumno()" [disabled]="!formInscripcionValido || cargando">Inscribir</button>
+        </div>
       </div>
     </div>
   }
@@ -208,30 +728,49 @@
           <h2><i class="fa-solid fa-pen-to-square"></i> Editar: {{ alumnoAEditar?.apellido }} {{ alumnoAEditar?.nombre }}</h2>
           <button class="custom-close-btn" (click)="cerrarModalEditar()"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <div class="modal-body">
+        
+        <div class="modal-body" style="padding-top: 15px;">
           <div class="form-group"><label>Matrícula</label><input type="text" class="form-control" [(ngModel)]="alumnoAEditar.matricula" disabled></div>
           <div style="display: flex; gap: 15px;">
             <div class="form-group" style="flex: 1;"><label>Nombre(s)</label>
-              <input type="text" class="form-control" [ngModel]="alumnoAEditar.nombre" (keydown)="validarLetras($event, 'nombre')" (ngModelChange)="alumnoAEditar.nombre = formatearLetras($event)">
+              <input type="text" class="form-control" placeholder="Ej. Juan" [ngModel]="alumnoAEditar.nombre" (keydown)="validarLetras($event, 'nombre')" (ngModelChange)="alumnoAEditar.nombre = formatearLetras($event)">
             </div>
             <div class="form-group" style="flex: 1;"><label>Apellidos</label>
-              <input type="text" class="form-control" [ngModel]="alumnoAEditar.apellido" (keydown)="validarLetras($event, 'apellido')" (ngModelChange)="alumnoAEditar.apellido = formatearLetras($event)">
+              <input type="text" class="form-control" placeholder="Ej. Pérez" [ngModel]="alumnoAEditar.apellido" (keydown)="validarLetras($event, 'apellido')" (ngModelChange)="alumnoAEditar.apellido = formatearLetras($event)">
             </div>
           </div>
-          <hr>
-          <div class="form-group"><label>Estatus</label>
-            <select class="form-control" [(ngModel)]="alumnoAEditar.estatus">
-              <option value="ACTIVO">ACTIVO</option><option value="BAJA">BAJA</option><option value="EGRESADO">EGRESADO</option>
-            </select>
+          
+          <div style="display: flex; gap: 15px;">
+            <div class="form-group" style="flex: 1;">
+              <label>Fecha de Nacimiento</label>
+              <input type="date" class="form-control custom-date-input" [(ngModel)]="alumnoAEditar.fecha_nacimiento">
+            </div>
+
+            <div class="form-group" style="flex: 1;">
+              <label>Estatus</label>
+              <div class="custom-dropdown form-custom-dropdown" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger dropdown-trigger-input" [class.open]="dropdownEstatusEditAbierto" (click)="toggleDropdownEstatusEdit()">
+                  <span style="color: var(--text-main)">{{ alumnoAEditar.estatus }}</span>
+                  <i class="fa-solid fa-chevron-down icon-chevron"></i>
+                </div>
+                <div class="dropdown-menu-custom" *ngIf="dropdownEstatusEditAbierto">
+                  <div class="dropdown-item-custom" [class.active]="alumnoAEditar.estatus === 'ACTIVO'" (click)="seleccionarEstatusEdit('ACTIVO')">ACTIVO</div>
+                  <div class="dropdown-item-custom" [class.active]="alumnoAEditar.estatus === 'BAJA'" (click)="seleccionarEstatusEdit('BAJA')">BAJA</div>
+                  <div class="dropdown-item-custom" [class.active]="alumnoAEditar.estatus === 'EGRESADO'" (click)="seleccionarEstatusEdit('EGRESADO')">EGRESADO</div>
+                </div>
+              </div>
+            </div>
           </div>
 
           @if (alumnoAEditar.estatus === 'BAJA') {
-            <div class="form-group" style="background-color: #fef2f2; padding: 12px; border-radius: 8px; border: 1.5px dashed #fca5a5;">
-              <label style="color: #991b1b; display: flex; align-items: center; gap: 5px;">
+            <div class="form-group baja-date-box">
+              <label class="baja-label">
                 <i class="fa-solid fa-calendar-xmark"></i> Fecha de la Baja
               </label>
-              <input type="date" class="form-control custom-date-input" [(ngModel)]="alumnoAEditar.fecha_baja" style="border-color: #fecaca; background: white;">
-              <p style="margin: 5px 0 0 0; font-size: 0.75rem; color: #b91c1c;">
+              <div class="baja-input-container">
+                 <input type="date" class="form-control custom-date-input baja-input" [(ngModel)]="alumnoAEditar.fecha_baja">
+              </div>
+              <p class="baja-hint">
                 *Las mensualidades posteriores a este mes serán eliminadas.
               </p>
             </div>
@@ -254,21 +793,469 @@
             </div>
           }
 
-          <div style="display: flex; gap: 15px;">
-            <div class="form-group" style="flex: 1;"><label>Semestre</label>
-              <select class="form-control" [(ngModel)]="alumnoAEditar.semestre_actual">
-                @for (s of [1,2,3,4,5,6]; track s) { <option [value]="s">Semestre {{ s }}</option> }
-              </select>
+          <div style="display: flex; gap: 15px; margin-top: 0px; margin-bottom: 0px;">
+            
+            <div class="form-group" style="flex: 1; max-width: 50%;">
+              <label>Semestre</label>
+              <div class="custom-dropdown form-custom-dropdown" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger dropdown-trigger-input" [class.open]="dropdownSemestreEditAbierto" (click)="toggleDropdownSemestreEdit()">
+                  <span style="color: var(--text-main)">Semestre {{ alumnoAEditar.semestre_actual }}</span>
+                  <i class="fa-solid fa-chevron-down icon-chevron"></i>
+                </div>
+                <div class="dropdown-menu-custom" *ngIf="dropdownSemestreEditAbierto">
+                  @for (s of [1,2,3,4,5,6]; track s) { 
+                    <div class="dropdown-item-custom" [class.active]="alumnoAEditar.semestre_actual === s" (click)="seleccionarSemestreEdit(s)">
+                      Semestre {{ s }}
+                    </div>
+                  }
+                </div>
+              </div>
             </div>
-            <div class="form-group" style="flex: 1;"><label>Grupo</label>
-              <select class="form-control" [(ngModel)]="alumnoAEditar.id_grupo">
-                <option [ngValue]="null">Sin Grupo</option>
-                @for (g of gruposEdicionFiltrados; track g.id_grupo) { <option [value]="g.id_grupo">Grupo {{ g.nombre_grupo }}</option> }
-              </select>
+            
+            <div class="form-group" style="flex: 1; max-width: 50%;">
+              <label>Grupo</label>
+              <div class="custom-dropdown form-custom-dropdown" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger dropdown-trigger-input" [class.open]="dropdownGrupoEditAbierto" (click)="toggleDropdownGrupoEdit()">
+                  <span [style.color]="!alumnoAEditar.id_grupo ? 'var(--text-muted)' : 'var(--text-main)'">
+                    {{ obtenerNombreGrupoEdit() }}
+                  </span>
+                  <i class="fa-solid fa-chevron-down icon-chevron"></i>
+                </div>
+                <div class="dropdown-menu-custom" *ngIf="dropdownGrupoEditAbierto">
+                  <div class="dropdown-item-custom" [class.active]="!alumnoAEditar.id_grupo" (click)="seleccionarGrupoEdit(null)">Sin Grupo</div>
+                  @for (g of gruposEdicionFiltrados; track g.id_grupo) { 
+                    <div class="dropdown-item-custom" [class.active]="alumnoAEditar.id_grupo === g.id_grupo" (click)="seleccionarGrupoEdit(g.id_grupo)">
+                      Grupo {{ g.nombre_grupo }}
+                    </div>
+                  }
+                </div>
+              </div>
             </div>
+            
           </div>
         </div>
-        <div class="modal-footer"><button class="btn-secondary" (click)="cerrarModalEditar()">Cancelar</button><button class="btn-primary" (click)="actualizarTrayectoria()">Guardar</button></div>
+        <div class="modal-footer footer-alineado-derecha">
+            <button class="btn-secondary" (click)="cerrarModalEditar()">Cancelar</button>
+            <button class="btn-primary" (click)="actualizarTrayectoria()">Guardar</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (mostrarModalEliminar) {
+    <div class="modal-backdrop">
+      <div class="modal-box modal-confirm">
+        <div class="modal-body">
+          <div class="delete-icon-wrapper"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <h2>¿Eliminar alumno?</h2>
+          <p>Se borrará al alumno con matrícula <strong>{{ matriculaAEliminar }}</strong>.</p>
+        </div>
+        <div class="modal-footer footer-confirm">
+          <button class="btn-secondary" (click)="cerrarModalEliminar()">Cancelar</button>
+          <button class="btn-danger" (click)="confirmarEliminacion()" [disabled]="cargando">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (mostrarModalPromover) {
+    <div class="modal-backdrop">
+      <div class="modal-box modal-confirm">
+        <div class="modal-body">
+          <div class="promo-confirm-icon"><i class="fa-solid fa-person-arrow-up-from-line"></i></div>
+          <h2>Confirmar Promoción</h2>
+          <p>Vas a promover a <strong>{{ totalSeleccionados }}</strong> alumnos al <strong>Semestre {{ semestreDestino }}</strong>.</p>
+        </div>
+        <div class="modal-footer footer-confirm">
+          <button class="btn-secondary" (click)="cerrarModalPromover()">Revisar</button>
+          <button class="btn-primary" (click)="confirmarPromocion()" [disabled]="cargando">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  }
+</div> -->
+
+<!-- <div class="page-wrapper" (click)="cerrarTodosDropdowns()">
+  
+  <div class="page-header">
+    <div class="header-titles">
+      <h1>Lista de Alumnos</h1>
+      <p>Gestión de inscripciones y trayectoria académica</p>
+    </div>
+    <div class="header-actions">
+      @if (filtroGeneracion != 0 || textoBusqueda) {
+        @if (hayAlumnosSeleccionados) {
+          <div class="promo-tool-box">
+            <span class="promo-txt">MOVER A:</span>
+            
+            <div class="custom-dropdown" style="min-width: 145px;" (click)="$event.stopPropagation()">
+              <div class="dropdown-trigger" style="height: 38px; padding: 0 12px; font-weight: normal;" [class.open]="dropdownPromoverAbierto" (click)="toggleDropdownPromover()">
+                <span style="color: var(--text-main);">
+                  {{ semestreDestino === 7 ? 'EGRESADO' : 'Semestre ' + semestreDestino }}
+                </span>
+                <i class="fa-solid fa-chevron-down icon-chevron"></i>
+              </div>
+              
+              <div class="dropdown-menu-custom" *ngIf="dropdownPromoverAbierto">
+                @for (s of [1,2,3,4,5,6]; track s) {
+                  <div class="dropdown-item-custom" [class.active]="semestreDestino === s" (click)="seleccionarDestinoPromover(s)">
+                    Semestre {{ s }}
+                  </div>
+                }
+                <div class="dropdown-item-custom" [class.active]="semestreDestino === 7" (click)="seleccionarDestinoPromover(7)">
+                  EGRESADO
+                </div>
+              </div>
+            </div>
+
+            <button *ngIf="rolActual !== 'LECTURA'" class="btn-promo-execute" (click)="abrirModalPromover()" [disabled]="cargando">
+              <i class="fa-solid fa-person-circle-check"></i> Enviar ({{ totalSeleccionados }})
+            </button>
+          </div>
+        }
+        <button *ngIf="rolActual !== 'LECTURA'" class="btn-inscribir-dinamico shadow-sm" (click)="abrirModalNuevo()">
+          <i class="fa-solid fa-user-plus"></i> Inscribir Alumno
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="table-card">
+    
+    <div class="table-toolbar">
+      <div class="filter-flex-row">
+        
+        <div class="custom-dropdown" (click)="$event.stopPropagation()">
+          <div class="dropdown-trigger" [class.open]="dropdownGenAbierto" (click)="toggleDropdownGen()">
+            <span [style.color]="filtroGeneracion === 0 ? 'var(--text-muted)' : 'var(--text-main)'">
+              {{ nombreGenSeleccionada }}
+            </span>
+            <i class="fa-solid fa-chevron-down icon-chevron"></i>
+          </div>
+          
+          <div class="dropdown-menu-custom" *ngIf="dropdownGenAbierto">
+            <div class="dropdown-item-custom" [class.active]="filtroGeneracion === 0" (click)="seleccionarGeneracion(0, '-- Selecciona Generación --')">
+              -- Selecciona Generación --
+            </div>
+            @for (gen of listaGeneraciones; track gen.id) { 
+              <div class="dropdown-item-custom" [class.active]="filtroGeneracion === gen.id" (click)="seleccionarGeneracion(gen.id, gen.nombre)">
+                {{ gen.nombre }}
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="custom-dropdown" [class.disabled-dropdown]="filtroGeneracion === 0" (click)="$event.stopPropagation()">
+          <div class="dropdown-trigger" [class.open]="dropdownGrupoAbierto" (click)="filtroGeneracion !== 0 ? toggleDropdownGrupo() : null">
+            <span [style.color]="filtroGrupo === 0 ? 'var(--text-muted)' : 'var(--text-main)'">
+              {{ nombreGrupoSeleccionado }}
+            </span>
+            <i class="fa-solid fa-chevron-down icon-chevron"></i>
+          </div>
+          
+          <div class="dropdown-menu-custom" *ngIf="dropdownGrupoAbierto">
+            <div class="dropdown-item-custom" [class.active]="filtroGrupo === 0" (click)="seleccionarGrupo(0, '-- Todos los Grupos --')">
+              -- Todos los Grupos --
+            </div>
+            @for (g of gruposFiltroMain; track g.id_grupo) { 
+              <div class="dropdown-item-custom" [class.active]="filtroGrupo === g.id_grupo" (click)="seleccionarGrupo(g.id_grupo, 'Grupo ' + g.nombre_grupo)">
+                Grupo {{ g.nombre_grupo }}
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" placeholder="Buscar por nombre o matrícula..." [(ngModel)]="textoBusqueda" (ngModelChange)="onBusquedaChange()">
+        </div>
+
+      </div>
+    </div>
+
+    @if (filtroGeneracion != 0 || textoBusqueda) {
+      
+      @if (filtroGeneracion != 0) {
+        <div class="tabs-container">
+          @for (sem of semestresVisibles; track sem) {
+            <button class="tab-btn" [class.active]="semestreActivo === sem" (click)="cambiarSemestre(sem)">
+              <i class="fa-solid fa-graduation-cap"></i> {{ sem }}º Semestre
+            </button>
+          }
+        </div>
+      }
+
+      <div class="table-scroll table-responsive" [style.padding-top.px]="textoBusqueda ? 10 : 0">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th style="width: 45px;" class="text-center">
+                <input *ngIf="rolActual !== 'LECTURA'" type="checkbox" class="custom-checkbox" (change)="seleccionarTodos($event)" title="Seleccionar todos">
+              </th>
+              <th>Matrícula</th>
+              <th>Nombre Completo</th> 
+              <th>Grupo</th>
+              <th>Estatus</th>
+              <th class="text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (alumno of alumnosFiltrados; track alumno.matricula) {
+              <tr [class.row-selected]="alumno.seleccionado">
+                
+                <td class="text-center">
+                  <input *ngIf="rolActual !== 'LECTURA'" type="checkbox" [(ngModel)]="alumno.seleccionado" class="custom-checkbox">
+                </td>
+                
+                <td class="font-medium text-blue">{{ alumno.matricula }}</td>
+                
+                <td class="font-medium">
+                  {{ alumno.apellido }} {{ alumno.nombre }}
+                </td> 
+
+                <td>
+                  <span class="stat-badge">Grupo {{ alumno.nombre_grupo || 'S/G' }}</span>
+                </td>
+
+                <td>
+                  <span class="badge" [class.badge-active]="alumno.estatus === 'ACTIVO'" [class.badge-baja]="alumno.estatus === 'BAJA'" [class.badge-egresado]="alumno.estatus === 'EGRESADO'">
+                    {{ alumno.estatus }}
+                  </span>
+                </td>
+                
+                <td class="actions-col text-center">
+                  <div class="actions-dropdown">
+                    <button class="menu-dots" (click)="toggleActionDropdown($event, alumno.matricula)">
+                      <i class="fa-solid fa-ellipsis-vertical"></i>
+                    </button>
+                  </div>
+                </td>
+
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="empty-table"><i class="fa-solid fa-users-slash"></i><p>No se encontraron resultados.</p></td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-dashboard-state">
+        <div class="empty-icon-wrapper"><i class="fa-solid fa-users-viewfinder"></i></div>
+        <h3>Directorio Académico</h3>
+        <p>Selecciona una generación o escribe en el buscador para gestionar alumnos.</p>
+      </div>
+    }
+  </div>
+
+  @if (mostrarModal) {
+    <div class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2><i class="fa-solid fa-user-plus"></i> Inscribir Alumno</h2>
+          <button class="custom-close-btn" (click)="cerrarModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        @if (mensajeAlerta) { <div class="alert-box"><span>{{ mensajeAlerta }}</span></div> }
+        
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Matrícula</label>
+            <input type="text" class="form-control" placeholder="Ej. 123456" [ngModel]="nuevoAlumno.matricula" (keydown)="validarNumeros($event)" (ngModelChange)="nuevoAlumno.matricula = formatearNumeros($event)">
+            @if (alertaMatricula) { <span class="error-hint">Solo números</span> }
+          </div>
+          
+          <div style="display: flex; gap: 15px;">
+            <div class="form-group" style="flex: 1;">
+              <label>Nombre(s)</label>
+              <input type="text" class="form-control" placeholder="Ej. Juan" [ngModel]="nuevoAlumno.nombre" (keydown)="validarLetras($event, 'nombre')" (ngModelChange)="nuevoAlumno.nombre = formatearLetras($event)">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>Apellidos</label>
+              <input type="text" class="form-control" placeholder="Ej. Pérez" [ngModel]="nuevoAlumno.apellido" (keydown)="validarLetras($event, 'apellido')" (ngModelChange)="nuevoAlumno.apellido = formatearLetras($event)">
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>Fecha de Nacimiento</label>
+            <input type="date" class="form-control custom-date-input" [(ngModel)]="nuevoAlumno.fecha_nacimiento">
+          </div>
+          
+          <div style="display: flex; gap: 15px;">
+            
+            <div class="form-group" style="flex: 1;">
+              <label>Generación</label>
+              <div class="custom-dropdown form-custom-dropdown" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger dropdown-trigger-input" [class.open]="dropdownGenModalAbierto" (click)="toggleDropdownGenModal()">
+                  <span [style.color]="!nuevoAlumno.id_generacion ? 'var(--text-muted)' : 'var(--text-main)'">
+                    {{ obtenerNombreGenModal() }}
+                  </span>
+                  <i class="fa-solid fa-chevron-down icon-chevron"></i>
+                </div>
+                
+                <div class="dropdown-menu-custom" *ngIf="dropdownGenModalAbierto">
+                  <div class="dropdown-item-custom" [class.active]="!nuevoAlumno.id_generacion" (click)="seleccionarGenModal(null)">
+                    -- Selecciona --
+                  </div>
+                  @for (gen of listaGeneraciones; track gen.id) { 
+                    <div class="dropdown-item-custom" [class.active]="nuevoAlumno.id_generacion === gen.id" (click)="seleccionarGenModal(gen.id)">
+                      {{ gen.nombre }}
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group" style="flex: 1;">
+              <label>Grupo</label>
+              <div class="custom-dropdown form-custom-dropdown" [class.disabled-dropdown]="!nuevoAlumno.id_generacion" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger dropdown-trigger-input" [class.open]="dropdownGrupoModalAbierto" (click)="toggleDropdownGrupoModal()">
+                  <span [style.color]="!nuevoAlumno.id_grupo ? 'var(--text-muted)' : 'var(--text-main)'">
+                    {{ obtenerNombreGrupoModal() }}
+                  </span>
+                  <i class="fa-solid fa-chevron-down icon-chevron"></i>
+                </div>
+                
+                <div class="dropdown-menu-custom" *ngIf="dropdownGrupoModalAbierto">
+                  <div class="dropdown-item-custom" [class.active]="!nuevoAlumno.id_grupo" (click)="seleccionarGrupoModal(null)">
+                    -- Letra --
+                  </div>
+                  @for (grupo of gruposFiltradosModal; track grupo.id_grupo) { 
+                    <div class="dropdown-item-custom" [class.active]="nuevoAlumno.id_grupo === grupo.id_grupo" (click)="seleccionarGrupoModal(grupo.id_grupo)">
+                      Grupo {{ grupo.nombre_grupo }}
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+        
+        <div class="modal-footer footer-alineado-derecha">
+          <button class="btn-secondary" (click)="cerrarModal()">Cancelar</button>
+          <button class="btn-primary" (click)="registrarAlumno()" [disabled]="!formInscripcionValido || cargando">Inscribir</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (mostrarModalEditar) {
+    <div class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2><i class="fa-solid fa-pen-to-square"></i> Editar: {{ alumnoAEditar?.apellido }} {{ alumnoAEditar?.nombre }}</h2>
+          <button class="custom-close-btn" (click)="cerrarModalEditar()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div class="modal-body" style="padding-top: 15px;">
+          <div class="form-group"><label>Matrícula</label><input type="text" class="form-control" [(ngModel)]="alumnoAEditar.matricula" disabled></div>
+          <div style="display: flex; gap: 15px;">
+            <div class="form-group" style="flex: 1;"><label>Nombre(s)</label>
+              <input type="text" class="form-control" placeholder="Ej. Juan" [ngModel]="alumnoAEditar.nombre" (keydown)="validarLetras($event, 'nombre')" (ngModelChange)="alumnoAEditar.nombre = formatearLetras($event)">
+            </div>
+            <div class="form-group" style="flex: 1;"><label>Apellidos</label>
+              <input type="text" class="form-control" placeholder="Ej. Pérez" [ngModel]="alumnoAEditar.apellido" (keydown)="validarLetras($event, 'apellido')" (ngModelChange)="alumnoAEditar.apellido = formatearLetras($event)">
+            </div>
+          </div>
+          
+          <div style="display: flex; gap: 15px;">
+            <div class="form-group" style="flex: 1;">
+              <label>Fecha de Nacimiento</label>
+              <input type="date" class="form-control custom-date-input" [(ngModel)]="alumnoAEditar.fecha_nacimiento">
+            </div>
+
+            <div class="form-group" style="flex: 1;">
+              <label>Estatus</label>
+              <div class="custom-dropdown form-custom-dropdown" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger dropdown-trigger-input" [class.open]="dropdownEstatusEditAbierto" (click)="toggleDropdownEstatusEdit()">
+                  <span style="color: var(--text-main)">{{ alumnoAEditar.estatus }}</span>
+                  <i class="fa-solid fa-chevron-down icon-chevron"></i>
+                </div>
+                <div class="dropdown-menu-custom" *ngIf="dropdownEstatusEditAbierto">
+                  <div class="dropdown-item-custom" [class.active]="alumnoAEditar.estatus === 'ACTIVO'" (click)="seleccionarEstatusEdit('ACTIVO')">ACTIVO</div>
+                  <div class="dropdown-item-custom" [class.active]="alumnoAEditar.estatus === 'BAJA'" (click)="seleccionarEstatusEdit('BAJA')">BAJA</div>
+                  <div class="dropdown-item-custom" [class.active]="alumnoAEditar.estatus === 'EGRESADO'" (click)="seleccionarEstatusEdit('EGRESADO')">EGRESADO</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          @if (alumnoAEditar.estatus === 'BAJA') {
+            <div class="form-group baja-date-box">
+              <label class="baja-label">
+                <i class="fa-solid fa-calendar-xmark"></i> Fecha de la Baja
+              </label>
+              <div class="baja-input-container">
+                 <input type="date" class="form-control custom-date-input baja-input" [(ngModel)]="alumnoAEditar.fecha_baja">
+              </div>
+              <p class="baja-hint">
+                *Las mensualidades posteriores a este mes serán eliminadas.
+              </p>
+            </div>
+          }
+
+          @if (alumnoAEditar.estatus === 'BAJA' && !alumnoAEditar.matricula.includes('-BAJA')) {
+            <div class="reingreso-card">
+              <div class="reingreso-info">
+                <div class="reingreso-icon">
+                  <i class="fa-solid fa-folder-open"></i>
+                </div>
+                <div class="reingreso-text">
+                  <h4>¿Regresa a otra generación?</h4>
+                  <p>Archiva este registro para inscribirlo como nuevo.</p>
+                </div>
+              </div>
+              <button type="button" class="btn-release" (click)="liberarMatricula(alumnoAEditar.matricula)" [disabled]="cargando">
+                <i class="fa-solid fa-unlock"></i> Liberar
+              </button>
+            </div>
+          }
+
+          <div style="display: flex; gap: 15px; margin-top: 0px; margin-bottom: 0px;">
+            
+            <div class="form-group" style="flex: 1; max-width: 50%;">
+              <label>Semestre</label>
+              <div class="custom-dropdown form-custom-dropdown" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger dropdown-trigger-input" [class.open]="dropdownSemestreEditAbierto" (click)="toggleDropdownSemestreEdit()">
+                  <span style="color: var(--text-main)">Semestre {{ alumnoAEditar.semestre_actual }}</span>
+                  <i class="fa-solid fa-chevron-down icon-chevron"></i>
+                </div>
+                <div class="dropdown-menu-custom" *ngIf="dropdownSemestreEditAbierto">
+                  @for (s of [1,2,3,4,5,6]; track s) { 
+                    <div class="dropdown-item-custom" [class.active]="alumnoAEditar.semestre_actual === s" (click)="seleccionarSemestreEdit(s)">
+                      Semestre {{ s }}
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+            
+            <div class="form-group" style="flex: 1; max-width: 50%;">
+              <label>Grupo</label>
+              <div class="custom-dropdown form-custom-dropdown" (click)="$event.stopPropagation()">
+                <div class="dropdown-trigger dropdown-trigger-input" [class.open]="dropdownGrupoEditAbierto" (click)="toggleDropdownGrupoEdit()">
+                  <span [style.color]="!alumnoAEditar.id_grupo ? 'var(--text-muted)' : 'var(--text-main)'">
+                    {{ obtenerNombreGrupoEdit() }}
+                  </span>
+                  <i class="fa-solid fa-chevron-down icon-chevron"></i>
+                </div>
+                <div class="dropdown-menu-custom" *ngIf="dropdownGrupoEditAbierto">
+                  <div class="dropdown-item-custom" [class.active]="!alumnoAEditar.id_grupo" (click)="seleccionarGrupoEdit(null)">Sin Grupo</div>
+                  @for (g of gruposEdicionFiltrados; track g.id_grupo) { 
+                    <div class="dropdown-item-custom" [class.active]="alumnoAEditar.id_grupo === g.id_grupo" (click)="seleccionarGrupoEdit(g.id_grupo)">
+                      Grupo {{ g.nombre_grupo }}
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+        <div class="modal-footer footer-alineado-derecha">
+            <button class="btn-secondary" (click)="cerrarModalEditar()">Cancelar</button>
+            <button class="btn-primary" (click)="actualizarTrayectoria()">Guardar</button>
+        </div>
       </div>
     </div>
   }
@@ -305,59 +1292,4 @@
     </div>
   }
 </div>
-
-<!-- <p>alumno works!</p>
-<div class="container-registro">
-  <div class="card">
-    <h2>🎓 Inscribir Nuevo Alumno</h2>
-    <p class="subtitle">Esto creará su usuario, perfil escolar y generará sus adeudos automáticamente.</p>
-
-    <div *ngIf="mensajeExito" class="alert success">
-      {{ mensajeExito }}
-    </div>
-    <div *ngIf="mensajeError" class="alert error">
-      {{ mensajeError }}
-    </div>
-
-    <form (ngSubmit)="registrarAlumno()">
-      
-      <div class="form-group">
-        <label>Matrícula / No. Control:</label>
-        <input type="text" 
-               [(ngModel)]="nuevoAlumno.matricula" 
-               name="matricula" 
-               required 
-               placeholder="Ej. 20240050"
-               class="input-grande">
-        <small>⚠️ Esta será su contraseña inicial para entrar.</small>
-      </div>
-
-      <div class="row">
-        <div class="col">
-          <label>Nombre(s):</label>
-          <input type="text" [(ngModel)]="nuevoAlumno.nombre" name="nombre" required>
-        </div>
-        <div class="col">
-          <label>Apellidos:</label>
-          <input type="text" [(ngModel)]="nuevoAlumno.apellido" name="apellido" required>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Asignar Generación:</label>
-        <select [(ngModel)]="nuevoAlumno.id_generacion" name="generacion" required>
-          <option [ngValue]="null" disabled selected>-- Seleccione una generación --</option>
-          <option *ngFor="let gen of listaGeneraciones" [value]="gen.id">
-            {{ gen.nombre }} ({{ gen.fecha_inicio }} - {{ gen.fecha_fin }})
-          </option>
-        </select>
-        <small>Esto determinará qué pagos se le deben cobrar.</small>
-      </div>
-
-      <button type="submit" [disabled]="cargando || !nuevoAlumno.id_generacion">
-        {{ cargando ? 'Inscribiendo y Generando Pagos...' : 'Inscribir Alumno' }}
-      </button>
-
-    </form>
-  </div>
-</div> -->
+ -->

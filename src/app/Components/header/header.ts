@@ -17,26 +17,30 @@ export class HeaderComponent implements OnInit {
 
   nombreUsuario: string = '';
   iniciales: string = '';
-  rolUsuario: string = ''; // 🔥 Nueva variable para guardar el rol
+  rolUsuario: string = ''; 
   
   menuAbierto: boolean = false; 
   mostrarModalSalir: boolean = false;
   isDarkMode: boolean = false; 
 
   ngOnInit() {
-    // 1. Cargar datos de usuario y ROL
-    const usuarioLogueado = localStorage.getItem('usuario_nombre');
-    this.rolUsuario = localStorage.getItem('usuario_rol') || 'ADMIN'; // Extraemos el rol
+    // 1. Cargar el ROL estáticamente (este no cambia en tiempo real)
+    this.rolUsuario = localStorage.getItem('usuario_rol') || 'ADMIN'; 
     
-    if (usuarioLogueado) {
-      this.nombreUsuario = usuarioLogueado;
-      this.iniciales = this.obtenerIniciales(usuarioLogueado);
-    } else {
-      this.nombreUsuario = 'Administrador';
-      this.iniciales = 'AD';
-    }
+    // 🔥 2. SUSCRIPCIÓN REACTIVA AL NOMBRE DE USUARIO 🔥
+    // Escucha automáticamente los cambios hechos desde el perfil
+    this.authService.nombreUsuario$.subscribe((nuevoNombre: string) => {
+      if (nuevoNombre) {
+        this.nombreUsuario = nuevoNombre;
+        this.iniciales = this.obtenerIniciales(nuevoNombre);
+      } else {
+        // Fallback por si acaso
+        this.nombreUsuario = 'Administrador';
+        this.iniciales = 'AD';
+      }
+    });
 
-    // 2. Cargar preferencia de tema
+    // 3. Cargar preferencia de tema
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme === 'dark') {
       this.isDarkMode = true;
@@ -55,8 +59,10 @@ export class HeaderComponent implements OnInit {
     }
   }
 
+  // ✅ Mejora de robustez: evita fallos si hay espacios dobles
   obtenerIniciales(nombre: string): string {
-    return nombre.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+    if (!nombre) return 'U';
+    return nombre.trim().split(' ').filter(Boolean).map(n => n[0]).join('').toUpperCase().substring(0, 2);
   }
 
   toggleMenu(event: Event) {
@@ -84,13 +90,12 @@ export class HeaderComponent implements OnInit {
     this.authService.cerrarSesion();
   }
 
-  // 🔥 ENRUTAMIENTO INTELIGENTE SEGÚN EL ROL 🔥
   irAPerfil() {
     this.menuAbierto = false; 
     if (this.rolUsuario === 'ALUMNO') {
-      this.router.navigate(['/alumno/perfil']); // Ruta para el estudiante
+      this.router.navigate(['/alumno/perfil']); 
     } else {
-      this.router.navigate(['/admin/perfil']); // Ruta para el personal
+      this.router.navigate(['/admin/perfil']); 
     }
   }
 }

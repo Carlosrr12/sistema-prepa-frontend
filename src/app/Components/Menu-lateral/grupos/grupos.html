@@ -10,7 +10,7 @@
       </button>
     </div>
   </div>
-
+ 
   <div class="table-card">
     <div class="table-toolbar">
       <div class="filters-area">
@@ -30,7 +30,7 @@
             </div>
           </div>
         </div>
-
+ 
         <div class="filter-item">
           <label>Grupo:</label>
           <div class="custom-dropdown dropdown-small" (click)="$event.stopPropagation()">
@@ -45,23 +45,23 @@
             </div>
           </div>
         </div>
-
+ 
       </div>
-
+ 
       <div class="search-box">
         <i class="fa-solid fa-magnifying-glass search-icon"></i>
         <input type="text" placeholder="Buscar grupo o generación..." [(ngModel)]="textoBusqueda">
       </div>
     </div>
-
+ 
     <div class="table-scroll table-responsive">
       <table class="modern-table">
         <thead>
           <tr>
-            <th class="text-left">Grupo</th> 
-            <th class="text-center">Generación</th> 
-            <th class="text-center">Turno</th> 
-            <th class="text-center">Alumnos Activos</th> 
+            <th class="text-left">Grupo</th>
+            <th class="text-center">Generación</th>
+            <th class="text-center">Semestre</th>
+            <th class="text-center">Alumnos Activos</th>
             <th class="text-center">Acciones</th>
           </tr>
         </thead>
@@ -76,11 +76,17 @@
           } @else {
             @for (grupo of gruposFiltrados; track grupo.id_grupo) {
               <tr>
-                <td class="font-bold text-blue text-left">Grupo {{ grupo.nombre_grupo }}</td> 
+                <td class="font-bold text-blue text-left">Grupo {{ grupo.nombre_grupo }}</td>
                 <td class="font-medium text-center">{{ grupo.nombre_gen || 'Sin asignar' }}</td>
-                <td class="text-center"><span class="badge-evening"><i class="fa-solid fa-moon"></i> Vespertino</span></td>
-                <td class="text-center"><span class="stat-badge stat-neutral"><i class="fa-solid fa-users"></i> {{ grupo.total_alumnos || 0 }} activos</span></td>
                 
+                <td class="text-center">
+                  <span class="badge-semestre">
+                    <i class="fa-solid fa-layer-group"></i> 
+                    {{ grupo.semestre_actual ? grupo.semestre_actual + 'º Semestre' : '1º Sem.' }}
+                  </span>
+                </td>
+                
+                <td class="text-center"><span class="stat-badge stat-neutral"><i class="fa-solid fa-users"></i> {{ grupo.total_alumnos || 0 }} activos</span></td>
                 <td class="actions-col text-center">
                   <button class="menu-dots" (click)="toggleActionDropdown($event, grupo.id_grupo)">
                     <i class="fa-solid fa-ellipsis-vertical"></i>
@@ -100,7 +106,7 @@
       </table>
     </div>
   </div>
-
+ 
   @if (mostrarModal) {
     <div class="modal-backdrop">
       <div class="modal-box">
@@ -108,14 +114,14 @@
           <h2>{{ modoEdicion ? 'Editar' : 'Crear' }} Grupo</h2>
           <button class="btn-modal-close" (click)="cerrarModal()"><i class="fa-solid fa-xmark"></i></button>
         </div>
-
-        @if (mensajeAlerta) { 
+ 
+        @if (mensajeAlerta) {
           <div class="alert-box">
             <i class="fa-solid fa-circle-exclamation"></i>
             <span>{{ mensajeAlerta }}</span>
-          </div> 
+          </div>
         }
-        
+ 
         <div class="modal-body">
           <div class="form-row">
             <div class="form-group" style="flex: 1;">
@@ -131,13 +137,13 @@
                 </div>
               </div>
             </div>
-            
+ 
             <div class="form-group" style="flex: 1;">
-              <label>Turno Académico</label>
-              <input type="text" class="form-control" value="Vespertino" disabled>
+              <label>Semestre Actual</label>
+              <input type="text" class="form-control" [value]="modoEdicion && nuevoGrupo.semestre_actual ? nuevoGrupo.semestre_actual + 'º Semestre' : '1º Semestre (Por defecto)'" disabled>
             </div>
           </div>
-
+ 
           <div class="form-group mt-3">
             <label>Asignar a Generación *</label>
             <div class="custom-dropdown full-width" (click)="$event.stopPropagation()">
@@ -153,7 +159,7 @@
             </div>
           </div>
         </div>
-
+ 
         <div class="modal-footer">
           <button class="btn-secondary" (click)="cerrarModal()">Cancelar</button>
           <button class="btn-dinamico" (click)="guardarGrupo()" [disabled]="!formularioValido" [class.btn-disabled]="!formularioValido">
@@ -163,7 +169,7 @@
       </div>
     </div>
   }
-
+ 
   @if (mostrarModalEliminar) {
     <div class="modal-backdrop">
       <div class="modal-box modal-confirm">

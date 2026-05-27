@@ -10,7 +10,7 @@
         <i class="fa-solid fa-rotate" [class.fa-spin]="cargando"></i> Actualizar
       </button>
       
-      <!-- 🔥 NUEVO BOTÓN DE RESPALDO -->
+      <!-- 🔥 BOTÓN DE RESPALDO -->
       <button class="btn-respaldo" (click)="descargarRespaldo()" [disabled]="cargandoRespaldo">
         <span *ngIf="!cargandoRespaldo"><i class="fa-solid fa-database"></i> Descargar Respaldo (.sql)</span>
         <span *ngIf="cargandoRespaldo"><i class="fa-solid fa-spinner fa-spin"></i> Generando...</span>
@@ -33,17 +33,19 @@
         <tbody>
           @for (log of logs; track log.id) {
             <tr>
-              <td class="col-fecha">{{ log.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+              <!-- Fecha abreviada con año a 2 dígitos (yy) -->
+              <td class="col-fecha">{{ log.fecha | date:'dd/MM/yy HH:mm' }}</td>
               
               <td>
-                <div class="user-cell">
+                <div class="user-cell" title="{{ log.usuario }}">
                   <span class="user-initials">{{ log.usuario[0] | uppercase }}</span>
                   <span class="user-name">{{ log.usuario }}</span>
                 </div>
               </td>
               
               <td>
-                <span class="badge-accion" [ngClass]="log.accion.toLowerCase()">
+                <!-- 🔥 title agregado para ver la acción completa al dejar el mouse 🔥 -->
+                <span class="badge-accion" [ngClass]="log.accion.toLowerCase()" title="{{ log.accion }}">
                   {{ log.accion }}
                 </span>
               </td>

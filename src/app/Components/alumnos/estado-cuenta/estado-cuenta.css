@@ -2,189 +2,257 @@
    1. ESTRUCTURA BASE Y CABECERA
    ========================================= */
 .wallet-wrapper { 
-  max-width: 950px; 
+  max-width: 1000px; 
   margin: 0 auto; 
-  animation: fadeIn 0.4s ease-out; 
+  animation: fadeIn 0.3s ease-out; 
   padding: 10px;
 }
 
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
 .student-summary-card { 
-  background: white; border-radius: 12px; padding: 12px 18px; 
-  border: 1px solid #e2e8f0; box-shadow: 0 2px 4px rgba(0,0,0,0.02); 
+  background: white; border-radius: 12px; padding: 16px 20px; 
+  border: 1px solid #cbd5e1; 
+  box-shadow: 0 4px 10px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.02); 
 }
 
-.header-row-integrated { display: flex; justify-content: space-between; align-items: center; gap: 30px; }
-.student-name { font-weight: 800; color: #0f172a; font-size: 1.1rem; margin: 0; white-space: nowrap; }
-.student-meta { color: #64748b; font-size: 0.8rem; font-weight: 500; margin: 0; white-space: nowrap; }
-.name-status-group { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
+.header-row-integrated { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+.identity-block { flex: 1 1 300px; }
+
+.student-name { font-weight: 800; color: #1e293b; font-size: 1.4rem; margin: 0; white-space: nowrap; }
+.student-meta { color: #64748b; font-size: 0.95rem; font-weight: 500; margin: 0; white-space: nowrap; }
+
+.name-status-group { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; flex-wrap: wrap; }
 
 .status-chip { 
-  padding: 2px 8px; border-radius: 15px; font-weight: 700; font-size: 0.65rem; 
-  display: inline-flex; align-items: center; gap: 4px; 
+  padding: 4px 10px; border-radius: 15px; font-weight: 800; font-size: 0.7rem; 
+  display: inline-flex; align-items: center; gap: 5px; text-transform: uppercase;
 }
 .chip-danger { background: #fee2e2; color: #dc2626; }
 .chip-success { background: #d1fae5; color: #059669; }
 
-/* TOTALES MINI */
-.stats-mini-row { display: flex; gap: 12px; flex: 1; }
+.stats-mini-row { display: flex; gap: 12px; flex-wrap: nowrap; flex: 1 0 auto; justify-content: flex-end; }
 .stat-mini-box { 
-  flex: 1; padding: 8px 10px; border-radius: 8px; 
+  min-width: 135px; padding: 12px 10px; border-radius: 8px; 
   text-align: center; border: 1px solid transparent; 
   display: flex; flex-direction: column; justify-content: center; align-items: center;
 }
-.s-label { font-size: 0.55rem; font-weight: 700; text-transform: uppercase; color: #64748b; margin-bottom: 3px; }
-.s-value { font-size: 0.95rem; font-weight: 700; margin: 0; }
+.s-label { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; margin-bottom: 4px; }
+.s-value { font-size: 1.15rem; font-weight: 800; margin: 0; }
+
 .s-blue   { background: #eff6ff; border-color: #dbeafe; color: #2563eb; }
 .s-purple { background: #faf5ff; border-color: #f3e8ff; color: #9333ea; }
 .s-orange { background: #fff7ed; border-color: #ffedd5; color: #ea580c; }
 .s-red    { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
 
 /* =========================================
-   2. NAVEGACIÓN Y TABS (MODO CLARO)
+   2. NAVEGACIÓN Y FILTRO 
    ========================================= */
-.semester-scroller { display: flex; gap: 8px; margin-top: 10px; padding-bottom: 5px; overflow-x: auto; }
-.pill-btn { 
-  flex: 1; background: white; border: 1px solid #e2e8f0; 
-  padding: 8px; border-radius: 30px; font-size: 0.8rem; 
-  font-weight: 600; cursor: pointer; color: #64748b;
-  transition: all 0.2s ease;
+.navigation-controls { 
+  display: flex; justify-content: space-between; align-items: center; 
+  flex-wrap: wrap; gap: 15px; margin-top: 15px; 
 }
-.pill-btn.active { background: #eff6ff; color: #2563eb; border-color: #3b82f6; }
+
+.filter-wrapper { display: flex; align-items: center; gap: 10px; }
+.filter-label { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;}
+
+.custom-dropdown { position: relative; min-width: 150px; user-select: none; }
+.dropdown-trigger {
+  display: flex; justify-content: space-between; align-items: center;
+  height: 42px; padding: 0 14px; 
+  border: 2px solid transparent; 
+  border-radius: 8px;
+  background-color: #f1f5f9; 
+  font-size: 0.9rem; font-weight: 700; color: #475569;
+  cursor: pointer; transition: all 0.2s ease;
+}
+.dropdown-trigger:hover { background-color: #e2e8f0; }
+.dropdown-trigger.open { border-color: #2563eb; background-color: white; color: #1e293b; }
+.icon-chevron { font-size: 0.75rem; color: #94a3b8; transition: transform 0.3s ease; }
+.dropdown-trigger.open .icon-chevron { transform: rotate(180deg); color: #2563eb; }
+
+.dropdown-menu-custom {
+  position: absolute; top: calc(100% + 4px); left: 0; width: 100%;
+  background: white; border: 1px solid #e2e8f0; border-radius: 8px;
+  box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); z-index: 99;
+  padding: 4px; animation: slideDown 0.15s ease forwards; transform-origin: top;
+}
+@keyframes slideDown { from { opacity: 0; transform: scaleY(0.9); } to { opacity: 1; transform: scaleY(1); } }
+
+.dropdown-item-custom {
+  padding: 8px 12px; font-size: 0.85rem; color: #475569; font-weight: 600;
+  cursor: pointer; border-radius: 6px; transition: all 0.15s ease;
+}
+.dropdown-item-custom:hover { background-color: #f1f5f9; color: #1e293b; }
+.dropdown-item-custom.active { background-color: #eff6ff; color: #2563eb; }
 
 .category-tabs { 
-  display: flex; background: #f1f5f9; padding: 4px; 
-  border-radius: 10px; border: 1px solid #e2e8f0; margin-top: 15px; 
+  display: flex; 
+  background: #f1f5f9; 
+  padding: 4px; 
+  border-radius: 10px; flex: 1; min-width: 300px; 
+  border: 1px solid #e2e8f0;
 }
 .cat-btn { 
-  flex: 1; padding: 8px 15px; font-size: 0.8rem; font-weight: 600; 
-  color: #64748b; border: 1px solid transparent; background: transparent; 
-  border-radius: 8px; cursor: pointer; transition: all 0.2s ease; 
+  flex: 1; padding: 8px 12px; font-size: 0.85rem; font-weight: 700; 
+  color: #64748b; 
+  border: 2px solid transparent; 
+  background: transparent; 
+  border-radius: 8px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
 }
+
 .cat-btn.active { 
-  background: white; color: #2563eb; border-color: white; 
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1); 
+  background: white; 
+  color: #2563eb; 
+  border-color: #2563eb; 
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05); 
 }
 
 /* =========================================
-   3. CUADRÍCULA DINÁMICA (DISEÑO ELÁSTICO)
+   3. TARJETAS DE CARGOS Y ANIMACIÓN
    ========================================= */
-.transactions-container { display: flex; flex-wrap: wrap; gap: 15px; width: 100%; }
-.tinted-card { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 8px; border: 1px solid transparent; min-height: 90px; }
+@keyframes contentFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.transactions-container { 
+  display: flex; flex-wrap: wrap; gap: 15px; width: 100%; margin-top: 15px; 
+  animation: contentFadeIn 0.3s ease-out; 
+}
+
+.tinted-card { 
+  display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; 
+  border-radius: 8px; border: 1px solid transparent; min-height: 95px; 
+}
 
 .layout-INSCRIPCION .tinted-card { flex: 1 1 100%; }
 .layout-MENSUALIDAD .tinted-card { flex: 0 0 calc(33.33% - 10px); min-width: 250px; }
 .layout-EXTRAS .tinted-card { flex: 1 1 280px; max-width: 100%; }
 
 .card-header { display: flex; justify-content: space-between; align-items: flex-start; width: 100%; }
-.tx-title { margin: 0; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70%; }
-.tx-status { font-size: 0.65rem; font-weight: 800; border-bottom: 2px solid currentColor; line-height: 1; }
+.tx-title { margin: 0; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; }
+.tx-status { font-size: 0.7rem; font-weight: 800; line-height: 1; text-transform: uppercase; }
 .card-body { overflow: hidden; }
-.tx-amount { margin: 2px 0; font-size: 1.05rem; font-weight: 600; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.card-footer { display: flex; gap: 12px; font-size: 0.65rem; font-weight: 700; opacity: 0.8; }
+.tx-amount { margin: 4px 0; font-size: 1rem; font-weight: 800; color: #475569; } 
 
-.card-pagado { background-color: #ecfdf5; border-color: #a7f3d0; color: #059669; }
-.card-vencido { background-color: #fef2f2; border-color: #fecaca; color: #dc2626; }
-.card-pendiente { background-color: #fefce8; border-color: #fef08a; color: #ca8a04; }
+.card-footer { display: flex; gap: 12px; font-size: 0.75rem; font-weight: 700; margin-top: 4px;}
+.card-footer i { margin-right: 4px; }
 
-/* BARRA "SIN CARGOS" */
-.empty-banner-row { flex: 1 1 100%; background: #ffffff; border: 2px dashed #3b82f6 !important; padding: 15px 25px; border-radius: 12px; display: flex; justify-content: center; align-items: center; }
-.banner-content { display: flex; align-items: center; gap: 20px; }
-.banner-icon-mini { width: 38px; height: 38px; background: #eff6ff; color: #3b82f6; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.1rem; }
-.banner-title-text { margin: 0; font-size: 0.85rem; font-weight: 900; color: #1e293b; letter-spacing: 0.5px; }
-.banner-subtitle-text { margin: 0; font-size: 0.75rem; color: #64748b; }
+.card-pagado { background-color: #d1fae5; border: 1px solid #a7f3d0; border-left: 6px solid #34d399 !important; }
+.card-pagado .tx-title, .card-pagado .tx-status, .card-pagado .card-footer { color: #059669; }
+
+.card-vencido { background-color: #fee2e2; border: 1px solid #fecaca; border-left: 6px solid #f87171 !important; }
+.card-vencido .tx-title, .card-vencido .tx-status, .card-vencido .card-footer { color: #b91c1c; } 
+
+.card-pendiente { background-color: #fef3c7; border-color: #fde047; border-left: 6px solid #fbbf24 !important; }
+.card-pendiente .tx-title, .card-pendiente .tx-status, .card-pendiente .card-footer { color: #b45309; }
+
+.empty-banner-row { flex: 1 1 100%; background: #ffffff; border: 2px dashed #cbd5e1; padding: 25px; border-radius: 12px; display: flex; justify-content: center; align-items: center; }
+.banner-content { display: flex; align-items: center; gap: 15px; }
+.banner-icon-mini { width: 45px; height: 45px; background: #f8fafc; color: #64748b; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.3rem; }
+.banner-title-text { margin: 0; font-size: 1rem; font-weight: 800; color: #1e293b; letter-spacing: 0.5px; }
+.banner-subtitle-text { margin: 4px 0 0 0; font-size: 0.85rem; color: #64748b; }
 
 /* =========================================
    4. BANNER DE INSTRUCCIONES
    ========================================= */
-.payment-instruction-banner { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; display: flex; gap: 16px; margin-top: 30px; }
-.banner-icon { background: #3b82f6; color: white; width: 48px; height: 48px; border-radius: 12px; display: flex; justify-content: center; align-items: center; font-size: 1.3rem; flex-shrink: 0; }
-.banner-body { flex: 1; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
-.banner-title { margin: 0 0 4px 0; font-size: 1.05rem; font-weight: 800; color: #1e293b; }
-.bank-details { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.85rem; color: #475569; background: white; padding: 10px 12px; border-radius: 8px; border: 1px dashed #cbd5e1; align-items: center; }
-.concept-alert { display: flex; gap: 8px; align-items: center; font-size: 0.8rem; color: #b45309; background: #fef3c7; padding: 10px 15px; border-radius: 8px; border-left: 4px solid #f59e0b; margin-top: 12px;}
+.payment-instruction-banner { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; display: flex; gap: 14px; align-items: center; }
+.banner-icon { background: #3b82f6; color: white; width: 42px; height: 42px; border-radius: 10px; display: flex; justify-content: center; align-items: center; font-size: 1.2rem; flex-shrink: 0; }
+.banner-body { flex: 1; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+.banner-title { margin: 0; font-size: 0.95rem; font-weight: 800; color: #1e293b; }
+.bank-details-inline { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.85rem; color: #475569; background: white; padding: 10px 14px; border-radius: 6px; border: 1px dashed #cbd5e1; align-items: center; }
+.divider { margin: 0 4px; color: #94a3b8; font-weight: bold; }
 
 /* =========================================
-   🌙 MODO OSCURO PREMIUM (EXACTO A TUS IMÁGENES VIEJAS)
+   🌙 MODO OSCURO 
    ========================================= */
-:host-context([data-theme='dark']) .student-summary-card { background: #0f172a; border-color: #1e293b; }
+:host-context([data-theme='dark']) .student-summary-card { background: #0f172a; border: 1px solid #334155 !important; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+
 :host-context([data-theme='dark']) .student-name { color: #f8fafc; }
+:host-context([data-theme='dark']) .student-meta { color: #64748b; }
 
-/* Cuadritos Resumen: Fondo transparente, borde de color */
-:host-context([data-theme='dark']) .stat-mini-box { background: transparent !important; }
-:host-context([data-theme='dark']) .stat-mini-box.s-blue { border-color: rgba(59, 130, 246, 0.4) !important; color: #60a5fa; }
-:host-context([data-theme='dark']) .stat-mini-box.s-purple { border-color: rgba(147, 51, 234, 0.4) !important; color: #c084fc; }
-:host-context([data-theme='dark']) .stat-mini-box.s-orange { border-color: rgba(234, 88, 12, 0.4) !important; color: #fb923c; }
-:host-context([data-theme='dark']) .stat-mini-box.s-red { border-color: rgba(220, 38, 38, 0.4) !important; color: #f87171; }
-:host-context([data-theme='dark']) .s-label { color: #94a3b8; }
+:host-context([data-theme='dark']) .chip-danger { background: rgba(239, 68, 68, 0.15) !important; color: #ef4444 !important; border: none; }
 
-/* 🔥 SEMESTRES EN OSCURO (Gris inactivo, Azul profundo relleno en activo) */
-:host-context([data-theme='dark']) .pill-btn { 
-  background: #1e293b; /* Fondo gris pizarra */
-  border: 1px solid #1e293b; 
-  color: #94a3b8; 
-}
-:host-context([data-theme='dark']) .pill-btn.active { 
-  background: rgba(30, 58, 138, 0.6) !important; /* Relleno Azul Profundo */
-  color: #60a5fa !important; 
-  border-color: #3b82f6 !important; /* Borde Azul Premium */
-  box-shadow: none !important;
-}
+:host-context([data-theme='dark']) .stat-mini-box { background: #151e32 !important; }
+:host-context([data-theme='dark']) .stat-mini-box.s-blue { background: rgba(37, 99, 235, 0.15) !important; border-color: #3b82f6; }
+:host-context([data-theme='dark']) .stat-mini-box.s-blue .s-label { color: #60a5fa; }
+:host-context([data-theme='dark']) .stat-mini-box.s-blue .s-value { color: #ffffff; }
 
-/* 🔥 TABS EN OSCURO (Igual que los semestres) */
-:host-context([data-theme='dark']) .category-tabs { 
-  background: #0f172a; border-color: #1e293b; padding: 4px;
-}
-:host-context([data-theme='dark']) .cat-btn { 
-  background: transparent; border: 1px solid transparent; color: #94a3b8; 
-}
-:host-context([data-theme='dark']) .cat-btn.active { 
-  background: rgba(30, 58, 138, 0.6) !important; /* Relleno Azul Profundo */
-  color: #60a5fa !important; 
-  border: 1px solid #3b82f6 !important; /* Borde Azul Premium */
-  border-radius: 8px;
-  box-shadow: none !important;
-}
+:host-context([data-theme='dark']) .stat-mini-box.s-purple { background: rgba(147, 51, 234, 0.15) !important; border-color: #a855f7; }
+:host-context([data-theme='dark']) .stat-mini-box.s-purple .s-label { color: #c084fc; }
+:host-context([data-theme='dark']) .stat-mini-box.s-purple .s-value { color: #ffffff; }
 
-/* 🔥 BANNER DE PAGOS OSCURO (AZUL PREMIUM MÁS OPACO) */
-:host-context([data-theme='dark']) .payment-instruction-banner { 
-  background: rgba(30, 58, 138, 0.5) !important;
-  border: 1px solid #3b82f6 !important; 
-}
+:host-context([data-theme='dark']) .stat-mini-box.s-orange { background: rgba(234, 88, 12, 0.15) !important; border-color: #f97316; }
+:host-context([data-theme='dark']) .stat-mini-box.s-orange .s-label { color: #fb923c; }
+:host-context([data-theme='dark']) .stat-mini-box.s-orange .s-value { color: #ffffff; }
 
-:host-context([data-theme='dark']) .banner-title { 
-  color: #ffffff; 
-}
+:host-context([data-theme='dark']) .stat-mini-box.s-red { background: rgba(220, 38, 38, 0.15) !important; border-color: #ef4444; }
+:host-context([data-theme='dark']) .stat-mini-box.s-red .s-label { color: #f87171; }
+:host-context([data-theme='dark']) .stat-mini-box.s-red .s-value { color: #ffffff; }
 
-/* 🔥 ¡IMPORTANTE! Esta es la que faltaba para que el banco no se vea blanco */
-:host-context([data-theme='dark']) .bank-details { 
-  background: #0f172a; /* Fondo azul muy oscuro para contrastar por encima del Azul Premium */
-  border: 1px dashed #3b82f6; /* Borde punteado azul */
-  color: #cbd5e1; 
-}
+:host-context([data-theme='dark']) .dropdown-trigger { background: #0f172a !important; border: 2px solid #334155 !important; color: #f8fafc; }
+:host-context([data-theme='dark']) .dropdown-trigger.open { border-color: #3b82f6 !important; background: #1e293b !important;}
+:host-context([data-theme='dark']) .dropdown-menu-custom { background: #1e293b; border-color: #334155; }
+:host-context([data-theme='dark']) .dropdown-item-custom { color: #cbd5e1; }
+:host-context([data-theme='dark']) .dropdown-item-custom:hover { background: rgba(255,255,255,0.05); color: white; }
+:host-context([data-theme='dark']) .dropdown-item-custom.active { background: rgba(37,99,235,0.2); color: #60a5fa; }
 
-:host-context([data-theme='dark']) .concept-alert { 
-  background: #0f172a !important; /* Fondo azul muy oscuro para contrastar */
-  color: #fbbf24 !important; /* Texto amarillo vivo */
-  border-left: 4px solid #f59e0b !important; /* Línea lateral amarilla */
-}
+:host-context([data-theme='dark']) .category-tabs { background: #0f172a; border: 1px solid #334155 !important; }
+:host-context([data-theme='dark']) .cat-btn.active { background: #1e293b; color: #60a5fa; border-color: #3b82f6; }
 
-/* Tarjetas y Banner Vacío en oscuro */
-:host-context([data-theme='dark']) .empty-banner-row { background: rgba(15, 23, 42, 0.4); border-color: rgba(59, 130, 246, 0.4) !important; }
-:host-context([data-theme='dark']) .banner-icon-mini { background: #0f172a; color: #3b82f6; }
-:host-context([data-theme='dark']) .banner-title-text { color: #cbd5e1; }
+:host-context([data-theme='dark']) .card-vencido { background: #231215 !important; border: 1px solid #e11d48 !important; border-left: 6px solid #ef4444 !important; }
+:host-context([data-theme='dark']) .card-vencido .tx-title, :host-context([data-theme='dark']) .card-vencido .tx-status, :host-context([data-theme='dark']) .card-vencido .card-footer { color: #f87171 !important; opacity: 1; } 
+
+:host-context([data-theme='dark']) .card-pagado { background: #092119 !important; border: 1px solid #059669 !important; border-left: 6px solid #10b981 !important; }
+:host-context([data-theme='dark']) .card-pagado .tx-title, :host-context([data-theme='dark']) .card-pagado .tx-status, :host-context([data-theme='dark']) .card-pagado .card-footer { color: #34d399 !important; opacity: 1; } 
+
+:host-context([data-theme='dark']) .card-pendiente { background: #261f0e !important; border: 1px solid #d97706 !important; border-left: 6px solid #f59e0b !important; }
+:host-context([data-theme='dark']) .card-pendiente .tx-title, :host-context([data-theme='dark']) .card-pendiente .tx-status, :host-context([data-theme='dark']) .card-pendiente .card-footer { color: #fbbf24 !important; opacity: 1; } 
+
+:host-context([data-theme='dark']) .tx-amount { color: #94a3b8 !important; }
+
+:host-context([data-theme='dark']) .empty-banner-row { background: #0f172a !important; border-color: #334155 !important; }
+:host-context([data-theme='dark']) .banner-icon-mini { background: #1e293b; color: #94a3b8; }
+:host-context([data-theme='dark']) .banner-title-text { color: #f8fafc; }
 :host-context([data-theme='dark']) .banner-subtitle-text { color: #94a3b8; }
-:host-context([data-theme='dark']) .tx-amount { color: #cbd5e1; }
 
-/* Colores tarjetas oscuras */
-:host-context([data-theme='dark']) .card-vencido { background: rgba(239, 68, 68, 0.05); border-color: rgba(239, 68, 68, 0.2); color: #f87171; }
-:host-context([data-theme='dark']) .card-pagado { background: rgba(16, 185, 129, 0.05); border-color: rgba(16, 185, 129, 0.2); color: #10b981; }
-:host-context([data-theme='dark']) .card-pendiente { background: rgba(234, 179, 8, 0.05); border-color: rgba(234, 179, 8, 0.2); color: #facc15; }
+:host-context([data-theme='dark']) .payment-instruction-banner { background: rgba(30, 58, 138, 0.3); border-color: #3b82f6; }
+:host-context([data-theme='dark']) .banner-title { color: #f8fafc; }
+:host-context([data-theme='dark']) .bank-details-inline { background: #0f172a; border-color: #3b82f6; color: #cbd5e1; }
 
-/* RESPONSIVIDAD */
-@media (max-width: 850px) {
-  .header-row-integrated { flex-direction: column; align-items: flex-start; gap: 15px; }
-  .stats-mini-row { width: 100%; }
-  .layout-MENSUALIDAD .tinted-card { flex: 1 1 100%; }
+/* =========================================
+   🔥 RESPONSIVO PARA CELULARES
+   ========================================= */
+@media (max-width: 950px) {
+  .header-row-integrated { 
+    flex-direction: column; 
+    align-items: stretch; 
+    gap: 15px; 
+  }
+  
+  /* 🔥 CORRECCIÓN DEL ESPACIO EN BLANCO: Reseteamos el flex-basis */
+  .identity-block {
+    flex: 0 0 auto; 
+  }
+  
+  .stats-mini-row { 
+    width: 100%; 
+    flex-direction: column; 
+    gap: 10px;
+  }
+  
+  .stat-mini-box { 
+    width: 100%; 
+    min-width: unset; 
+  }
+  
+  .navigation-controls { 
+    flex-direction: column; 
+    align-items: stretch; 
+  }
+  
+  .layout-MENSUALIDAD .tinted-card { 
+    flex: 1 1 100%; 
+  }
 }

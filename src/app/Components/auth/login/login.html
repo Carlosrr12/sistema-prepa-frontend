@@ -1,12 +1,23 @@
 <div class="login-wrapper">
-  <div class="login-card">
+
+  @if (isLoading) {
+  <div class="fullscreen-loader">
+    <div class="loader-circle"></div>
+    <p>Cargando sistema...</p>
+  </div>
+  }
+
+  <div class="login-card" [class.fade-out]="isLoading">
 
     <div class="login-visual">
+      <div class="visual-overlay"></div>
       <div class="visual-content">
-        <h1>Sistema de Control Escolar</h1>
-        <p>Gestión administrativa y financiera integral.</p>
+        <h1>Preparatoria Juan Miranda N°16</h1>
+        <p>Sistema de Control Escolar</p>
       </div>
     </div>
+
+    <div class="login-divider"></div>
 
     <div class="login-form-container">
       <div class="form-header">
@@ -17,67 +28,77 @@
         <p>Ingresa tus credenciales para acceder</p>
       </div>
 
-      <form (ngSubmit)="login()" #loginForm="ngForm">
-
-        @if (errorMessage) {
+      <form (ngSubmit)="login()" #loginForm="ngForm" class="login-form">
+        
+        <div class="error-container">
+          @if (errorMessage) {
           <div class="error-banner">
             <i class="fa-solid fa-circle-exclamation"></i>
             {{ errorMessage }}
           </div>
-        }
-
-        <div class="input-group">
-          <label>USUARIO O CORREO</label>
-          <div class="input-wrapper">
-            <i class="fa-solid fa-envelope icon-left"></i>
-            <input
-              type="text"
-              [(ngModel)]="correo"
-              name="correo"
-              placeholder="nombre@ejemplo.com"
-              required>
-          </div>
-        </div>
-
-        <div class="input-group">
-          <label>CONTRASEÑA</label>
-          <div class="input-wrapper">
-            <i class="fa-solid fa-lock icon-left"></i>
-            <input
-              [type]="verPassword ? 'text' : 'password'"
-              [(ngModel)]="password"
-              name="password"
-              placeholder="••••••••"
-              required>
-            <button
-              type="button"
-              class="btn-toggle-pass"
-              (click)="togglePassword()">
-              <i class="fa-solid"
-                 [class.fa-eye]="!verPassword"
-                 [class.fa-eye-slash]="verPassword">
-              </i>
-            </button>
-          </div>
-        </div>
-
-        <button
-          type="submit"
-          class="btn-login"
-          [disabled]="isLoading || !loginForm.valid">
-
-          @if (isLoading) {
-            <i class="fa-solid fa-circle-notch fa-spin"></i>
-            Cargando...
-          } @else {
-            Entrar al Sistema
           }
-        </button>
+        </div>
 
-        <div class="form-footer">
-          <p>¿Problemas con tu acceso?
-            <a href="javascript:void(0)" (click)="mostrarSoporte()">Contactar a soporte</a>
-          </p>
+        <div class="form-body">
+          <div class="input-group">
+            <label>USUARIO O CORREO</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-envelope icon-left"></i>
+              <input
+                #correoInput
+                type="text"
+                [(ngModel)]="correo"
+                name="correo"
+                autocomplete="username"
+                placeholder="nombre@ejemplo.com"
+                required
+                (keydown.enter)="onEnterCorreo(); $event.preventDefault()">
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label>CONTRASEÑA</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-lock icon-left"></i>
+              <input
+                #passwordInput
+                [type]="verPassword ? 'text' : 'password'"
+                [(ngModel)]="password"
+                name="password"
+                autocomplete="current-password"
+                placeholder="••••••••"
+                required
+                (keydown.enter)="login(); $event.preventDefault()">
+
+              <button type="button" class="btn-toggle-pass" (click)="togglePassword()">
+                <i class="fa-solid" [class.fa-eye]="!verPassword" [class.fa-eye-slash]="verPassword"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="remember-box">
+            <label class="remember-label">
+              <input type="checkbox" [(ngModel)]="recordar" name="recordar">
+              <span class="custom-checkbox"></span>
+              Recordar en este dispositivo
+            </label>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-login" [disabled]="isLoading">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            Entrar al Sistema
+          </button>
+
+          <div class="form-footer">
+            <p>
+              ¿Problemas con tu acceso?
+              <a (click)="mostrarSoporte()">
+                <i class="fa-solid fa-headset"></i> Contactar a soporte
+              </a>
+            </p>
+          </div>
         </div>
 
       </form>

@@ -25,7 +25,7 @@ export class BitacoraComponent implements OnInit {
   
   logs: LogSistema[] = [];
   cargando: boolean = false;
-  cargandoRespaldo: boolean = false; // 🔥 Variable para el estado del botón de respaldo
+  cargandoRespaldo: boolean = false;
 
   ngOnInit() {
     this.obtenerLogs();
@@ -37,7 +37,6 @@ export class BitacoraComponent implements OnInit {
     // 🔥 TRUCO ANTI-CACHÉ: Generamos una marca de tiempo única
     const params = { t: new Date().getTime().toString() };
 
-    // Le pasamos el parámetro a la petición HTTP
     this.http.get<LogSistema[]>(`${environment.apiUrl}/bitacora`, { params }).subscribe({
       next: (data) => {
         this.logs = data;
@@ -50,7 +49,7 @@ export class BitacoraComponent implements OnInit {
     });
   }
 
-  // 🔥 NUEVA FUNCIÓN: Descargar Respaldo SQL (Corregida la zona horaria)
+  // 🔥 NUEVA FUNCIÓN: Descargar Respaldo SQL
   descargarRespaldo() {
     this.cargandoRespaldo = true;
     const urlRespaldo = `${environment.apiUrl}/reportes/respaldo`; 
@@ -69,14 +68,12 @@ export class BitacoraComponent implements OnInit {
         const horas = String(fechaLocal.getHours()).padStart(2, '0');
         const minutos = String(fechaLocal.getMinutes()).padStart(2, '0');
 
-        // Armamos el nombre: Respaldo_Prepa_15_04_2026_2245.sql
         enlace.download = `Respaldo_Prepa_${dia}_${mes}_${anio}_${horas}${minutos}.sql`;
         enlace.click();
         
         window.URL.revokeObjectURL(urlTemporal);
         this.cargandoRespaldo = false;
         
-        // Opcional: Recargar la bitácora para que muestre el log del respaldo que acabamos de hacer
         this.obtenerLogs(); 
       },
       error: (err) => {

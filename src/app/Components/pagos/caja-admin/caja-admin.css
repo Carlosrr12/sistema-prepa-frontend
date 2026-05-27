@@ -4,14 +4,16 @@
   --border: #e2e8f0;
   --red-main: #dc2626;
   --green-main: #16a34a;
+  /* 🔥 AZUL INTENSO COMO ANTES */
   --blue-main: #2563eb;
 }
 
-/* En Modo Oscuro, reasignamos las variables locales para que coincidan con las globales */
 [data-theme='dark'] {
   --text-main: #f1f5f9;
   --text-sub: #94a3b8;
   --border: #334155;
+  /* 🔥 AZUL ELÉCTRICO EN DARK MODE */
+  --blue-main: #3b82f6;
 }
 
 /* CONTENEDOR PRINCIPAL */
@@ -21,269 +23,239 @@
   max-width: 1100px;
   margin: 0 auto;
   animation: fadeIn 0.3s ease-out;
-  background-color: var(--bg-app); /* 🔥 Aseguramos que tome el fondo de la app */
+  background-color: var(--bg-app);
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 /* HEADER Y TOOLBAR */
-.page-header {
-  margin-bottom: 25px;
-}
+.page-header { margin-bottom: 25px; }
 
 .header-titles h1 {
-  font-size: 1.6rem;
-  font-weight: 800;
-  color: var(--text-main); /* 🔥 Adaptable */
-  margin: 0;
-  letter-spacing: -0.5px;
+  font-size: 1.6rem; font-weight: 800;
+  color: var(--text-main); margin: 0; letter-spacing: -0.5px;
 }
-
 .header-titles p {
-  color: var(--text-sub); /* 🔥 Adaptable */
-  margin: 5px 0 20px 0;
-  font-size: .95rem;
+  color: var(--text-sub); margin: 5px 0 20px 0; font-size: .95rem;
 }
 
-/* 🔥 BARRA DE FILTROS 🔥 */
 .filter-toolbar {
-  display: flex;
-  gap: 20px; 
-  align-items: center;
-  width: 100%;
+  display: flex; gap: 20px; align-items: center; width: 100%;
 }
 
 /* =========================================
-   ✨ CUSTOM DROPDOWNS 
+   CUSTOM DROPDOWNS Y MENÚS CONTORNEADOS
    ========================================= */
 .custom-dropdown { position: relative; user-select: none; flex-shrink: 0; }
-
 .gen-dropdown { width: 240px; }
 .grupo-dropdown { width: 200px; }
 
 .dropdown-trigger {
   display: flex; justify-content: space-between; align-items: center;
-  height: 42px; padding: 0 14px; 
-  border: 1px solid var(--border); /* 🔥 Adaptable */
+  height: 42px; padding: 0 14px;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background-color: var(--bg-card); /* 🔥 Adaptable */
-  color: var(--text-main); /* 🔥 Adaptable */
+  background-color: var(--bg-card);
+  color: var(--text-main);
   font-size: 0.9rem; font-weight: 600;
   cursor: pointer; transition: all 0.2s ease;
-  outline: none !important; 
+  outline: none !important;
 }
-
 .dropdown-trigger span {
-  flex: 1;
-  text-align: left;
-  overflow: hidden;
-  text-overflow: ellipsis; 
-  white-space: nowrap; 
+  flex: 1; text-align: left;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-
 .dropdown-trigger:hover { border-color: #93c5fd; }
-
 .dropdown-trigger:focus,
 .dropdown-trigger.open {
-  border: 1px solid #3b82f6 !important; 
+  border: 1px solid #3b82f6 !important;
   background-color: var(--bg-card);
-  color: var(--text-main) !important; 
-  box-shadow: 0 0 0 3px #bfdbfe !important; 
+  color: var(--text-main) !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15) !important;
   outline: none !important;
 }
 
 .icon-chevron { font-size: 0.8rem; color: var(--text-sub); transition: transform 0.3s ease; }
+.dropdown-trigger.open .icon-chevron { transform: rotate(180deg); color: #3b82f6 !important; }
 
-.dropdown-trigger.open .icon-chevron { 
-  transform: rotate(180deg); 
-  color: #3b82f6 !important; 
-}
-
+/* 🔥 EFECTO PÍLDORA DEL MENÚ */
 .dropdown-menu-custom {
   position: absolute; top: calc(100% + 8px); left: 0; width: 100%;
-  background: var(--bg-card); /* 🔥 Adaptable */
-  border: 1px solid var(--border); 
+  background: var(--bg-card);
+  border: 1px solid var(--border);
   border-radius: 8px;
-  box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); z-index: 100;
-  max-height: 250px; overflow-y: auto; padding: 6px 0;
+  box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+  z-index: 100;
+  max-height: 250px; overflow-y: auto;
+  padding: 8px;
   animation: slideDown 0.2s ease forwards; transform-origin: top;
+  scrollbar-width: none;
 }
+.dropdown-menu-custom::-webkit-scrollbar { display: none; }
 
-@keyframes slideDown { from { opacity: 0; transform: scaleY(0.9); } to { opacity: 1; transform: scaleY(1); } }
+@keyframes slideDown {
+  from { opacity: 0; transform: scaleY(0.9); }
+  to { opacity: 1; transform: scaleY(1); }
+}
 
 .dropdown-item-custom {
-  padding: 10px 16px; font-size: 0.9rem; color: var(--text-main); font-weight: 500;
-  cursor: pointer; transition: background 0.15s ease;
-  white-space: nowrap; 
+  padding: 9px 12px; font-size: 0.9rem; color: var(--text-main); font-weight: 500;
+  cursor: pointer; transition: background 0.15s ease; white-space: nowrap;
+  border-radius: 6px;
+  margin-bottom: 2px;
+  border: 1px solid transparent;
 }
-.dropdown-item-custom:hover { background-color: var(--bg-app); color: var(--blue-main); }
-.dropdown-item-custom.active { background-color: rgba(37, 99, 235, 0.1); color: var(--blue-main); font-weight: 700; }
+.dropdown-item-custom:hover { background-color: rgba(37, 99, 235, 0.08); color: #2563eb; }
 
-/* ESTADO DESHABILITADO */
+/* Contorno del elemento seleccionado */
+.dropdown-item-custom.active {
+  background-color: #eff6ff;
+  color: #2563eb;
+  font-weight: 700;
+  border-color: #bfdbfe;
+}
+
 .custom-dropdown.disabled { opacity: 0.6; pointer-events: none; }
-.custom-dropdown.disabled .dropdown-trigger { 
-  background-color: var(--bg-app); 
-  border-color: var(--border) !important; 
+.custom-dropdown.disabled .dropdown-trigger {
+  background-color: var(--bg-app);
+  border-color: var(--border) !important;
   color: var(--text-sub) !important;
 }
 
 /* =========================================
-   ✅ BUSCADOR 
+   BUSCADOR
    ========================================= */
-.search-box { 
-  position: relative; 
-  flex: 1; 
-}
-
+.search-box { position: relative; flex: 1; }
 .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-sub); }
 .search-box input {
-  width: 100%; height: 42px; padding: 0 10px 0 40px; 
+  width: 100%; height: 42px; padding: 0 40px;
   border: 1px solid var(--border);
-  border-radius: 8px; font-size: 0.9rem; outline: none; 
-  background-color: var(--bg-card); /* 🔥 Adaptable */
-  box-sizing: border-box;
-  color: var(--text-main); /* 🔥 Adaptable */
+  border-radius: 8px; font-size: 0.9rem; outline: none;
+  background-color: var(--bg-card);
+  box-sizing: border-box; color: var(--text-main);
+  transition: all 0.2s ease;
 }
-
-.search-box input:focus { 
-  border: 1px solid #3b82f6 !important; 
-  box-shadow: 0 0 0 3px #bfdbfe !important; 
+.search-box input:focus {
+  border: 1px solid #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15) !important;
   outline: none !important;
 }
 
+.clear-search-btn {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: transparent; border: none;
+  color: var(--text-sub); cursor: pointer; font-size: 1rem; padding: 4px; border-radius: 50%; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.clear-search-btn:hover { color: #ef4444; background-color: rgba(239, 68, 68, 0.1); }
+
 /* =========================================
-   ✅ ESTADO VACÍO INICIAL
+   ESTADO VACÍO INICIAL
    ========================================= */
 .initial-state-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
   padding: 80px 20px;
-  background: var(--bg-card); /* 🔥 Adaptable */
+  background: var(--bg-card);
   border-radius: 12px;
   box-shadow: 0 2px 10px rgba(0,0,0,0.02);
-  text-align: center;
-  margin-top: 20px;
+  text-align: center; margin-top: 20px;
   border: 1px solid var(--border);
 }
-
 .state-icon {
-  font-size: 2.5rem;
-  color: #3b82f6; 
-  background: rgba(37, 99, 235, 0.1); /* 🔥 Transparencia para modo oscuro */
-  width: 80px;
-  height: 80px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  margin-bottom: 20px;
+  font-size: 2.5rem; color: #2563eb;
+  background: rgba(37, 99, 235, 0.1);
+  width: 80px; height: 80px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; margin-bottom: 20px;
 }
-
-.initial-state-container h3 {
-  font-size: 1.25rem;
-  color: var(--text-main);
-  margin: 0 0 10px 0;
-  font-weight: 700;
-}
-
-.initial-state-container p {
-  color: var(--text-sub);
-  max-width: 450px;
-  margin: 0 0 25px 0;
-  line-height: 1.6;
-  font-size: 0.95rem;
-}
-
+.initial-state-container h3 { font-size: 1.25rem; color: var(--text-main); margin: 0 0 10px 0; font-weight: 700; }
+.initial-state-container p { color: var(--text-sub); max-width: 450px; margin: 0 0 25px 0; line-height: 1.6; font-size: 0.95rem; }
 .action-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 18px;
-  background: var(--bg-app); /* 🔥 Adaptable */
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  color: var(--text-sub);
-  font-size: 0.9rem;
-  font-weight: 500;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 18px; background: var(--bg-app);
+  border: 1px solid var(--border); border-radius: 20px;
+  color: var(--text-sub); font-size: 0.9rem; font-weight: 500;
 }
-
-.action-hint i { color: #3b82f6; }
+.action-hint i { color: #2563eb; }
 
 /* =========================================
-   ✅ TARJETAS DE ALUMNOS
+   TARJETAS DE ALUMNOS (MÁS COMPACTAS)
    ========================================= */
-.cards-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-}
+.cards-stack { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 
 .student-card {
-  background: var(--bg-card); /* 🔥 Adaptable */
+  background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px 20px; 
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  border-radius: 10px;
+  padding: 10px 16px;
+  display: flex; justify-content: space-between; align-items: center;
   transition: all .2s ease-in-out;
   box-shadow: 0 1px 3px rgba(0,0,0,.02);
-  cursor: pointer; 
+  cursor: pointer;
 }
-
 .student-card:hover {
-  border-color: var(--blue-main);
+  border-color: #93c5fd;
   transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(37, 99, 235, 0.08);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08);
 }
 
-.name-row { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; flex-wrap: wrap; }
-
+.card-info { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 2px;
+}
+.name-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .student-name {
-  font-size: 1.05rem;
-  font-weight: 600; 
-  color: var(--text-main); /* 🔥 Adaptable */
-  margin: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  word-break: break-word; 
+  font-size: 1rem; font-weight: 700;
+  color: var(--text-main); margin: 0;
+  letter-spacing: 0.2px; word-break: break-word;
 }
-
 .status-pill {
-  display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px;
-  font-size: .7rem; font-weight: 800; letter-spacing: .3px; white-space: nowrap; 
+  display: flex; align-items: center; gap: 6px;
+  padding: 3px 8px; border-radius: 20px;
+  font-size: .65rem; font-weight: 800; letter-spacing: .3px; white-space: nowrap;
 }
-
-.pill-danger { background: rgba(220, 38, 38, 0.15); color: #ef4444; } /* 🔥 Rojo suave */
-.pill-success { background: rgba(22, 163, 74, 0.15); color: #4ade80; } /* 🔥 Verde suave */
+.pill-danger { background: rgba(220, 38, 38, 0.15); color: #ef4444; }
+.pill-success { background: rgba(22, 163, 74, 0.15); color: #4ade80; }
+.pill-baja { background: #e2e8f0; color: #475569; }
 
 .meta-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.student-meta { font-size: .85rem; color: var(--text-sub); margin: 0; font-weight: 500; }
+.student-meta { font-size: .8rem; color: var(--text-sub); margin: 0; font-weight: 500; }
 
+/* Botón (Mismo para todos) */
 .btn-detail {
-  display: flex; align-items: center; gap: 8px; background: transparent; 
-  border: 1px solid transparent; color: var(--text-sub); font-weight: 600;
-  font-size: .85rem; padding: 8px 16px; border-radius: 8px; cursor: pointer;
-  transition: all .2s ease-in-out; white-space: nowrap; 
+  display: flex; align-items: center; gap: 8px;
+  background: #f1f5f9;
+  border: 1px solid transparent;
+  color: #475569; font-weight: 700;
+  font-size: .8rem; padding: 8px 14px; border-radius: 8px;
+  cursor: pointer; transition: all .2s ease-in-out; white-space: nowrap;
 }
-
-.btn-detail i { font-size: .95rem; color: var(--text-sub); transition: color .2s; }
-
 .student-card:hover .btn-detail {
-  background: rgba(37, 99, 235, 0.1); 
-  color: var(--blue-main); 
-  border-color: rgba(37, 99, 235, 0.2); 
+  background: #eff6ff; 
+  color: #2563eb;
+  border-color: #bfdbfe;
+}
+.student-card:hover .btn-detail i {
+  color: #2563eb;
 }
 
-.student-card:hover .btn-detail i {
-  color: var(--blue-main);
+/* Baja */
+/* 🔥 ESTILO PREMIUM PARA ALUMNOS EN BAJA (Más vida, menos "triste") */
+.card-baja {
+  background: #fcfcfc; /* Un blanco apenas entintado */
+  border: 1px solid #e2e8f0;
+  filter: saturate(0.5); /* Desaturamos los colores un 50% en lugar de quitarle toda la vida */
+  transition: all 0.3s ease;
+}
+.card-baja:hover {
+  filter: saturate(0.8); /* Al pasar el mouse, recuperan algo de color */
+  border-color: #cbd5e1;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+.card-baja .student-name {
+  color: #475569; /* Un gris azulado, no un gris muerto */
 }
 
 .animate-in { animation: slideUp .3s ease-out; }
@@ -292,72 +264,187 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* RESPONSIVE */
+/* =========================================
+   RESPONSIVIDAD
+   ========================================= */
 @media screen and (max-width: 900px) {
   .page-wrapper { padding: 15px; }
   .page-header { flex-direction: column; align-items: flex-start; gap: 15px; }
   .filter-toolbar { flex-direction: column; align-items: stretch; width: 100%; gap: 10px; }
   .gen-dropdown, .grupo-dropdown, .search-box { width: 100%; }
-  .student-card { flex-direction: column; align-items: flex-start; gap: 15px; }
-  .btn-detail { align-self: flex-start; width: 100%; justify-content: center; border: 1px solid var(--border); }
+  
+  .student-card { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .btn-detail { align-self: flex-start; width: 100%; justify-content: center; }
+}
+
+/* CELULARES */
+@media screen and (max-width: 480px) {
+  .student-card {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 38px !important;
+    gap: 10px !important;
+    align-items: center !important;
+    padding: 10px 12px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .card-info {
+    display: grid !important;
+    grid-template-columns: 100% !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+  }
+  .name-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, max-content) 24px !important;
+    gap: 8px !important;
+    align-items: center !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .student-name {
+    font-size: 0.9rem !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    margin: 0 !important;
+  }
+  .status-pill {
+    width: 24px !important;
+    height: 24px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    font-size: 0 !important;
+    position: relative !important;
+    overflow: hidden !important;
+  }
+  .status-pill i, .status-pill svg {
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    font-size: 0.85rem !important;
+    margin: 0 !important;
+    line-height: 1 !important;
+    display: block !important;
+  }
+  .pill-danger i, .pill-danger svg { color: #ef4444 !important; }
+  .pill-success i, .pill-success svg { color: #16a34a !important; }
+  .pill-baja i, .pill-baja svg { color: #64748b !important; }
+
+  .meta-row {
+    display: block !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .student-meta {
+    font-size: 0.75rem !important;
+  }
+
+  .btn-detail {
+    width: 38px !important;
+    height: 38px !important;
+    padding: 0 !important;
+    border: none !important;
+    background: #f1f5f9 !important;
+    border-radius: 8px !important;
+    font-size: 0 !important;
+    position: relative !important;
+    overflow: hidden !important;
+  }
+  .btn-detail i, .btn-detail svg {
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    font-size: 1.15rem !important;
+    color: #475569 !important;
+    margin: 0 !important;
+    line-height: 1 !important;
+    display: block !important;
+  }
+  .student-card:hover .btn-detail {
+    background: var(--blue-main) !important;
+  }
+  .student-card:hover .btn-detail i,
+  .student-card:hover .btn-detail svg {
+    color: white !important;
+  }
 }
 
 /* ========================================================
-   🌙 MODO OSCURO (INYECCIÓN SEGURA PARA ANGULAR)
-   Aplica exactamente los estilos de la Imagen 1 y 2
+   MODO OSCURO
 ======================================================== */
-
-/* Fondo oscuro profundo para Dropdowns y Buscador */
 :host-context([data-theme='dark']) .dropdown-trigger,
-:host-context([data-theme='dark']) .dropdown-menu-custom,
-:host-context([data-theme='dark']) .search-box input {
-  background-color: #1a2235 !important;
-  border-color: #334155 !important;
-  color: #ffffff !important;
+:host-context([data-theme='dark']) .search-box input { 
+  background-color: #1a2235 !important; 
+  border-color: #334155 !important; 
+  color: #ffffff !important; 
 }
+:host-context([data-theme='dark']) .dropdown-trigger span { color: #ffffff !important; }
+:host-context([data-theme='dark']) .search-box input::placeholder { color: #64748b !important; opacity: 1 !important; }
 
-:host-context([data-theme='dark']) .dropdown-trigger span,
-:host-context([data-theme='dark']) .search-box input::placeholder {
-  color: #ffffff !important; /* Texto principal en blanco */
-  opacity: 1 !important;
-}
-
-/* Efecto Neón Azul al abrir/enfocar */
+/* Foco / abierto */
 :host-context([data-theme='dark']) .dropdown-trigger.open,
 :host-context([data-theme='dark']) .search-box input:focus {
-  border-color: #3b82f6 !important;
-  box-shadow: 0 0 0 1px #3b82f6, 0 0 12px rgba(59, 130, 246, 0.4) !important;
+  border-color: var(--blue-main) !important;
+  box-shadow: 0 0 0 1px var(--blue-main), 0 0 12px rgba(59, 130, 246, 0.4) !important;
 }
+:host-context([data-theme='dark']) .dropdown-trigger.open .icon-chevron { color: var(--blue-main) !important; }
 
-:host-context([data-theme='dark']) .dropdown-trigger.open .icon-chevron,
-:host-context([data-theme='dark']) .search-box input:focus + .search-icon {
-  color: #3b82f6 !important;
+/* Menú dropdown oscuro */
+:host-context([data-theme='dark']) .dropdown-menu-custom {
+  background: #1a2235 !important;
+  border-color: #334155 !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.5) !important;
 }
-
-/* Items del Dropdown en Modo Oscuro */
 :host-context([data-theme='dark']) .dropdown-item-custom {
   color: #cbd5e1 !important;
   background-color: transparent !important;
 }
-
-/* 🔥 AQUÍ ESTÁ LA CORRECCIÓN: Al pasar el cursor, fondo super oscuro y texto azul 🔥 */
 :host-context([data-theme='dark']) .dropdown-item-custom:hover {
-  background-color: #0f172a !important; /* Fondo oscuro de tu imagen */
-  color: #3b82f6 !important; /* Texto azul al pasar el mouse */
+  background-color: rgba(37, 99, 235, 0.15) !important;
+  color: #93c5fd !important;
 }
-
-/* Item Seleccionado (Estilo Imagen) */
 :host-context([data-theme='dark']) .dropdown-item-custom.active {
-  background-color: transparent !important; 
-  color: #3b82f6 !important;
+  background-color: rgba(59, 130, 246, 0.2) !important;
+  color: var(--blue-main) !important;
+  border-color: #3b82f6 !important;
   font-weight: 700 !important;
 }
 
-/* Dropdown deshabilitado */
-:host-context([data-theme='dark']) .custom-dropdown.disabled .dropdown-trigger {
-  background-color: rgba(0, 0, 0, 0.2) !important;
-  border-color: #334155 !important;
+:host-context([data-theme='dark']) .custom-dropdown.disabled .dropdown-trigger { 
+  background-color: rgba(0, 0, 0, 0.2) !important; 
+  border-color: #334155 !important; 
 }
-:host-context([data-theme='dark']) .custom-dropdown.disabled .dropdown-trigger span {
-  color: #64748b !important;
+:host-context([data-theme='dark']) .custom-dropdown.disabled .dropdown-trigger span { color: #64748b !important; }
+:host-context([data-theme='dark']) .clear-search-btn { color: #64748b; }
+:host-context([data-theme='dark']) .clear-search-btn:hover { color: #f87171; background-color: rgba(239, 68, 68, 0.15); }
+
+/* Tarjetas Modo Oscuro */
+:host-context([data-theme='dark']) .student-card { background: #1e293b; border-color: #334155; }
+:host-context([data-theme='dark']) .btn-detail { background: #0f172a; color: #94a3b8; border-color: transparent; }
+
+/* Hover botón dark */
+:host-context([data-theme='dark']) .student-card:hover .btn-detail {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+  border-color: rgba(59, 130, 246, 0.4);
+}
+@media screen and (min-width: 481px) {
+  :host-context([data-theme='dark']) .student-card:hover .btn-detail i { color: #93c5fd; }
+}
+
+/* 🔥 MODO OSCURO PARA BAJAS (Más vida) */
+:host-context([data-theme='dark']) .card-baja { 
+  background: #161e30; /* Un tono apenas más claro que el fondo oscuro */
+  border: 1px solid #2d3748; 
+}
+:host-context([data-theme='dark']) .card-baja .student-name { color: #94a3b8; }
+:host-context([data-theme='dark']) .pill-baja { 
+  background-color: rgba(71, 85, 105, 0.2) !important; 
+  color: #94a3b8 !important; 
 }

@@ -48,7 +48,10 @@
         <input type="text" 
                placeholder="Buscar por nombre o matrícula..." 
                [(ngModel)]="textoBusqueda"
-               (ngModelChange)="autoSeleccionarSiEsUnico()">
+               (ngModelChange)="onBusquedaChange()">
+        @if (textoBusqueda) {
+          <button class="clear-search-btn" (click)="limpiarBusqueda()"><i class="fa-solid fa-xmark"></i></button>
+        }
       </div>
     </div>
   </div>
@@ -67,19 +70,30 @@
   } @else {
     <div class="cards-stack">
       @for (alumno of alumnosFiltrados; track alumno.matricula) {
-        <div class="student-card animate-in" (click)="alumnoSeleccionado = alumno">
+        
+        <div class="student-card animate-in" 
+             [class.card-baja]="alumno.estatus === 'BAJA' || alumno.estatus === 'SUSPENDIDO'" 
+             (click)="alumnoSeleccionado = alumno">
           <div class="card-info">
             <div class="name-row">
               <h2 class="student-name">{{ alumno.nombre }}</h2>
-              <span class="status-pill" [class.pill-danger]="alumno.tiene_adeudo" [class.pill-success]="!alumno.tiene_adeudo">
-                <i class="fa-solid" [class.fa-circle-exclamation]="alumno.tiene_adeudo" [class.fa-circle-check]="!alumno.tiene_adeudo"></i>
-                {{ alumno.tiene_adeudo ? 'Con Adeudo' : 'Al Corriente' }}
+              
+              <span class="status-pill" 
+                    [class.pill-danger]="alumno.tiene_adeudo && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO'" 
+                    [class.pill-success]="!alumno.tiene_adeudo && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO'"
+                    [class.pill-baja]="alumno.estatus === 'BAJA' || alumno.estatus === 'SUSPENDIDO'">
+                <i class="fa-solid" 
+                   [class.fa-circle-exclamation]="alumno.tiene_adeudo && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO'" 
+                   [class.fa-circle-check]="!alumno.tiene_adeudo && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO'"
+                   [class.fa-user-slash]="alumno.estatus === 'BAJA' || alumno.estatus === 'SUSPENDIDO'"></i>
+                {{ alumno.estatus === 'BAJA' ? 'Baja' : (alumno.estatus === 'SUSPENDIDO' ? 'Suspendido' : (alumno.tiene_adeudo ? 'Con Adeudo' : 'Al Corriente')) }}
               </span>
             </div>
             <div class="meta-row">
               <span class="student-meta">No. Control: {{ alumno.matricula }} | Grupo: {{ alumno.grupo || 'S/G' }}</span>
             </div>
           </div>
+          
           <button class="btn-detail">
             <i class="fa-solid fa-file-invoice-dollar"></i>
             Ver Detalles

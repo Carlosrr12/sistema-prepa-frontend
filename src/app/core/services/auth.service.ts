@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
+import { BehaviorSubject } from 'rxjs'; // 🔥 IMPORTAMOS BEHAVIORSUBJECT
 
 @Injectable({
   providedIn: 'root'
@@ -11,35 +12,40 @@ export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
 
+  // 🔥 1. CREAMOS EL "ALTAVOZ" (BehaviorSubject)
+  // Inicia con el valor que haya en localStorage (o 'Usuario' si está vacío)
+  private nombreUsuarioSource = new BehaviorSubject<string>(localStorage.getItem('usuario_nombre') || 'Usuario');
+  
+  // Esto es lo que los componentes van a "escuchar"
+  public nombreUsuario$ = this.nombreUsuarioSource.asObservable();
+
   login(data: any) {
     return this.http.post(`${this.apiUrl}/login`, data);
   }
 
-  guardarSesion(token: string, rol: string, usuario: string) {
+  guardarSesion(token: string, rol: string, nombre: string, correo: string) {
     localStorage.setItem('token', token);
-    localStorage.setItem('rol', rol);
-    localStorage.setItem('usuario', usuario);
+    localStorage.setItem('usuario_rol', rol);
+    localStorage.setItem('usuario_nombre', nombre);
+    localStorage.setItem('usuario_correo', correo);
+    
+    // 🔥 Avisamos a toda la app del nombre al iniciar sesión
+    this.nombreUsuarioSource.next(nombre); 
   }
 
-  // 🔥 FUNCIÓN DE CERRAR SESIÓN
+  // 🔥 2. NUEVA FUNCIÓN PARA ACTUALIZAR EL NOMBRE EN TIEMPO REAL
+  actualizarNombreGlobal(nuevoNombre: string) {
+    localStorage.setItem('usuario_nombre', nuevoNombre);
+    this.nombreUsuarioSource.next(nuevoNombre); // ¡Hace sonar el altavoz!
+  }
+
   cerrarSesion() {
     const token = localStorage.getItem('token');
-    
     if (token) {
       const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-      console.log("Enviando aviso de logout a Flask..."); 
-      
       this.http.post(`${this.apiUrl}/logout`, {}, { headers }).subscribe({
-        next: (res) => {
-          console.log("✅ Flask respondió OK:", res); 
-          this.limpiarYSalir();
-        },
-        error: (err) => {
-          console.error("❌ Error de Flask al hacer logout:", err); 
-          // 💡 TIP UX: Quité el alert(). Si falla el servidor, igual queremos 
-          // sacar al usuario de la pantalla para que no se quede atascado.
-          this.limpiarYSalir();
-        }
+        next: () => this.limpiarYSalir(),
+        error: () => this.limpiarYSalir()
       });
     } else {
       this.limpiarYSalir();
@@ -52,56 +58,38 @@ export class AuthService {
   }
 
   obtenerRol() {
-    return localStorage.getItem('rol');
+    return localStorage.getItem('usuario_rol') || localStorage.getItem('rol');
   }
 
   obtenerToken() {
     return localStorage.getItem('token');
   }
 
-  // ✅ NUEVA FUNCIÓN SUPER SEGURA
   estaLogueado(): boolean {
     const token = localStorage.getItem('token');
-    
-    // 1. Si no hay token físico, no está logueado
     if (!token) return false;
 
-    // 2. Revisamos si el token es válido y no ha expirado
     if (this.tokenExpirado(token)) {
-      console.warn("⚠️ El token ha expirado o es inválido. Cerrando sesión por seguridad.");
-      this.limpiarYSalir(); // Lo sacamos automáticamente
+      this.limpiarYSalir(); 
       return false;
     }
-
     return true;
   }
 
-  // ✅ FUNCIÓN AUXILIAR: Decodifica el JWT y revisa la fecha 'exp'
   private tokenExpirado(token: string): boolean {
     try {
-      // Un JWT tiene el formato: header.payload.signature
       const payloadBase64 = token.split('.')[1]; 
-      
-      // Decodificamos el payload de Base64 a un objeto JSON
       const decodedJson = atob(payloadBase64);
       const decodedToken = JSON.parse(decodedJson);
 
-      // Si el token no tiene fecha de expiración, lo marcamos como inválido por seguridad
-      if (!decodedToken.exp) {
-        return true; 
-      }
+      if (!decodedToken.exp) return true; 
 
-      // JWT guarda la expiración en segundos, JavaScript usa milisegundos
       const expirationDate = decodedToken.exp * 1000;
       const fechaActual = new Date().getTime();
 
-      // ¿La fecha actual ya rebasó la fecha de expiración?
       return fechaActual > expirationDate;
-
     } catch (error) {
-      // Si alguien inventó un token falso que no se puede decodificar, fallará aquí.
-      // Retornamos 'true' (expirado/inválido) para bloquear el paso.
       return true;
     }
   }
-} 
+}

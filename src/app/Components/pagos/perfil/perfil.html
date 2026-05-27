@@ -49,16 +49,16 @@
         <div class="compact-grid">
           <div class="form-group full-width">
             <label>Nombre Completo</label>
-            <input type="text" [(ngModel)]="nombreUsuario" class="input-flat">
+            <input type="text" [(ngModel)]="nombreUsuario" class="input-flat" autocomplete="name">
           </div>
 
           <div class="form-group">
             <label>Correo Electrónico</label>
-            <input type="email" [(ngModel)]="correoUsuario" class="input-flat">
+            <input type="email" [(ngModel)]="correoUsuario" class="input-flat" autocomplete="email">
           </div>
 
           <div class="form-group button-container">
-            <button class="btn-action btn-dark" (click)="guardarInfoPersonal()" [disabled]="cargandoInfo">
+            <button class="btn-blue" (click)="guardarInfoPersonal()" [disabled]="cargandoInfo">
               <i class="fa-solid fa-save" *ngIf="!cargandoInfo"></i>
               {{ cargandoInfo ? '...' : 'Actualizar Datos' }}
             </button>
@@ -78,7 +78,8 @@
           <div class="form-group">
             <label>Contraseña Actual</label>
             <div class="input-group-password">
-              <input [type]="verPassActual ? 'text' : 'password'" [(ngModel)]="passActual" placeholder="••••••••" class="input-flat pe-5">
+              <!-- 🔥 CORRECCIÓN AQUÍ: Cambiado a autocomplete="new-password" -->
+              <input [type]="verPassActual ? 'text' : 'password'" [(ngModel)]="passActual" placeholder="••••••••" class="input-flat pe-5" autocomplete="new-password">
               <button class="btn-ver-pass" (click)="verPassActual = !verPassActual" type="button">
                 <i class="fa-solid" [ngClass]="verPassActual ? 'fa-eye-slash' : 'fa-eye'"></i>
               </button>
@@ -88,7 +89,7 @@
           <div class="form-group">
             <label>Nueva Contraseña</label>
             <div class="input-group-password">
-              <input [type]="verPassNueva ? 'text' : 'password'" [(ngModel)]="passNueva" placeholder="••••••••" class="input-flat pe-5">
+              <input [type]="verPassNueva ? 'text' : 'password'" [(ngModel)]="passNueva" placeholder="••••••••" class="input-flat pe-5" autocomplete="new-password">
               <button class="btn-ver-pass" (click)="verPassNueva = !verPassNueva" type="button">
                 <i class="fa-solid" [ngClass]="verPassNueva ? 'fa-eye-slash' : 'fa-eye'"></i>
               </button>

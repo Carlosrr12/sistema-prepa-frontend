@@ -9,7 +9,7 @@
 .sidebar {
   width: 260px;
   min-width: 260px;
-  background-color: #0f172a;
+  background-color: #0f172a; /* Fondo oscuro de la sidebar */
   color: white;
   display: flex;
   flex-direction: column;
@@ -23,39 +23,61 @@
   justify-content: space-between;
   align-items: center;
   padding: 0 20px;
-  height: 70px;
-  background-color: rgba(0, 0, 0, 0.2);
+  height: 60px; /* 🔥 Reducido de 70px a 60px para que la línea suba y empate perfectamente */
+  background-color: transparent; 
+  border-bottom: 1px solid #1e293b; 
 }
 
 .brand-info { display: flex; align-items: center; gap: 12px; }
 .logo-icon { font-size: 1.4rem; color: #3b82f6; }
-.brand-text { font-weight: 700; font-size: 0.9rem; white-space: nowrap; letter-spacing: 1px;}
-
+.brand-text { 
+  font-weight: 700; /* 🔥 Devuelto a negrita normal */
+  font-size: 0.9rem; /* 🔥 Devuelto a su tamaño original */
+  white-space: nowrap; 
+  letter-spacing: 1px;
+}
 .btn-toggle-sidebar {
   background: transparent;
   border: none;
   color: rgba(255, 255, 255, 0.5);
-  font-size: 1.2rem;
+  font-size: 1.4rem; /* Ligeramente más grande como en tu foto */
   cursor: pointer;
+  transition: color 0.2s;
 }
 .btn-toggle-sidebar:hover { color: white; }
 
-.sidebar-nav { margin-top: 15px; }
+/* 🔥 NUEVO DISEÑO DE BOTONES (TIPO PILL/BURBUJA) */
+.sidebar-nav { 
+  margin-top: 20px; 
+  padding: 0 16px; /* Espaciado lateral para separar el botón del borde */
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .sidebar-nav a {
   display: flex;
   align-items: center;
-  padding: 15px 25px;
-  color: rgba(255, 255, 255, 0.6);
-  text-decoration: none !important; /* Evita el azul y subrayado */
+  padding: 12px 16px;
+  color: #94a3b8; /* Color gris claro por defecto */
+  text-decoration: none !important;
   gap: 15px;
-  font-weight: 500;
-  transition: 0.2s;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: 12px; /* 🔥 Bordes totalmente redondeados */
+  transition: all 0.2s ease;
+  border-left: none; /* Quitamos la franja azul izquierda vieja */
 }
 
-.sidebar-nav a:hover, .sidebar-nav a.active {
-  background-color: rgba(37, 99, 235, 0.1);
-  color: #3b82f6;
-  border-left: 4px solid #3b82f6;
+.sidebar-nav a:hover {
+  background-color: rgba(255, 255, 255, 0.05); /* Hover gris muy sutil */
+  color: #f8fafc;
+}
+
+.sidebar-nav a.active {
+  background-color: #2563eb; /* 🔥 Fondo azul sólido (como en la foto "Generaciones") */
+  color: #ffffff; /* Texto blanco brillante */
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25); /* Sombre suave opcional para realzar */
 }
 
 /* CONTENIDO PRINCIPAL */
@@ -72,12 +94,20 @@
   overflow-y: auto;
 }
 
-/* ESTADOS COLAPSADOS */
+/* 🔥 ESTADOS COLAPSADOS (Ajustado para que el botón cuadrado siga centrado) */
 .sidebar-collapsed .sidebar { width: 80px; min-width: 80px; }
 .sidebar-collapsed .brand-text, 
 .sidebar-collapsed .nav-text { display: none; }
 .sidebar-collapsed .sidebar-brand { justify-content: center; padding: 0; }
 .sidebar-collapsed .brand-info .logo-icon { display: none; }
+
+.sidebar-collapsed .sidebar-nav {
+  padding: 0 12px; /* Margen menor al estar colapsado */
+}
+.sidebar-collapsed .sidebar-nav a {
+  padding: 12px 0;
+  justify-content: center; /* Centra el icono en el cuadro azul */
+}
 
 /* RESPONSIVIDAD */
 .btn-mobile-hamburguer { display: none; }
