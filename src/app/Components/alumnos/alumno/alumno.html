@@ -36,7 +36,7 @@
                 </div>
               </div>
             </div>
- 
+
             <button *ngIf="rolActual !== 'LECTURA'" class="btn-promo-execute" (click)="abrirModalPromover()" [disabled]="cargando">
               <i class="fa-solid fa-person-circle-check"></i> Enviar ({{ totalSeleccionados }})
             </button>
@@ -48,7 +48,7 @@
       }
     </div>
   </div>
- 
+
   <div class="table-card">
     
     <div class="table-toolbar">
@@ -73,7 +73,7 @@
             }
           </div>
         </div>
- 
+
         <div class="custom-dropdown" [class.disabled-dropdown]="filtroGeneracion === 0" (click)="$event.stopPropagation()">
           <div class="dropdown-trigger" [class.open]="dropdownGrupoAbierto" (click)="filtroGeneracion !== 0 ? toggleDropdownGrupo() : null">
             <span [style.color]="filtroGrupo === 0 ? 'var(--text-muted)' : 'var(--text-main)'">
@@ -93,7 +93,7 @@
             }
           </div>
         </div>
- 
+
         <div class="search-box">
           <i class="fa-solid fa-magnifying-glass search-icon"></i>
           <input type="text" placeholder="Buscar por nombre o matrícula..." [(ngModel)]="textoBusqueda" (ngModelChange)="onBusquedaChange()">
@@ -101,10 +101,10 @@
             <button class="clear-search-btn" (click)="limpiarBusqueda()"><i class="fa-solid fa-xmark"></i></button>
           }
         </div>
- 
+
       </div>
     </div>
- 
+
     @if (filtroGeneracion != 0 || textoBusqueda) {
       
       @if (filtroGeneracion != 0) {
@@ -126,7 +126,7 @@
           </div>
         </div>
       }
- 
+
       <div class="table-scroll table-responsive" [style.padding-top.px]="textoBusqueda ? 10 : 0">
         <table class="modern-table">
           <thead>
@@ -156,11 +156,11 @@
                 <td class="font-medium">
                   {{ alumno.apellido }} {{ alumno.nombre }}
                 </td> 
- 
+
                 <td>
                   <span class="stat-badge">Grupo {{ alumno.nombre_grupo || 'S/G' }}</span>
                 </td>
- 
+
                 <td>
                   <span class="badge" [class.badge-active]="alumno.estatus === 'ACTIVO'" [class.badge-baja]="alumno.estatus === 'BAJA' || alumno.matricula.includes('-BAJA')" [class.badge-egresado]="alumno.estatus === 'EGRESADO'">
                     {{ alumno.estatus }}
@@ -174,7 +174,7 @@
                     </button>
                   </div>
                 </td>
- 
+
               </tr>
             } @empty {
               <tr><td colspan="6" class="empty-table"><i class="fa-solid fa-users-slash"></i><p>No se encontraron resultados.</p></td></tr>
@@ -190,7 +190,7 @@
       </div>
     }
   </div>
- 
+
   @if (mostrarModal) {
     <div class="modal-backdrop">
       <div class="modal-box">
@@ -248,7 +248,7 @@
                 </div>
               </div>
             </div>
- 
+
             <div class="form-group" style="flex: 1;">
               <label>Grupo</label>
               <div class="custom-dropdown form-custom-dropdown" [class.disabled-dropdown]="!nuevoAlumno.id_generacion" (click)="$event.stopPropagation()">
@@ -282,7 +282,7 @@
       </div>
     </div>
   }
- 
+
   @if (mostrarModalEditar) {
     <div class="modal-backdrop">
       <div class="modal-box">
@@ -307,7 +307,7 @@
               <label>Fecha de Nacimiento</label>
               <input type="date" class="form-control custom-date-input" [(ngModel)]="alumnoAEditar.fecha_nacimiento">
             </div>
- 
+
             <div class="form-group" style="flex: 1;">
               <label>Estatus</label>
               <div class="custom-dropdown form-custom-dropdown" (click)="$event.stopPropagation()">
@@ -323,7 +323,7 @@
               </div>
             </div>
           </div>
- 
+
           @if (alumnoAEditar.estatus === 'BAJA') {
             <div class="form-group baja-date-box">
               <label class="baja-label">
@@ -337,7 +337,7 @@
               </p>
             </div>
           }
- 
+
           @if (alumnoAEditar.estatus === 'BAJA' && !alumnoAEditar.matricula.includes('-BAJA')) {
             <div class="reingreso-card">
               <div class="reingreso-info">
@@ -354,7 +354,7 @@
               </button>
             </div>
           }
- 
+
           <div style="display: flex; gap: 15px; margin-top: 0px; margin-bottom: 0px;">
             
             <div class="form-group" style="flex: 1; max-width: 50%;">
@@ -384,7 +384,6 @@
                   <i class="fa-solid fa-chevron-down icon-chevron"></i>
                 </div>
                 <div class="dropdown-menu-custom" *ngIf="dropdownGrupoEditAbierto">
-                  <div class="dropdown-item-custom" [class.active]="!alumnoAEditar.id_grupo" (click)="seleccionarGrupoEdit(null)">Sin Grupo</div>
                   @for (g of gruposEdicionFiltrados; track g.id_grupo) { 
                     <div class="dropdown-item-custom" [class.active]="alumnoAEditar.id_grupo === g.id_grupo" (click)="seleccionarGrupoEdit(g.id_grupo)">
                       Grupo {{ g.nombre_grupo }}
@@ -403,7 +402,7 @@
       </div>
     </div>
   }
- 
+
   @if (mostrarModalEliminar) {
     <div class="modal-backdrop">
       <div class="modal-box modal-confirm">
@@ -419,14 +418,13 @@
       </div>
     </div>
   }
- 
+
   @if (mostrarModalPromover) {
     <div class="modal-backdrop">
       <div class="modal-box modal-confirm">
         <div class="modal-body">
           <div class="promo-confirm-icon"><i class="fa-solid fa-person-arrow-up-from-line"></i></div>
           <h2>Confirmar Promoción</h2>
-          <!-- FIX: ahora muestra "EGRESADO" cuando semestreDestino === 7 -->
           <p>Vas a promover a <strong>{{ totalSeleccionados }}</strong> alumnos al
             <strong>{{ semestreDestino === 7 ? 'estado EGRESADO' : 'Semestre ' + semestreDestino }}</strong>.
           </p>
@@ -439,7 +437,7 @@
     </div>
   }
 </div>
- 
+
 <!-- 2 <div class="page-wrapper" (click)="cerrarTodosDropdowns()">
   
   <div class="page-header">

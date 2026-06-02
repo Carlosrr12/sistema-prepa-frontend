@@ -5,19 +5,27 @@
       <p>Sincronizando información...</p>
     </div>
   } @else {
-    
-    <!-- RESUMEN DEL ALUMNO -->
+
     <div class="student-summary-card mb-4">
       <div class="header-row-integrated">
+
         <div class="identity-block">
           <div class="name-status-group">
             <h2 class="student-name">{{ alumno?.nombre }}</h2>
-            <div class="status-chip" [class.chip-danger]="totalDeuda > 0" [class.chip-success]="totalDeuda === 0">
-              <i class="fa-solid" [class.fa-check-double]="totalDeuda === 0" [class.fa-triangle-exclamation]="totalDeuda > 0"></i>
+
+            <div class="status-chip"
+                 [class.chip-danger]="totalDeuda > 0"
+                 [class.chip-success]="totalDeuda === 0">
+              <i class="fa-solid"
+                 [class.fa-check-double]="totalDeuda === 0"
+                 [class.fa-triangle-exclamation]="totalDeuda > 0"></i>
               {{ totalDeuda > 0 ? 'Con Adeudo' : 'Al Corriente' }}
             </div>
           </div>
-          <p class="student-meta">Matrícula: {{ alumno?.matricula }} &nbsp;|&nbsp; Grupo: {{ alumno?.grupo }}</p>
+
+          <p class="student-meta">
+            Matrícula: {{ alumno?.matricula }} &nbsp;|&nbsp; Grupo: {{ alumno?.grupo }}
+          </p>
         </div>
 
         <div class="stats-mini-row">
@@ -25,37 +33,45 @@
             <span class="s-label">Inscripciones</span>
             <span class="s-value">{{ deudaPorCategoria('INSCRIPCION') | currency }}</span>
           </div>
+
           <div class="stat-mini-box s-purple">
             <span class="s-label">Mensualidades</span>
             <span class="s-value">{{ deudaPorCategoria('MENSUALIDAD') | currency }}</span>
           </div>
+
           <div class="stat-mini-box s-orange">
-            <span class="s-label">Examenes Extras</span>
+            <span class="s-label">Extras</span>
             <span class="s-value">{{ deudaPorCategoria('EXTRAS') | currency }}</span>
           </div>
+
           <div class="stat-mini-box s-red">
             <span class="s-label">Total Deuda</span>
             <span class="s-value">{{ totalDeuda | currency }}</span>
           </div>
         </div>
+
       </div>
     </div>
 
-    <!-- 🔥 NUEVOS CONTROLES (Filtro Desplegable + Tabs) -->
     <div class="navigation-controls mb-4">
-      
+
       <div class="filter-wrapper">
         <span class="filter-label">Periodo:</span>
+
         <div class="custom-dropdown" (click)="$event.stopPropagation()">
-          <div class="dropdown-trigger" [class.open]="dropdownSemestreAbierto" (click)="toggleDropdownSemestre($event)">
+          <div class="dropdown-trigger"
+               [class.open]="dropdownSemestreAbierto"
+               (click)="toggleDropdownSemestre($event)">
             <span class="trigger-text">{{ semestreActivo }}° Semestre</span>
             <i class="fa-solid fa-chevron-down icon-chevron"></i>
           </div>
-          
+
           @if (dropdownSemestreAbierto) {
             <div class="dropdown-menu-custom">
               @for (s of semestres; track s) {
-                <div class="dropdown-item-custom" [class.active]="semestreActivo === s" (click)="seleccionarSemestre(s)">
+                <div class="dropdown-item-custom"
+                     [class.active]="semestreActivo === s"
+                     (click)="seleccionarSemestre(s)">
                   {{ s }}° Semestre
                 </div>
               }
@@ -65,30 +81,82 @@
       </div>
 
       <div class="category-tabs">
-        <button class="cat-btn" [class.active]="categoriaActiva === 'INSCRIPCION'" (click)="categoriaActiva = 'INSCRIPCION'">Inscripciones</button>
-        <button class="cat-btn" [class.active]="categoriaActiva === 'MENSUALIDAD'" (click)="categoriaActiva = 'MENSUALIDAD'">Mensualidades</button>
-        <button class="cat-btn" [class.active]="categoriaActiva === 'EXTRAS'" (click)="categoriaActiva = 'EXTRAS'">Examenes Extras</button>
+        <button class="cat-btn"
+                [class.active]="categoriaActiva === 'INSCRIPCION'"
+                (click)="cambiarCategoria('INSCRIPCION')">
+          Inscr.
+        </button>
+
+        <button class="cat-btn"
+                [class.active]="categoriaActiva === 'MENSUALIDAD'"
+                (click)="cambiarCategoria('MENSUALIDAD')">
+          Mens.
+        </button>
+
+        <button class="cat-btn"
+                [class.active]="categoriaActiva === 'EXTRAS'"
+                (click)="cambiarCategoria('EXTRAS')">
+          Extras
+        </button>
       </div>
 
     </div>
-    
-    <!-- TARJETAS DE CARGOS -->
-    <div class="transactions-container" [ngClass]="'layout-' + categoriaActiva">
+
+    <div class="transactions-container"
+         [ngClass]="'layout-' + categoriaActiva"
+         [class.animate-fade]="isAnimating">
+
       @for (p of pagosFiltrados; track p.id) {
         <div class="tinted-card" [ngClass]="'card-' + p.estado_ui">
+
           <div class="card-header">
-            <h5 class="tx-title">{{ p.concepto }}</h5>
-            <span class="tx-status">{{ p.estado_ui | uppercase }}</span>
+            <div class="title-op-wrapper">
+              <h5 class="tx-title">{{ p.concepto }}</h5>
+
+              @if (p.oportunidad) {
+                <span class="oportunidad-badge">
+                  {{ abreviarOportunidad(p.oportunidad) }}
+                </span>
+              }
+            </div>
+
+            <span class="tx-status">
+              {{ p.es_parcial ? 'ABONADO' : (p.estado_ui | uppercase) }}
+            </span>
           </div>
-          <div class="card-body">
-            <h4 class="tx-amount">{{ (p.pagado ? p.monto : (p.restante || p.monto)) | currency }} MXN</h4>
+
+        <div class="card-details">
+            
+            <div class="card-col-left">
+              <h4 class="tx-amount">
+                @if (p.es_parcial) {
+                  {{ p.restante | currency }} MXN
+                } @else {
+                  {{ p.monto | currency }} MXN
+                }
+              </h4>
+              
+              @if (p.pagado || p.es_parcial) {
+                <span class="tx-folio">
+                  <i class="fa-solid fa-receipt"></i> Folio: {{ p.folio }}
+                </span>
+              }
+            </div>
+
+            <div class="card-col-right">
+              @if (p.es_parcial) {
+                <span class="original-cost">
+                  (Costo original: {{ p.monto | currency }})
+                </span>
+              }
+
+              <span class="tx-date">
+                <i class="fa-solid fa-calendar-day"></i> {{ p.fecha_pago || 'PAGO PENDIENTE' }}
+              </span>
+            </div>
+
           </div>
-          <div class="card-footer">
-            <span class="tx-date"><i class="fa-solid fa-calendar-day"></i> {{ p.fecha_pago || 'PAGO PENDIENTE' }}</span>
-            @if (p.pagado || p.es_parcial) {
-              <span class="tx-folio"><i class="fa-solid fa-receipt"></i> Folio: {{ p.folio }}</span>
-            }
-          </div>
+
         </div>
       } @empty {
         <div class="empty-banner-row animate-in">
@@ -96,22 +164,27 @@
             <div class="banner-icon-mini">
               <i class="fa-solid fa-folder-open"></i>
             </div>
+
             <div class="banner-text">
               <h5 class="banner-title-text">SIN CARGOS PENDIENTES</h5>
-              <p class="banner-subtitle-text">No se encontraron registros de {{ categoriaActiva | lowercase }} en el periodo seleccionado.</p>
+              <p class="banner-subtitle-text">
+                No se encontraron registros de {{ categoriaActiva | lowercase }} en el periodo seleccionado.
+              </p>
             </div>
           </div>
         </div>
       }
+
     </div>
 
-    <!-- BANNER DE INSTRUCCIONES BANCARIAS -->
-    <div class="payment-instruction-banner mt-4">
+    <div class="payment-instruction-banner mt-3">
       <div class="banner-icon">
         <i class="fa-solid fa-building-columns"></i>
       </div>
+
       <div class="banner-body">
         <h4 class="banner-title">Información para realizar tus pagos</h4>
+
         <div class="bank-details-inline">
           <span><strong>Banco:</strong> Banco Azteca</span>
           <span class="divider">•</span>

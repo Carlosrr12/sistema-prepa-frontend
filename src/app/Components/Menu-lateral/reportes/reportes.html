@@ -45,7 +45,6 @@
 
   <div class="row g-4">
     
-    <!-- CORTE DE CAJA -->
     <div class="col-12 col-xl-6">
       <div class="card shadow-sm h-100">
         <div class="card-body d-flex flex-column p-4">
@@ -58,11 +57,9 @@
           </div>
 
           <div class="mt-auto d-grid gap-2 d-sm-flex">
-            <!-- 🔥 BOTÓN PDF PREMIUM 🔥 -->
             <button class="btn btn-pdf flex-fill" (click)="descargarCorteCaja('pdf')">
               <i class="fas fa-file-pdf me-1"></i> PDF
             </button>
-            <!-- 🔥 BOTÓN EXCEL PREMIUM 🔥 -->
             <button class="btn btn-excel flex-fill" (click)="descargarCorteCaja('excel')">
               <i class="fas fa-file-excel me-1"></i> Excel
             </button>
@@ -71,11 +68,10 @@
       </div>
     </div>
 
-    <!-- HISTÓRICO DE INGRESOS -->
     <div class="col-12 col-xl-6">
       <div class="card shadow-sm h-100">
         <div class="card-body d-flex flex-column p-4">
-          <h5 class="fw-bold mb-3"><i class="fas fa-history text-primary me-2"></i> Histórico de Ingresos</h5>
+          <h5 class="fw-bold mb-3"><i class="fas fa-history text-primary me-2"></i> Historial de Ingresos</h5>
           <div class="row g-2 mb-4">
             <div class="col-12 col-sm-6">
               <label class="form-label text-muted small fw-bold">Inicio</label>
@@ -87,7 +83,6 @@
             </div>
           </div>
           <div class="mt-auto d-grid gap-2 d-sm-flex">
-            <!-- 🔥 BOTONES PREMIUM 🔥 -->
             <button class="btn btn-pdf flex-fill" (click)="descargarIngresos('pdf')"><i class="fas fa-file-pdf me-1"></i> PDF</button>
             <button class="btn btn-excel flex-fill" (click)="descargarIngresos('excel')"><i class="fas fa-file-excel me-1"></i> Excel</button>
           </div>
@@ -95,7 +90,6 @@
       </div>
     </div>
 
-    <!-- ALUMNOS CON DEUDAS -->
     <div class="col-12 col-xl-6">
       <div class="card shadow-sm h-100">
         <div class="card-body d-flex flex-column p-4">
@@ -112,7 +106,7 @@
                 <div class="dropdown-menu-custom" *ngIf="dropdownAbierto === 'genDeudas'">
                   <div class="dropdown-item-custom" [class.active]="idGeneracion === ''" (click)="seleccionarGenDeudas('', 'Seleccione...')">Seleccione...</div>
                   @for (g of generaciones; track g.id) {
-                    <div class="dropdown-item-custom" [class.active]="idGeneracion === g.id" (click)="seleccionarGenDeudas(g.id, g.nombre)">{{ g.nombre }}</div>
+                    <div class="dropdown-item-custom" [class.active]="idGeneracion === g.id" (click)="seleccionarGenDeudas(g.id, g.nombre, g.fecha_inicio)">{{ g.nombre }}</div>
                   }
                 </div>
               </div>
@@ -143,7 +137,7 @@
                 </div>
                 <div class="dropdown-menu-custom" *ngIf="dropdownAbierto === 'semDeudas'">
                   <div class="dropdown-item-custom" [class.active]="semestreDeudas === ''" (click)="seleccionarSemestreDeudas('')">Todos</div>
-                  @for (s of semestres; track s) {
+                  @for (s of semestresDeudasDisponibles; track s) {
                     <div class="dropdown-item-custom" [class.active]="semestreDeudas === s" (click)="seleccionarSemestreDeudas(s)">{{ s }}° Semestre</div>
                   }
                 </div>
@@ -152,7 +146,6 @@
 
           </div>
           <div class="mt-auto d-grid gap-2 d-sm-flex">
-            <!-- 🔥 BOTONES PREMIUM 🔥 -->
             <button class="btn btn-pdf flex-fill" (click)="descargarDeudores('pdf')"><i class="fas fa-file-pdf me-1"></i> PDF</button>
             <button class="btn btn-excel flex-fill" (click)="descargarDeudores('excel')"><i class="fas fa-file-excel me-1"></i> Excel</button>
           </div>
@@ -160,7 +153,6 @@
       </div>
     </div>
 
-    <!-- ALUMNOS AL CORRIENTE -->
     <div class="col-12 col-xl-6">
       <div class="card shadow-sm h-100">
         <div class="card-body d-flex flex-column p-4">
@@ -177,7 +169,7 @@
                 <div class="dropdown-menu-custom" *ngIf="dropdownAbierto === 'genCorriente'">
                   <div class="dropdown-item-custom" [class.active]="genCorriente === ''" (click)="seleccionarGenCorriente('', 'Seleccione...')">Seleccione...</div>
                   @for (g of generaciones; track g.id) {
-                    <div class="dropdown-item-custom" [class.active]="genCorriente === g.id" (click)="seleccionarGenCorriente(g.id, g.nombre)">{{ g.nombre }}</div>
+                    <div class="dropdown-item-custom" [class.active]="genCorriente === g.id" (click)="seleccionarGenCorriente(g.id, g.nombre, g.fecha_inicio)">{{ g.nombre }}</div>
                   }
                 </div>
               </div>
@@ -208,7 +200,7 @@
                 </div>
                 <div class="dropdown-menu-custom" *ngIf="dropdownAbierto === 'semCorriente'">
                   <div class="dropdown-item-custom" [class.active]="semestreCorriente === ''" (click)="seleccionarSemestreCorriente('')">Todos</div>
-                  @for (s of semestres; track s) {
+                  @for (s of semestresCorrienteDisponibles; track s) {
                     <div class="dropdown-item-custom" [class.active]="semestreCorriente === s" (click)="seleccionarSemestreCorriente(s)">{{ s }}° Semestre</div>
                   }
                 </div>
@@ -217,7 +209,6 @@
 
           </div>
           <div class="mt-auto d-grid gap-2 d-sm-flex">
-            <!-- 🔥 BOTONES PREMIUM 🔥 -->
             <button class="btn btn-pdf flex-fill" (click)="descargarAlCorriente('pdf')"><i class="fas fa-file-pdf me-1"></i> PDF</button>
             <button class="btn btn-excel flex-fill" (click)="descargarAlCorriente('excel')"><i class="fas fa-file-excel me-1"></i> Excel</button>
           </div>

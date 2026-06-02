@@ -8,8 +8,8 @@ export const routes: Routes = [
   // 🚪 MÓDULO DE AUTENTICACIÓN (Login) - Lazy Loading
   { 
     path: 'login', 
-    loadComponent: () => import('./Components/auth/login/login').then(m => m.LoginComponent)
-    // O si usas auth.routes.ts: loadChildren: () => import('./Components/auth/auth.routes').then(m => m.AUTH_ROUTES)
+    loadComponent: () => import('./Components/auth/login/login').then(m => m.LoginComponent),
+    title: 'Iniciar Sesión | EPC JMU' // 🔥 AÑADIDO
   },
   
   // 🛡️ SECCIÓN ADMINISTRATIVA - Lazy Loading
@@ -22,47 +22,57 @@ export const routes: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { 
         path: 'dashboard', 
-        loadComponent: () => import('./Components/Menu-lateral/dashboard/dashboard').then(m => m.DashboardComponent) 
+        loadComponent: () => import('./Components/Menu-lateral/dashboard/dashboard').then(m => m.DashboardComponent),
+        title: 'Inicio | EPC JMU' // 🔥 AÑADIDO
       },
       { 
         path: 'usuarios', 
-        loadComponent: () => import('./Components/usuarios/usuarios').then(m => m.UsuariosComponent) 
+        loadComponent: () => import('./Components/usuarios/usuarios').then(m => m.UsuariosComponent),
+        title: 'Usuarios | EPC JMU' // 🔥 AÑADIDO
       },
       { 
         path: 'generaciones', 
-        loadComponent: () => import('./Components/Menu-lateral/generaciones/generaciones').then(m => m.GeneracionesComponent) 
+        loadComponent: () => import('./Components/Menu-lateral/generaciones/generaciones').then(m => m.GeneracionesComponent),
+        title: 'Generaciones | EPC JMU' // 🔥 AÑADIDO
       },
       { 
         path: 'alumnos', 
-        loadComponent: () => import('./Components/alumnos/alumno/alumno').then(m => m.AlumnoComponent) 
+        loadComponent: () => import('./Components/alumnos/alumno/alumno').then(m => m.AlumnoComponent),
+        title: 'Lista de Alumnos | EPC JMU' // 🔥 AÑADIDO
       },
       { 
         path: 'grupos', 
-        loadComponent: () => import('./Components/Menu-lateral/grupos/grupos').then(m => m.GruposComponent) 
+        loadComponent: () => import('./Components/Menu-lateral/grupos/grupos').then(m => m.GruposComponent),
+        title: 'Grupos | EPC JMU' // 🔥 AÑADIDO
       },
       { 
         path: 'costos', 
-        loadComponent: () => import('./Components/pagos/estructura-pagos/estructura-pagos').then(m => m.EstructuraPagosComponent) 
+        loadComponent: () => import('./Components/pagos/estructura-pagos/estructura-pagos').then(m => m.EstructuraPagosComponent),
+        title: 'Estructura de Pagos | EPC JMU' // 🔥 AÑADIDO
       },
       { 
         path: 'caja', 
-        loadComponent: () => import('./Components/pagos/caja-admin/caja-admin').then(m => m.CajaComponent) 
+        loadComponent: () => import('./Components/pagos/caja-admin/caja-admin').then(m => m.CajaComponent),
+        title: 'Registro de Pagos | EPC JMU' // 🔥 AÑADIDO
       },
       { 
         path: 'perfil', 
-        loadComponent: () => import('./Components/pagos/perfil/perfil').then(m => m.PerfilComponent) 
+        loadComponent: () => import('./Components/pagos/perfil/perfil').then(m => m.PerfilComponent),
+        title: 'Mi Perfil | EPC JMU' // 🔥 AÑADIDO
       },
       { 
         path: 'reportes', 
-        loadComponent: () => import('./Components/Menu-lateral/reportes/reportes').then(m => m.Reportes) 
+        loadComponent: () => import('./Components/Menu-lateral/reportes/reportes').then(m => m.Reportes),
+        title: 'Reportes | EPC JMU' // 🔥 AÑADIDO
       },
       
       // ✅ BITÁCORA RESTRINGIDA
       { 
         path: 'bitacora', 
         loadComponent: () => import('./Components/Menu-lateral/bitacora/bitacora').then(m => m.BitacoraComponent),
-        canActivate: [authGuard], // Aseguramos que el guard se ejecute de nuevo aquí
-        data: { roles: ['SISTEMAS'] } 
+        canActivate: [authGuard],
+        data: { roles: ['SISTEMAS'] },
+        title: 'Bitácora | EPC JMU' // 🔥 AÑADIDO
       }
     ]
   },
@@ -77,12 +87,13 @@ export const routes: Routes = [
       { path: '', redirectTo: 'estado-cuenta', pathMatch: 'full' },
       { 
         path: 'estado-cuenta', 
-        loadComponent: () => import('./Components/alumnos/estado-cuenta/estado-cuenta').then(m => m.EstadoCuentaComponent) 
+        loadComponent: () => import('./Components/alumnos/estado-cuenta/estado-cuenta').then(m => m.EstadoCuentaComponent),
+        title: 'Estado de Cuenta | EPC JMU' // 🔥 AÑADIDO
       },
-      // 🔥 LA SOLUCIÓN: Le damos al alumno su propia ruta de perfil
       { 
         path: 'perfil', 
-        loadComponent: () => import('./Components/pagos/perfil/perfil').then(m => m.PerfilComponent) 
+        loadComponent: () => import('./Components/pagos/perfil/perfil').then(m => m.PerfilComponent),
+        title: 'Mi Perfil | EPC JMU' // 🔥 AÑADIDO
       }
     ]
   },
@@ -90,10 +101,6 @@ export const routes: Routes = [
   // Ruta comodín para manejar errores 404
   { path: '**', redirectTo: 'login' }
 ];
-
-
-
-
 
 /* import { Routes } from '@angular/router';
 import { LoginComponent } from './Components/auth/login/login';

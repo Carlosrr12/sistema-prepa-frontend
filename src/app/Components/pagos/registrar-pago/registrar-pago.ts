@@ -23,6 +23,7 @@ export class RegistrarPagoComponent implements OnInit {
   rolActual: string = '';
 
   categoriaActiva: 'INS' | 'MEN' | 'EXT' = 'MEN';
+  isAnimating: boolean = false;
   semestreSeleccionado: number = 1;
   semestres: number[] = [1];
   todosLosPagos: any[] = [];
@@ -47,6 +48,9 @@ export class RegistrarPagoComponent implements OnInit {
   modalPagarVisible: boolean = false;
   confirmDialog = { visible: false, titulo: '', mensaje: '', tipo: '', id: 0 };
 
+  // 🔥 VARIABLE ANTI DOBLE-CLIC
+  procesandoPago: boolean = false;
+
   nuevoCobro: any = { concepto: '', monto: 0, oportunidad: '1ra Oportunidad', mes: 1, anio: 2026 };
 
   datosEdicion: any = {
@@ -64,10 +68,17 @@ export class RegistrarPagoComponent implements OnInit {
   pagoSeleccionado: any = null;
   datosCobro = { fecha: '', folio: '', monto_recibido: 0 };
 
+  abreviarOportunidad(op: string): string {
+    const mapa: any = {
+      '1ra Oportunidad': '1ra Op.',
+      '2da Oportunidad': '2da Op.',
+      '3ra Oportunidad': '3ra Op.'
+    };
+    return mapa[op] || op;
+  }
+
   // ══════════════════════════════════════════════════════════════
   //  HELPER CENTRAL DE SWEETALERT2 CON SOPORTE DE MODO OSCURO
-  //  Detecta [data-theme='dark'] en el <html> o <body> y aplica
-  //  estilos custom automáticamente en TODAS las alertas.
   // ══════════════════════════════════════════════════════════════
   private get esModoOscuro(): boolean {
     return (
@@ -79,7 +90,6 @@ export class RegistrarPagoComponent implements OnInit {
   private swal(opciones: SweetAlertOptions): Promise<any> {
     const oscuro = this.esModoOscuro;
 
-    // Construimos el objeto final sin spread de uniones — evita TS2769
     const merged: SweetAlertOptions = Object.assign(
       {} as SweetAlertOptions,
       {
@@ -105,7 +115,7 @@ export class RegistrarPagoComponent implements OnInit {
     return Swal.fire(merged);
   }
 
-  // ── Atajos semánticos (evitan repetir iconos y colores) ──────
+  // ── Atajos semánticos ──────
 
   private swalWarning(titulo: string, texto: string): Promise<any> {
     return this.swal({
@@ -114,8 +124,8 @@ export class RegistrarPagoComponent implements OnInit {
       icon: 'warning',
       confirmButtonText: 'Entendido',
       confirmButtonColor: '#d97706',
-      allowOutsideClick: false,   // no cierra al hacer clic afuera
-      allowEscapeKey: false,      // no cierra con ESC
+      allowOutsideClick: false,
+      allowEscapeKey: false,
       showClass: { popup: 'swal-animate-in' },
       hideClass: { popup: 'swal-animate-out' },
     });
@@ -131,7 +141,6 @@ export class RegistrarPagoComponent implements OnInit {
       allowOutsideClick: false,
       allowEscapeKey: false,
       timer: 3500,
-      timerProgressBar: true,
       showClass: { popup: 'swal-animate-in' },
       hideClass: { popup: 'swal-animate-out' },
     });
@@ -176,6 +185,17 @@ export class RegistrarPagoComponent implements OnInit {
     this.dropdownMesAbierto            = false;
     this.dropdownOportunidadAbierto    = false;
     this.dropdownOportunidadEditarAbierto = false;
+  }
+
+  // ── Tabs Categorías ──────────────────────────────────────────
+  cambiarCategoria(categoria: 'INS' | 'MEN' | 'EXT') {
+    if (this.categoriaActiva !== categoria) {
+      this.categoriaActiva = categoria;
+      this.isAnimating = false;
+      setTimeout(() => {
+        this.isAnimating = true;
+      }, 10);
+    }
   }
 
   // ── Dropdowns ────────────────────────────────────────────────
@@ -234,14 +254,22 @@ export class RegistrarPagoComponent implements OnInit {
     if (!this.alumno) return;
     this.http.get<any[]>(`${environment.apiUrl}/caja/historial/${this.alumno.matricula}`).subscribe({
       next: (res) => {
-        if (this.esBajaOSuspendido()) {
-          const semActual = Number(this.alumno.semestre_actual || 1);
-          this.todosLosPagos = res.filter(p =>
-            p.pagado || Number(p.semestre) <= semActual
-          );
+        if (this.esBajaOSuspendido() && this.alumno.fecha_baja) {
+          const fechaBajaObj = new Date(this.alumno.fecha_baja + 'T00:00:00');
+          const corteAño = fechaBajaObj.getFullYear();
+          const corteMes = fechaBajaObj.getMonth() + 1;
+          
+          this.todosLosPagos = res.filter(p => {
+            if (p.pagado || p.es_parcial || p.estado === 'EXENTO') return true; 
+            if (p.categoria === 'MENSUALIDAD' && p.mes && p.anio) {
+              return !(p.anio > corteAño || (p.anio === corteAño && p.mes > corteMes));
+            }
+            return true;
+          });
         } else {
           this.todosLosPagos = res;
         }
+        this.todosLosPagos.sort((a, b) => a.semestre - b.semestre || (a.mes || 0) - (b.mes || 0));
       },
       error: (err) => console.error('Error cargando historial', err)
     });
@@ -252,7 +280,7 @@ export class RegistrarPagoComponent implements OnInit {
       this.todosLosPagos
         .filter(p => {
           const estado = this.getEstado(p);
-          return p.categoria === cat && !p.pagado && estado !== 'futuro';
+          return p.categoria === cat && !p.pagado && estado !== 'futuro' && estado !== 'exento';
         })
         .reduce((acc, p) => acc + (p.restante !== undefined ? p.restante : p.monto), 0);
 
@@ -319,9 +347,15 @@ export class RegistrarPagoComponent implements OnInit {
       anio:        Number(this.nuevoCobro.anio)
     };
 
-    this.http.post(`${environment.apiUrl}/caja/crear`, payload).subscribe(() => {
-      this.modalAgregarVisible = false;
-      this.cargarDatosIndividuales();
+    this.http.post(`${environment.apiUrl}/caja/crear`, payload).subscribe({
+      next: () => {
+        this.modalAgregarVisible = false;
+        this.cargarDatosIndividuales();
+        this.swalSuccess('¡Cargo Agregado!', `El cargo <b>${concepto}</b> fue registrado correctamente.`);
+      },
+      error: (err) => {
+        this.swalError('Error al guardar', err.error?.error || 'No se pudo registrar el cargo. Intenta de nuevo.');
+      }
     });
   }
 
@@ -343,9 +377,40 @@ export class RegistrarPagoComponent implements OnInit {
   }
 
   guardarEdicion() {
-    this.http.put(`${environment.apiUrl}/caja/pago/${this.datosEdicion.id}`, this.datosEdicion).subscribe(() => {
-      this.modalEditarVisible = false;
-      this.cargarDatosIndividuales();
+    this.http.put(`${environment.apiUrl}/caja/pago/${this.datosEdicion.id}`, this.datosEdicion).subscribe({
+      next: () => {
+        this.modalEditarVisible = false;
+        this.cargarDatosIndividuales();
+        this.swalSuccess('¡Registro Actualizado!', `Los cambios en <b>${this.datosEdicion.concepto}</b> se guardaron correctamente.`);
+      },
+      error: (err) => {
+        this.swalError('Error al actualizar', err.error?.error || 'No se pudieron guardar los cambios. Intenta de nuevo.');
+      }
+    });
+  }
+
+  // ── Aplicar Beca ──────────────────────────────────────────────
+  aplicarBeca(id: number, concepto: string) {
+    this.swal({
+      title: '¿Aplicar Beca?',
+      html: `¿Estás seguro de marcar <b>${concepto}</b> como exento? El alumno no tendrá que pagarlo.`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, aplicar beca',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#3b82f6'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.http.put(`${environment.apiUrl}/caja/exentar/${id}`, {}).subscribe({
+          next: () => {
+            this.cargarDatosIndividuales();
+            this.swalSuccess('Beca Aplicada', 'El cobro ha sido exentado correctamente.');
+          },
+          error: (err) => {
+            this.swalError('Error', err.error?.error || 'No se pudo aplicar la beca.');
+          }
+        });
+      }
     });
   }
 
@@ -362,11 +427,11 @@ export class RegistrarPagoComponent implements OnInit {
 
   prepararPago(event: any, pago: any) {
     event.preventDefault();
-    if (pago.pagado) {
+    if (pago.pagado || pago.estado === 'EXENTO') {
       this.confirmDialog = {
         visible: true,
-        titulo:  '¿Revertir pago?',
-        mensaje: `¿Estás seguro de cancelar el pago de "${pago.concepto}"? El recibo volverá a estado de deuda.`,
+        titulo:  '¿Revertir acción?',
+        mensaje: `¿Estás seguro de cancelar la acción de "${pago.concepto}"? El recibo volverá a estado de deuda.`,
         tipo:    'revertir',
         id:      pago.id
       };
@@ -383,20 +448,37 @@ export class RegistrarPagoComponent implements OnInit {
 
   ejecutarConfirmacion() {
     if (this.confirmDialog.tipo === 'eliminar') {
-      this.http.delete(`${environment.apiUrl}/caja/pago/${this.confirmDialog.id}`).subscribe(() => {
-        this.confirmDialog.visible = false;
-        this.cargarDatosIndividuales();
+      this.http.delete(`${environment.apiUrl}/caja/pago/${this.confirmDialog.id}`).subscribe({
+        next: () => {
+          this.confirmDialog.visible = false;
+          this.cargarDatosIndividuales();
+          this.swalSuccess('¡Cargo Eliminado!', 'El registro fue borrado correctamente del historial.');
+        },
+        error: (err) => {
+          this.confirmDialog.visible = false;
+          this.swalError('Error al eliminar', err.error?.error || 'No se pudo eliminar el registro. Intenta de nuevo.');
+        }
       });
     } else if (this.confirmDialog.tipo === 'revertir') {
-      this.http.put(`${environment.apiUrl}/caja/revertir/${this.confirmDialog.id}`, {}).subscribe(() => {
-        this.confirmDialog.visible = false;
-        this.cargarDatosIndividuales();
+      this.http.put(`${environment.apiUrl}/caja/revertir/${this.confirmDialog.id}`, {}).subscribe({
+        next: () => {
+          this.confirmDialog.visible = false;
+          this.cargarDatosIndividuales();
+          this.swalSuccess('Acción Revertida', 'El registro ha vuelto a estado de deuda.');
+        },
+        error: (err) => {
+          this.confirmDialog.visible = false;
+          this.swalError('Error al revertir', err.error?.error || 'No se pudo revertir la acción. Intenta de nuevo.');
+        }
       });
     }
   }
 
   // ── Confirmar cobro físico ────────────────────────────────────
   confirmarCobroFisico() {
+    // 🔥 CANDADO DE SEGURIDAD PARA ENTER: Evita procesar múltiples veces
+    if (this.procesandoPago) return;
+
     if (!this.datosCobro.monto_recibido || !this.datosCobro.fecha || !this.datosCobro.folio) {
       this.swalWarning(
         'Campos incompletos',
@@ -405,10 +487,20 @@ export class RegistrarPagoComponent implements OnInit {
       return;
     }
 
-    const payload = { id_pago: this.pagoSeleccionado.id, ...this.datosCobro };
+    // 🔥 BLOQUEAMOS EL BOTÓN Y EL ENTER
+    this.procesandoPago = true;
+
+    const payload = { 
+      id_pago: Number(this.pagoSeleccionado.id), 
+      monto_recibido: parseFloat(this.datosCobro.monto_recibido.toString()),
+      fecha: this.datosCobro.fecha,
+      folio: String(this.datosCobro.folio).trim()
+    };
 
     this.http.post(`${environment.apiUrl}/caja/registrar`, payload).subscribe({
       next: (res: any) => {
+        // 🔥 DESBLOQUEAMOS EL BOTÓN AL TERMINAR
+        this.procesandoPago = false;
         this.modalPagarVisible = false;
         this.cargarDatosIndividuales();
         this.swalSuccess(
@@ -417,6 +509,8 @@ export class RegistrarPagoComponent implements OnInit {
         );
       },
       error: (err) => {
+        // 🔥 DESBLOQUEAMOS EL BOTÓN SI HAY ERROR PARA QUE PUEDAN CORREGIR
+        this.procesandoPago = false;
         this.swalError(
           'Error al registrar',
           err.error?.error || 'Ocurrió un problema al procesar el cobro. Verifica el folio e intenta de nuevo.'
@@ -427,18 +521,24 @@ export class RegistrarPagoComponent implements OnInit {
 
   // ── Helpers de estado ─────────────────────────────────────────
   getEstado(p: any): string {
-    if (p.pagado)     return 'pagado';
+    // 1. Prioridad Máxima: Becas
+    if (p.estado && p.estado.toUpperCase() === 'EXENTO') return 'exento'; 
+    
+    // 2. Prioridad Secundaria: Pagos Completos o Parciales
+    if (p.pagado)    return 'pagado';
     if (p.es_parcial) return 'parcial';
+
+    // 3. Reglas de Deuda
     if (p.categoria === 'EEE' || p.categoria === 'EXT') return 'deuda';
 
     const semAlumno = Number(this.alumno?.semestre_actual || this.alumno?.semestre || 1);
     if (Number(p.semestre) < semAlumno) return 'deuda';
     if (p.categoria === 'INSCRIPCION' && Number(p.semestre) === semAlumno) return 'deuda';
+    
     if (!p.mes || !p.anio) return 'futuro';
 
     const hoy = new Date();
-    const diferenciaMeses =
-      (p.anio - hoy.getFullYear()) * 12 + (p.mes - (hoy.getMonth() + 1));
+    const diferenciaMeses = (p.anio - hoy.getFullYear()) * 12 + (p.mes - (hoy.getMonth() + 1));
 
     if (diferenciaMeses < 0)   return 'deuda';
     if (diferenciaMeses === 0) return hoy.getDate() <= 5 ? 'cerca' : 'deuda';
@@ -451,306 +551,25 @@ export class RegistrarPagoComponent implements OnInit {
       deuda:   'Vencido',
       cerca:   'Por Vencer',
       futuro:  'Pendiente',
-      parcial: 'Abonado'
+      parcial: 'Abonado',
+      exento:  'Becado'
     };
     return mapa[this.getEstado(p)];
   }
-}
 
-/* import { Component, Input, Output, EventEmitter, inject, OnInit, HostListener } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { FormsModule } from '@angular/forms';
-import { environment } from '../../../../environments/environment';
-import { AuthService } from '../../../core/services/auth.service';
-import Swal from 'sweetalert2'; 
+  formatearFolio(folio: string, monto: number, mostrarMonto: boolean): string {
+    if (!folio) return '';
+    let strFolio = String(folio);
 
-@Component({
-  selector: 'app-registrar-pago',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './registrar-pago.html',
-  styleUrl: './registrar-pago.css'
-})
-export class RegistrarPagoComponent implements OnInit {
-  private http = inject(HttpClient);
-  private auth = inject(AuthService); 
-
-  @Input() alumno: any = null; 
-  @Output() cerrar = new EventEmitter<void>();
-
-  rolActual: string = ''; 
-
-  categoriaActiva: 'INS' | 'MEN' | 'EXT' = 'MEN'; 
-  semestreSeleccionado: number = 1; 
-  semestres: number[] = [1];
-  todosLosPagos: any[] = []; 
-
-  dropdownSemestreAbierto: boolean = false;
-  dropdownMesAbierto: boolean = false;
-  dropdownOportunidadAbierto: boolean = false;
-
-  meses = [
-    { valor: 1, nombre: 'Enero' }, { valor: 2, nombre: 'Febrero' }, { valor: 3, nombre: 'Marzo' },
-    { valor: 4, nombre: 'Abril' }, { valor: 5, nombre: 'Mayo' }, { valor: 6, nombre: 'Junio' },
-    { valor: 7, nombre: 'Julio' }, { valor: 8, nombre: 'Agosto' }, { valor: 9, nombre: 'Septiembre' },
-    { valor: 10, nombre: 'Octubre' }, { valor: 11, nombre: 'Noviembre' }, { valor: 12, nombre: 'Diciembre' }
-  ];
-  oportunidades = ['1ra Oportunidad', '2da Oportunidad', '3ra Oportunidad'];
-
-  modalAgregarVisible: boolean = false;
-  modalEditarVisible: boolean = false;
-  modalPagarVisible: boolean = false;
-  confirmDialog = { visible: false, titulo: '', mensaje: '', tipo: '', id: 0 };
-  
-  nuevoCobro: any = { concepto: '', monto: 0, oportunidad: '1ra Oportunidad', mes: 1, anio: 2026 };
-  datosEdicion: any = { id: 0, concepto: '', monto: 0, fecha: '', folio: '', pagado: false, es_parcial: false };
-  pagoSeleccionado: any = null;
-  datosCobro = { fecha: '', folio: '', monto_recibido: 0 };
-
-  ngOnInit() { 
-    this.rolActual = this.auth.obtenerRol() || ''; 
-    if (this.alumno) {
-      const estatus = (this.alumno.estatus || '').toUpperCase();
-      const semActual = Number(this.alumno.semestre_actual || 1);
-      this.semestreSeleccionado = semActual;
-
-      if (estatus === 'EGRESADO') {
-        this.semestres = [1, 2, 3, 4, 5, 6];
-        this.semestreSeleccionado = 6;
-      } else if (this.esBajaOSuspendido()) {
-        this.semestres = Array.from({ length: semActual }, (_, i) => i + 1);
-      } else {
-        // Activo: solo hasta el semestre actual
-        this.semestres = Array.from({ length: semActual }, (_, i) => i + 1);
+    if (!mostrarMonto) {
+      // Si es pago completo, limpiamos y quitamos cualquier "($450)" que venga de la base de datos
+      return strFolio.replace(/\(\$.*?\)/g, '').trim();
+    } else {
+      // Si es un abono (múltiples o parcial), aseguramos que se vea la cantidad
+      if (strFolio.includes('(')) {
+        return strFolio; // Ya traía la cantidad guardada
       }
+      return `${strFolio}($${monto})`; // Le agregamos la cantidad
     }
-    this.cargarDatosIndividuales(); 
-  }
-
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: Event) {
-    this.dropdownSemestreAbierto = false;
-    this.dropdownMesAbierto = false;
-    this.dropdownOportunidadAbierto = false;
-  }
-
-  toggleDropdownSemestre() {
-    this.dropdownSemestreAbierto = !this.dropdownSemestreAbierto;
-    this.dropdownMesAbierto = false;
-    this.dropdownOportunidadAbierto = false;
-  }
-  seleccionarSemestre(s: number) {
-    this.semestreSeleccionado = s;
-    this.dropdownSemestreAbierto = false;
-  }
-
-  toggleDropdownMes() {
-    this.dropdownMesAbierto = !this.dropdownMesAbierto;
-    this.dropdownSemestreAbierto = false;
-    this.dropdownOportunidadAbierto = false;
-  }
-  seleccionarMes(m: number) {
-    this.nuevoCobro.mes = m;
-    this.dropdownMesAbierto = false;
-  }
-  obtenerNombreMes(mesValor: number): string {
-    const mes = this.meses.find(m => m.valor == mesValor);
-    return mes ? mes.nombre : 'Mes';
-  }
-
-  toggleDropdownOportunidad() {
-    this.dropdownOportunidadAbierto = !this.dropdownOportunidadAbierto;
-    this.dropdownSemestreAbierto = false;
-    this.dropdownMesAbierto = false;
-  }
-  seleccionarOportunidad(op: string) {
-    this.nuevoCobro.oportunidad = op;
-    this.dropdownOportunidadAbierto = false;
-  }
-
-  esBajaOSuspendido(): boolean {
-    if (!this.alumno || !this.alumno.estatus) return false;
-    const estatus = this.alumno.estatus.toUpperCase();
-    return ['BAJA', 'SUSPENDIDO'].includes(estatus);
-  }
-
-  cargarDatosIndividuales() {
-    if (!this.alumno) return;
-    this.http.get<any[]>(`${environment.apiUrl}/caja/historial/${this.alumno.matricula}`).subscribe({
-      next: (res) => {
-        if (this.esBajaOSuspendido()) {
-          const semActual = Number(this.alumno.semestre_actual || 1);
-          this.todosLosPagos = res.filter(p => {
-            return p.pagado || Number(p.semestre) <= semActual;
-          });
-        } else {
-          this.todosLosPagos = res;
-        }
-      },
-      error: (err) => console.error("Error cargando historial", err)
-    });
-  }
-
-  get resumen() {
-    const sum = (cat: string) => this.todosLosPagos
-      .filter(p => {
-        const estado = this.getEstado(p);
-        return p.categoria === cat && !p.pagado && estado !== 'futuro';
-      })
-      .reduce((acc, p) => acc + (p.restante !== undefined ? p.restante : p.monto), 0);
-
-    return { 
-      ins: sum('INSCRIPCION'), 
-      men: sum('MENSUALIDAD'), 
-      ext: sum('EEE'), 
-      total: sum('INSCRIPCION') + sum('MENSUALIDAD') + sum('EEE') 
-    };
-  }
-
-  get itemsAMostrar() {
-    const catMap: any = { 'INS': 'INSCRIPCION', 'MEN': 'MENSUALIDAD', 'EXT': 'EEE' };
-    const semBuscado = Number(this.semestreSeleccionado); 
-    return this.todosLosPagos.filter(p => p.categoria === catMap[this.categoriaActiva] && Number(p.semestre) === semBuscado);
-  }
-
-  get minHeightLista(): string {
-    if (!this.dropdownSemestreAbierto) return '0px';
-    const alturaMenu = Math.min(this.semestres.length * 39 + 12, 320);
-    return `${alturaMenu}px`;
-  }
-
-  abrirModalAgregar() {
-    const hoy = new Date();
-    this.nuevoCobro = { 
-      concepto: '', monto: '', oportunidad: '1ra Oportunidad',
-      mes: hoy.getMonth() + 1, anio: hoy.getFullYear()
-    };
-    this.dropdownMesAbierto = false;
-    this.dropdownOportunidadAbierto = false;
-    this.modalAgregarVisible = true;
-  }
-
-  guardarNuevoCobro() {
-    const payload = {
-      matricula: this.alumno.matricula, 
-      categoria: this.categoriaActiva === 'INS' ? 'INSCRIPCION' : (this.categoriaActiva === 'MEN' ? 'MENSUALIDAD' : 'EEE'),
-      semestre: this.semestreSeleccionado, 
-      concepto: this.nuevoCobro.concepto,
-      monto: this.nuevoCobro.monto,
-      oportunidad: this.nuevoCobro.oportunidad,
-      mes: Number(this.nuevoCobro.mes),
-      anio: Number(this.nuevoCobro.anio)
-    };
-    this.http.post(`${environment.apiUrl}/caja/crear`, payload).subscribe(() => {
-      this.modalAgregarVisible = false; 
-      this.cargarDatosIndividuales();
-    });
-  }
-
-  abrirModalEditar(pago: any) {
-    this.datosEdicion = { 
-      id: pago.id, concepto: pago.concepto, monto: pago.monto,
-      fecha: pago.fecha_raw || '', folio: pago.folio || '', pagado: pago.pagado, es_parcial: pago.es_parcial
-    };
-    this.modalEditarVisible = true;
-  }
-
-  guardarEdicion() {
-    this.http.put(`${environment.apiUrl}/caja/pago/${this.datosEdicion.id}`, this.datosEdicion).subscribe(() => {
-      this.modalEditarVisible = false; 
-      this.cargarDatosIndividuales();
-    });
-  }
-
-  eliminarCobro(id: number) {
-    this.confirmDialog = { visible: true, titulo: '¿Eliminar este adeudo?', mensaje: 'Se borrará completamente del historial. Esta acción no se puede deshacer.', tipo: 'eliminar', id: id };
-  }
-
-  prepararPago(event: any, pago: any) {
-    event.preventDefault(); 
-    if (pago.pagado) {
-      this.confirmDialog = { visible: true, titulo: '¿Revertir pago?', mensaje: `¿Estás seguro de cancelar el pago de "${pago.concepto}"? El recibo volverá a estado de deuda.`, tipo: 'revertir', id: pago.id };
-      return; 
-    }
-    this.pagoSeleccionado = pago;
-    const hoy = new Date();
-    this.datosCobro.fecha = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`; 
-    this.datosCobro.folio = ''; 
-    this.datosCobro.monto_recibido = pago.restante !== undefined ? pago.restante : pago.monto; 
-    this.modalPagarVisible = true;
-  }
-
-  ejecutarConfirmacion() {
-    if (this.confirmDialog.tipo === 'eliminar') {
-      this.http.delete(`${environment.apiUrl}/caja/pago/${this.confirmDialog.id}`).subscribe(() => {
-        this.confirmDialog.visible = false;
-        this.cargarDatosIndividuales();
-      });
-    } else if (this.confirmDialog.tipo === 'revertir') {
-      this.http.put(`${environment.apiUrl}/caja/revertir/${this.confirmDialog.id}`, {}).subscribe(() => {
-        this.confirmDialog.visible = false;
-        this.cargarDatosIndividuales();
-      });
-    }
-  }
-
-  confirmarCobroFisico() {
-    if(!this.datosCobro.fecha || !this.datosCobro.folio || !this.datosCobro.monto_recibido) {
-      Swal.fire({
-        title: 'Campos incompletos',
-        text: 'Debes ingresar el Monto, Fecha y Folio obligatoriamente.',
-        icon: 'warning',
-        confirmButtonColor: '#d97706'
-      });
-      return;
-    }
-
-    const payload = { id_pago: this.pagoSeleccionado.id, ...this.datosCobro };
-    
-    this.http.post(`${environment.apiUrl}/caja/registrar`, payload).subscribe({
-      next: (res: any) => {
-        this.modalPagarVisible = false; 
-        this.cargarDatosIndividuales();
-        Swal.fire({
-          title: '¡Pago Registrado!',
-          text: res.message || 'El pago se procesó y vinculó al folio con éxito.',
-          icon: 'success',
-          confirmButtonColor: '#2563eb'
-        });
-      },
-      error: (err) => {
-        Swal.fire({
-          title: 'Error con el Folio',
-          text: err.error?.error || 'Ocurrió un problema al registrar el cobro.',
-          icon: 'error',
-          confirmButtonColor: '#ef4444'
-        });
-      }
-    });
-  }
-
-  getEstado(p: any): string {
-    if (p.pagado) return 'pagado'; 
-    if (p.es_parcial) return 'parcial'; 
-    if (p.categoria === 'EEE' || p.categoria === 'EXT') return 'deuda';
-
-    const semAlumno = Number(this.alumno?.semestre_actual || this.alumno?.semestre || 1);
-    if (Number(p.semestre) < semAlumno) return 'deuda'; 
-    if (p.categoria === 'INSCRIPCION' && Number(p.semestre) === semAlumno) return 'deuda';
-    if (!p.mes || !p.anio) return 'futuro'; 
-
-    const hoy = new Date();
-    const diferenciaMeses = (p.anio - hoy.getFullYear()) * 12 + (p.mes - (hoy.getMonth() + 1));
-
-    if (diferenciaMeses < 0) return 'deuda'; 
-    if (diferenciaMeses === 0) return hoy.getDate() <= 5 ? 'cerca' : 'deuda'; 
-    return 'futuro'; 
-  }
-
-  getTextoEstado(p: any): string {
-    const mapa: any = { 'pagado': 'Pagado', 'deuda': 'Vencido', 'cerca': 'Por Vencer', 'futuro': 'Pendiente', 'parcial': 'Abonado' };
-    return mapa[this.getEstado(p)];
   }
 }
- */

@@ -4,7 +4,6 @@
   --border: #e2e8f0;
   --red-main: #dc2626;
   --green-main: #16a34a;
-  /* 🔥 AZUL INTENSO COMO ANTES */
   --blue-main: #2563eb;
 }
 
@@ -12,7 +11,6 @@
   --text-main: #f1f5f9;
   --text-sub: #94a3b8;
   --border: #334155;
-  /* 🔥 AZUL ELÉCTRICO EN DARK MODE */
   --blue-main: #3b82f6;
 }
 
@@ -78,7 +76,6 @@
 .icon-chevron { font-size: 0.8rem; color: var(--text-sub); transition: transform 0.3s ease; }
 .dropdown-trigger.open .icon-chevron { transform: rotate(180deg); color: #3b82f6 !important; }
 
-/* 🔥 EFECTO PÍLDORA DEL MENÚ */
 .dropdown-menu-custom {
   position: absolute; top: calc(100% + 8px); left: 0; width: 100%;
   background: var(--bg-card);
@@ -107,7 +104,6 @@
 }
 .dropdown-item-custom:hover { background-color: rgba(37, 99, 235, 0.08); color: #2563eb; }
 
-/* Contorno del elemento seleccionado */
 .dropdown-item-custom.active {
   background-color: #eff6ff;
   color: #2563eb;
@@ -210,6 +206,8 @@
   color: var(--text-main); margin: 0;
   letter-spacing: 0.2px; word-break: break-word;
 }
+
+/* 🔥 ESTILOS DE PÍLDORAS */
 .status-pill {
   display: flex; align-items: center; gap: 6px;
   padding: 3px 8px; border-radius: 20px;
@@ -218,6 +216,9 @@
 .pill-danger { background: rgba(220, 38, 38, 0.15); color: #ef4444; }
 .pill-success { background: rgba(22, 163, 74, 0.15); color: #4ade80; }
 .pill-baja { background: #e2e8f0; color: #475569; }
+
+/* 🎓 PÍLDORA EGRESADO */
+.pill-egresado { background: rgba(139, 92, 246, 0.15); color: #8b5cf6; }
 
 .meta-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .student-meta { font-size: .8rem; color: var(--text-sub); margin: 0; font-weight: 500; }
@@ -241,21 +242,28 @@
 }
 
 /* Baja */
-/* 🔥 ESTILO PREMIUM PARA ALUMNOS EN BAJA (Más vida, menos "triste") */
 .card-baja {
-  background: #fcfcfc; /* Un blanco apenas entintado */
+  background: #fcfcfc;
   border: 1px solid #e2e8f0;
-  filter: saturate(0.5); /* Desaturamos los colores un 50% en lugar de quitarle toda la vida */
+  filter: saturate(0.5);
   transition: all 0.3s ease;
 }
 .card-baja:hover {
-  filter: saturate(0.8); /* Al pasar el mouse, recuperan algo de color */
+  filter: saturate(0.8);
   border-color: #cbd5e1;
   background: #ffffff;
   box-shadow: 0 4px 12px rgba(0,0,0,0.05);
 }
-.card-baja .student-name {
-  color: #475569; /* Un gris azulado, no un gris muerto */
+.card-baja .student-name { color: #475569; }
+
+/* 🎓 TARJETA EGRESADO */
+.card-egresado {
+  background: #faf5ff; /* Púrpura muy sutil */
+  border: 1px solid #e9d5ff;
+}
+.card-egresado:hover {
+  border-color: #d8b4fe;
+  background: #ffffff;
 }
 
 .animate-in { animation: slideUp .3s ease-out; }
@@ -331,6 +339,9 @@
   .pill-danger i, .pill-danger svg { color: #ef4444 !important; }
   .pill-success i, .pill-success svg { color: #16a34a !important; }
   .pill-baja i, .pill-baja svg { color: #64748b !important; }
+  
+  /* 🔥 Icono de Egresado en Móvil */
+  .pill-egresado i, .pill-egresado svg { color: #8b5cf6 !important; }
 
   .meta-row {
     display: block !important;
@@ -438,9 +449,9 @@
   :host-context([data-theme='dark']) .student-card:hover .btn-detail i { color: #93c5fd; }
 }
 
-/* 🔥 MODO OSCURO PARA BAJAS (Más vida) */
+/* Bajas en Dark Mode */
 :host-context([data-theme='dark']) .card-baja { 
-  background: #161e30; /* Un tono apenas más claro que el fondo oscuro */
+  background: #161e30; 
   border: 1px solid #2d3748; 
 }
 :host-context([data-theme='dark']) .card-baja .student-name { color: #94a3b8; }
@@ -448,3 +459,8 @@
   background-color: rgba(71, 85, 105, 0.2) !important; 
   color: #94a3b8 !important; 
 }
+
+/* 🔥 EGRESADOS EN DARK MODE */
+:host-context([data-theme='dark']) .card-egresado { background: #171527; border-color: #2e244c; }
+:host-context([data-theme='dark']) .card-egresado .student-name { color: #ddd6fe; }
+:host-context([data-theme='dark']) .pill-egresado { background-color: rgba(139, 92, 246, 0.15) !important; color: #a78bfa !important; }

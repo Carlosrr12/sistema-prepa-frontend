@@ -13,7 +13,7 @@ export interface Grupo {
   id_generacion: number;
   nombre_gen?: string; 
   total_alumnos?: number; 
-  semestre_actual?: number; // 🔥 NUEVO CAMPO AGREGADO
+  semestre_actual?: number; 
 }
 
 @Component({
@@ -67,7 +67,7 @@ export class GruposComponent implements OnInit {
 
   nuevoGrupo: Grupo = {
     nombre_grupo: '', 
-    turno: 'Vespertino', // Se sigue mandando al backend por si la base de datos lo exige
+    turno: 'Vespertino', 
     id_generacion: 0
   };
 
@@ -90,6 +90,21 @@ export class GruposComponent implements OnInit {
       this.dropdownLetraAbierto = false;
       this.dropdownModalLetraAbierto = false;
       this.dropdownModalGenAbierto = false;
+    }
+  }
+
+  // 🔥 EVENTO ENTER GLOBAL INTELIGENTE Y CORREGIDO
+  @HostListener('document:keydown.enter', ['$event'])
+  manejarEnter(event: Event) {
+    // 1. Si está el modal de Crear/Editar abierto y el formulario es válido
+    if (this.mostrarModal && this.formularioValido) {
+      event.preventDefault(); // Evita comportamientos por defecto del navegador
+      this.guardarGrupo();
+    } 
+    // 2. Si está el modal de Eliminar abierto y no está cargando
+    else if (this.mostrarModalEliminar && !this.cargando) {
+      event.preventDefault();
+      this.confirmarEliminacion();
     }
   }
 

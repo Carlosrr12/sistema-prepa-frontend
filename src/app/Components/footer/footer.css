@@ -123,50 +123,46 @@
    AJUSTES DE RESPONSIVIDAD (MÓVIL)
    ========================================= */
 @media (max-width: 992px) {
+  /* (Dentro de tu @media max-width: 992px) */
+
   .slim-footer {
-    /* 🔥 ADIÓS AL ESPACIO GIGANTE. Padding delgado y uniforme 🔥 */
-    padding: 15px 10px; 
+    padding: 20px 10px; /* Reducimos el margen de los bordes del teléfono al mínimo */
   }
 
   .footer-content {
     flex-direction: column; 
     align-items: center; 
     text-align: center;
-    gap: 8px; 
-    /* 🔥 EL TRUCO: Le damos 60px de margen izquierdo y derecho.
-       Así el texto se comprime al centro, se aleja del botón azul, y no genera espacio abajo 🔥 */
-    padding: 0 60px;
-  }
-
-  .footer-left, .footer-center, .footer-right {
+    gap: 16px; 
+    padding: 0; /* 🔥 Eliminamos CUALQUIER relleno interno aquí */
     width: 100%;
-    justify-content: center; 
-    display: flex;
   }
 
-  .system-badge {
-    flex-direction: column; 
-    gap: 2px;
-  }
-
-  .separator {
-    display: none; 
-  }
-
-  .footer-center {
-    flex-direction: row; 
-    gap: 12px;
+  .footer-right {
+    width: 100%;
+    display: block; /* Obligamos al contenedor a usar todo el ancho */
   }
 
   .copyright {
+    display: block; /* 🔥 LA CLAVE: Transforma el <span> en un bloque completo */
+    width: 100%;
     text-align: center;
-    line-height: 1.3;
-    font-size: 0.65rem;
+    line-height: 1.4;
+    font-size: 0.7rem;
+    color: #64748b; 
+    border-top: 1px solid rgba(148, 163, 184, 0.3); 
+    padding-top: 12px; 
+  }
+
+  :host-context([data-theme='dark']) .copyright {
+    border-top: 1px solid rgba(255, 255, 255, 0.1); /* Línea adaptada a modo oscuro */
   }
 
   .legal-text {
     display: block; 
-    margin-top: 2px; 
+    margin-top: 4px; 
+    font-size: 0.65rem;
+    opacity: 0.6; /* Lo hacemos más tenue para dar elegancia */
   }
 }
 

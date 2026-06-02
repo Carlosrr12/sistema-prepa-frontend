@@ -2,7 +2,7 @@
 
   <div class="page-header">
     <div class="header-titles">
-      <h1>Caja y Cobranza</h1>
+      <h1>Registro de Pagos</h1>
       <p>Gestión de pagos y estado de cuenta de alumnos</p>
     </div>
 
@@ -73,20 +73,23 @@
         
         <div class="student-card animate-in" 
              [class.card-baja]="alumno.estatus === 'BAJA' || alumno.estatus === 'SUSPENDIDO'" 
+             [class.card-egresado]="alumno.estatus === 'EGRESADO'"
              (click)="alumnoSeleccionado = alumno">
           <div class="card-info">
             <div class="name-row">
               <h2 class="student-name">{{ alumno.nombre }}</h2>
               
               <span class="status-pill" 
-                    [class.pill-danger]="alumno.tiene_adeudo && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO'" 
-                    [class.pill-success]="!alumno.tiene_adeudo && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO'"
-                    [class.pill-baja]="alumno.estatus === 'BAJA' || alumno.estatus === 'SUSPENDIDO'">
+                    [class.pill-danger]="tieneAdeudo(alumno) && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO' && alumno.estatus !== 'EGRESADO'" 
+                    [class.pill-success]="!tieneAdeudo(alumno) && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO' && alumno.estatus !== 'EGRESADO'"
+                    [class.pill-baja]="alumno.estatus === 'BAJA' || alumno.estatus === 'SUSPENDIDO'"
+                    [class.pill-egresado]="alumno.estatus === 'EGRESADO'">
                 <i class="fa-solid" 
-                   [class.fa-circle-exclamation]="alumno.tiene_adeudo && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO'" 
-                   [class.fa-circle-check]="!alumno.tiene_adeudo && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO'"
-                   [class.fa-user-slash]="alumno.estatus === 'BAJA' || alumno.estatus === 'SUSPENDIDO'"></i>
-                {{ alumno.estatus === 'BAJA' ? 'Baja' : (alumno.estatus === 'SUSPENDIDO' ? 'Suspendido' : (alumno.tiene_adeudo ? 'Con Adeudo' : 'Al Corriente')) }}
+                   [class.fa-circle-exclamation]="tieneAdeudo(alumno) && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO' && alumno.estatus !== 'EGRESADO'" 
+                   [class.fa-circle-check]="!tieneAdeudo(alumno) && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO' && alumno.estatus !== 'EGRESADO'"
+                   [class.fa-user-slash]="alumno.estatus === 'BAJA' || alumno.estatus === 'SUSPENDIDO'"
+                   [class.fa-graduation-cap]="alumno.estatus === 'EGRESADO'"></i>
+                {{ alumno.estatus === 'EGRESADO' ? 'Egresado' : (alumno.estatus === 'BAJA' ? 'Baja' : (alumno.estatus === 'SUSPENDIDO' ? 'Suspendido' : (tieneAdeudo(alumno) ? 'Con Adeudo' : 'Al Corriente'))) }}
               </span>
             </div>
             <div class="meta-row">

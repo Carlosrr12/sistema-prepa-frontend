@@ -5,7 +5,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router'; 
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/services/auth.service';
-import Swal from 'sweetalert2'; 
+import Swal, { SweetAlertOptions } from 'sweetalert2'; // 🔥 IMPORTANTE: Agregado SweetAlertOptions
 
 export interface Alumno {
   id_alumno?: number;
@@ -26,7 +26,7 @@ export interface Alumno {
 @Component({
   selector: 'app-alumnos',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule ],
   templateUrl: './alumno.html',
   styleUrls: ['./alumno.css']
 })
@@ -82,7 +82,8 @@ export class AlumnoComponent implements OnInit {
   alertaApellido: boolean = false;
 
   private currentActionDropdown: HTMLElement | null = null;
-
+  alumnoSeleccionado: any = null; 
+  
   nuevoAlumno: Alumno = {
     matricula: '', nombre: '', apellido: '', fecha_nacimiento: '',
     id_generacion: null, id_grupo: null,
@@ -90,6 +91,45 @@ export class AlumnoComponent implements OnInit {
   };
 
   alumnoAEditar: Alumno | any = null;
+  private matriculaPendiente: string | null = null;
+
+  // ══════════════════════════════════════════════════════════════
+  //  🔥 HELPER CENTRAL DE SWEETALERT2 CON MODO OSCURO
+  // ══════════════════════════════════════════════════════════════
+  private get esModoOscuro(): boolean {
+    return (
+      document.documentElement.getAttribute('data-theme') === 'dark' ||
+      document.body.getAttribute('data-theme') === 'dark'
+    );
+  }
+
+  private swal(opciones: SweetAlertOptions): Promise<any> {
+    const oscuro = this.esModoOscuro;
+    const merged: SweetAlertOptions = Object.assign(
+      {} as SweetAlertOptions,
+      {
+        background: oscuro ? '#0f172a' : '#ffffff',
+        color:      oscuro ? '#e2e8f0' : '#0f172a',
+        customClass: oscuro
+          ? {
+              popup:         'swal-dark-popup',
+              title:         'swal-dark-title',
+              htmlContainer: 'swal-dark-text',
+              confirmButton: 'swal-dark-confirm',
+              cancelButton:  'swal-dark-cancel',
+            }
+          : {
+              popup:         'swal-light-popup',
+              confirmButton: 'swal-btn-base',
+              cancelButton:  'swal-btn-cancel-base',
+            },
+      } as SweetAlertOptions,
+      opciones
+    );
+    return Swal.fire(merged);
+  }
+
+  // ══════════════════════════════════════════════════════════════
 
   ngOnInit() {
     this.rolActual = this.auth.obtenerRol() || ''; 
@@ -100,6 +140,12 @@ export class AlumnoComponent implements OnInit {
     this.route.queryParams.subscribe(params => {
       if (params['generacion']) { this.filtroGeneracion = Number(params['generacion']); }
       if (params['grupo']) { this.filtroGrupo = Number(params['grupo']); }
+      
+      const matriculaUrl = params['matricula'] || params['buscar'];
+      if (matriculaUrl) {
+        this.textoBusqueda = matriculaUrl; 
+        this.matriculaPendiente = matriculaUrl; 
+      }
     });
   }
 
@@ -121,7 +167,8 @@ export class AlumnoComponent implements OnInit {
     if (excepcion !== 'promover') this.dropdownPromoverAbierto = false;
     if (excepcion !== 'genModal') this.dropdownGenModalAbierto = false;
     if (excepcion !== 'grupoModal') this.dropdownGrupoModalAbierto = false;
-    if (excepcion !== 'estatusEdit') this.dropdownSemestreEditAbierto = false;
+    if (excepcion !== 'estatusEdit') this.dropdownEstatusEditAbierto = false;
+    if (excepcion !== 'semestreEdit') this.dropdownSemestreEditAbierto = false;
     if (excepcion !== 'grupoEdit') this.dropdownGrupoEditAbierto = false;
   }
 
@@ -183,13 +230,18 @@ export class AlumnoComponent implements OnInit {
   }
 
   seleccionarEstatusEdit(estatus: any) { this.alumnoAEditar.estatus = estatus; this.dropdownEstatusEditAbierto = false; }
-  seleccionarSemestreEdit(sem: number) { this.alumnoAEditar.semestre_actual = sem; this.dropdownSemestreEditAbierto = false; }
+  
+  seleccionarSemestreEdit(sem: number) { 
+    this.alumnoAEditar.semestre_actual = sem; 
+    this.dropdownSemestreEditAbierto = false; 
+  }
+  
   seleccionarGrupoEdit(id: any) { this.alumnoAEditar.id_grupo = id; this.dropdownGrupoEditAbierto = false; }
 
   obtenerNombreGrupoEdit(): string {
-    if (!this.alumnoAEditar?.id_grupo) return 'Sin Grupo';
+    if (!this.alumnoAEditar?.id_grupo) return '-- Grupo --';
     const grp = this.gruposEdicionFiltrados.find(g => g.id_grupo === this.alumnoAEditar.id_grupo);
-    return grp ? 'Grupo ' + grp.nombre_grupo : 'Sin Grupo';
+    return grp ? 'Grupo ' + grp.nombre_grupo : '-- Grupo --';
   }
 
   private getHeaders() { return new HttpHeaders().set('Authorization', `Bearer ${this.auth.obtenerToken()}`); }
@@ -197,7 +249,7 @@ export class AlumnoComponent implements OnInit {
   irAPagos(matricula: string) { this.router.navigate(['/admin/caja'], { queryParams: { matricula: matricula } }); }
 
   confirmarResetAlumno(alumno: any) {
-    Swal.fire({
+    this.swal({
       title: '¿Restablecer contraseña?',
       html: `
         <div style="font-size: 0.95rem; line-height: 1.5; margin-top: 5px;">
@@ -214,17 +266,14 @@ export class AlumnoComponent implements OnInit {
       cancelButtonColor: '#64748b',
       confirmButtonText: '<i class="fa-solid fa-key"></i> Sí, restablecer',
       cancelButtonText: 'Cancelar',
-      customClass: {
-        popup: 'swal-custom-popup',
-        title: 'swal-custom-title',
-        htmlContainer: 'swal-custom-html'
-      }
+      showClass: { popup: 'swal-animate-in' },
+      hideClass: { popup: 'swal-animate-out' }
     }).then((result) => {
       if (result.isConfirmed) {
         this.http.post(`${environment.apiUrl}/alumnos/${alumno.matricula}/reset-password`, {}, { headers: this.getHeaders() })
           .subscribe({
             next: (res: any) => {
-              Swal.fire({
+              this.swal({
                 title: '¡Acceso Restaurado!',
                 html: `
                   <div style="font-size: 0.95rem; margin-bottom: 12px;">La contraseña ahora es:</div>
@@ -236,20 +285,18 @@ export class AlumnoComponent implements OnInit {
                 width: '400px', 
                 allowOutsideClick: false,
                 confirmButtonColor: '#2563eb',
-                customClass: {
-                  popup: 'swal-custom-popup',
-                  title: 'swal-custom-title',
-                  htmlContainer: 'swal-custom-html'
-                }
+                showClass: { popup: 'swal-animate-in' },
+                hideClass: { popup: 'swal-animate-out' }
               });
             },
             error: (err) => { 
-              Swal.fire({ 
+              this.swal({ 
                 title: 'Error', 
-                text: err.error?.error || 'No se pudo restablecer la clave.', 
+                html: err.error?.error || 'No se pudo restablecer la clave.', 
                 icon: 'error', 
                 allowOutsideClick: false,
-                customClass: { popup: 'swal-custom-popup' } 
+                showClass: { popup: 'swal-animate-in' },
+                hideClass: { popup: 'swal-animate-out' }
               }); 
             }
           });
@@ -268,7 +315,6 @@ export class AlumnoComponent implements OnInit {
     this.semestreDestino = this.semestreActivo < 6 ? this.semestreActivo + 1 : 7;
   }
 
-  // Se ejecuta al cambiar el switch de Ver Historial
   alCambiarHistorico() {
     const disponibles = this.semestresVisibles;
     if (!disponibles.includes(this.semestreActivo)) {
@@ -391,7 +437,6 @@ export class AlumnoComponent implements OnInit {
       return Array.from({ length: maxSemestre }, (_, i) => i + 1);
     }
 
-    // Identificar el semestre que concentra la mayor cantidad de alumnos activos
     const conteoPorSemestre = activos.reduce((acc, alumno) => {
       acc[alumno.semestre_actual] = (acc[alumno.semestre_actual] || 0) + 1;
       return acc;
@@ -422,7 +467,6 @@ export class AlumnoComponent implements OnInit {
         return coincideBusqueda && coincideGen && coincideGrupo;
       });
       
-      // Ordenamiento: Bajas al final de la lista
       return resultadosBusqueda.sort((a, b) => {
         const esBajaA = (a.estatus === 'BAJA' || a.matricula.includes('-BAJA')) ? 1 : 0;
         const esBajaB = (b.estatus === 'BAJA' || b.matricula.includes('-BAJA')) ? 1 : 0;
@@ -441,7 +485,6 @@ export class AlumnoComponent implements OnInit {
       const coincideGrupo = this.filtroGrupo === 0 || a.id_grupo === this.filtroGrupo;
       return coincideGen && coincideGrupo && a.semestre_actual === this.semestreActivo;
     }).sort((a, b) => {
-      // Ordenamiento: Bajas al final de la lista
       const esBajaA = (a.estatus === 'BAJA' || a.matricula.includes('-BAJA')) ? 1 : 0;
       const esBajaB = (b.estatus === 'BAJA' || b.matricula.includes('-BAJA')) ? 1 : 0;
       if (esBajaA !== esBajaB) return esBajaA - esBajaB;
@@ -548,6 +591,14 @@ export class AlumnoComponent implements OnInit {
         this.semestreActivo = disponibles.length > 0 ? Math.max(...disponibles) : 1;
         this.semestreDestino = this.semestreActivo < 6 ? this.semestreActivo + 1 : 7;
       }
+      if (this.matriculaPendiente) {
+        const alumnoEncontrado = this.alumnos.find(a => a.matricula === this.matriculaPendiente);
+        if (alumnoEncontrado) {
+          this.alumnoSeleccionado = alumnoEncontrado; 
+          this.buscarAlumno(); 
+        }
+        this.matriculaPendiente = null;
+      }
     }); 
   }
   
@@ -591,7 +642,11 @@ export class AlumnoComponent implements OnInit {
 
   actualizarTrayectoria() {
     this.cargando = true;
-    const payloadEdicion = { ...this.alumnoAEditar, id_grupo: this.alumnoAEditar.id_grupo ? Number(this.alumnoAEditar.id_grupo) : null };
+    const payloadEdicion = { 
+      ...this.alumnoAEditar, 
+      id_grupo: this.alumnoAEditar.id_grupo ? Number(this.alumnoAEditar.id_grupo) : null,
+      semestre_actual: Number(this.alumnoAEditar.semestre_actual) 
+    };
     
     this.http.put(`${this.apiUrl}/${this.alumnoAEditar.matricula}`, payloadEdicion, { headers: this.getHeaders() }).subscribe({
       next: () => {
@@ -599,32 +654,29 @@ export class AlumnoComponent implements OnInit {
         this.cargando = false;
         this.cerrarModalEditar();
         
-        Swal.fire({
+        this.swal({
           title: '¡Actualizado!',
-          text: 'Los datos del alumno se modificaron correctamente.',
+          html: 'Los datos del alumno se modificaron correctamente.',
           icon: 'success',
-          confirmButtonColor: '#2563eb',
-          customClass: {
-            popup: 'swal-custom-popup',
-            title: 'swal-custom-title'
-          }
+          showClass: { popup: 'swal-animate-in' },
+          hideClass: { popup: 'swal-animate-out' }
         });
       },
       error: (err) => { 
         this.cargando = false;
-        Swal.fire({
+        this.swal({
           title: 'Error al actualizar',
-          text: err.error?.error || "Ocurrió un error al intentar guardar los cambios.",
+          html: err.error?.error || "Ocurrió un error al intentar guardar los cambios.",
           icon: 'error',
-          confirmButtonColor: '#ef4444',
-          customClass: { popup: 'swal-custom-popup' }
+          showClass: { popup: 'swal-animate-in' },
+          hideClass: { popup: 'swal-animate-out' }
         });
       }
     });
   }
 
   liberarMatricula(matriculaOriginal: string) {
-    Swal.fire({
+    this.swal({
       title: '¿Liberar Matrícula?',
       html: `
         <p style="font-size: 0.95rem; margin-top: 5px;">¿Estás seguro de liberar la matrícula <strong>${matriculaOriginal}</strong>?</p>
@@ -636,23 +688,20 @@ export class AlumnoComponent implements OnInit {
       cancelButtonColor: '#64748b',
       confirmButtonText: '<i class="fa-solid fa-unlock"></i> Sí, Liberar',
       cancelButtonText: 'Cancelar',
-      customClass: {
-        popup: 'swal-custom-popup',
-        title: 'swal-custom-title',
-        htmlContainer: 'swal-custom-html'
-      }
+      showClass: { popup: 'swal-animate-in' },
+      hideClass: { popup: 'swal-animate-out' }
     }).then((result) => {
       if (result.isConfirmed) {
         this.cargando = true;
         this.http.post(`${this.apiUrl}/liberar-matricula/${matriculaOriginal}`, {}, { headers: this.getHeaders() }).subscribe({
           next: (res: any) => { 
-            Swal.fire({ title: 'Liberada', text: res.message, icon: 'success', customClass: { popup: 'swal-custom-popup' } }); 
+            this.swal({ title: 'Liberada', html: res.message, icon: 'success', showClass: { popup: 'swal-animate-in' }, hideClass: { popup: 'swal-animate-out' } }); 
             this.cerrarModalEditar(); 
             this.cargarAlumnos(); 
             this.cargando = false; 
           },
           error: (err) => { 
-            Swal.fire({ title: 'Error', text: "Hubo un error al liberar la matrícula.", icon: 'error', customClass: { popup: 'swal-custom-popup' } }); 
+            this.swal({ title: 'Error', html: "Hubo un error al liberar la matrícula.", icon: 'error', showClass: { popup: 'swal-animate-in' }, hideClass: { popup: 'swal-animate-out' } }); 
             console.error(err); 
             this.cargando = false; 
           }
@@ -706,6 +755,7 @@ export class AlumnoComponent implements OnInit {
   }
   
   cerrarModalEditar() { this.mostrarModalEditar = false; this.alumnoAEditar = null; this.cerrarTodosDropdowns(); }
+  cerrarDetalle() { this.alumnoSeleccionado = null; this.cargarAlumnos(); }
   
   limpiarFormulario() { this.nuevoAlumno = { matricula: '', nombre: '', apellido: '', fecha_nacimiento: '', id_generacion: null, id_grupo: null, semestre_actual: 1, estatus: 'ACTIVO' }; }
 }

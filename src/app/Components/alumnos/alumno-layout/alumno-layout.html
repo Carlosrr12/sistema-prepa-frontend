@@ -1,29 +1,35 @@
 <div class="app-layout" [class.sidebar-collapsed]="isCollapsed">
-  
+
   @if (!isCollapsed) {
     <div class="sidebar-backdrop" (click)="toggleSidebar()"></div>
   }
 
   <aside class="sidebar">
+
     <div class="sidebar-brand">
       <div class="brand-info">
         <i class="fa-solid fa-graduation-cap logo-icon"></i>
         <span class="brand-text">PORTAL ALUMNO</span>
       </div>
+
       <button class="btn-toggle-sidebar" (click)="toggleSidebar()">
         <i class="fa-solid fa-bars"></i>
       </button>
     </div>
-    
+
     <nav class="sidebar-nav">
-      <a routerLink="/alumno/estado-cuenta" routerLinkActive="active">
-        <i class="fa-solid fa-wallet"></i> 
+      <a routerLink="/alumno/estado-cuenta"
+         routerLinkActive="active"
+         (click)="cerrarMenuMovil()">
+        <i class="fa-solid fa-wallet"></i>
         <span class="nav-text">Estado de Cuenta</span>
       </a>
     </nav>
+
   </aside>
 
   <div class="main-wrapper">
+
     <button class="btn-mobile-hamburguer" (click)="toggleSidebar()">
       <i class="fa-solid fa-bars"></i>
     </button>
@@ -33,8 +39,9 @@
     <main class="content-area">
       <router-outlet></router-outlet>
     </main>
-    
+
     <app-footer></app-footer>
 
   </div>
+
 </div>

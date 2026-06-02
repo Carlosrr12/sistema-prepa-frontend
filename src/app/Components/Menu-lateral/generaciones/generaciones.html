@@ -97,7 +97,6 @@
         
         <div class="modal-body">
           
-          <!-- 🔥 CAJA DE ALERTA ROJA (Reemplaza al antiguo alert de Windows) -->
           @if (mensajeError) {
             <div class="alert-error">
               <i class="fa-solid fa-triangle-exclamation"></i>
@@ -111,10 +110,10 @@
               <input type="text" class="form-control" 
                      [ngModel]="nuevoRegistro.nombre_generacion" 
                      (keydown)="validarNombreGeneracion($event)"
+                     (keyup.enter)="guardarConEnter()"
                      (ngModelChange)="nuevoRegistro.nombre_generacion = formatearNombreGeneracion($event); limpiarError()"
                      placeholder="Ej. 2025-2028">
               
-              <!-- Alertas dinámicas bajo el input -->
               @if (alertaNombre) {
                 <span class="error-hint">Solo números y guion medio (-)</span>
               }
@@ -127,15 +126,20 @@
           <div class="form-row">
             <div class="form-group">
               <label>Fecha de Inicio *</label>
-              <input type="date" class="form-control" [(ngModel)]="nuevoRegistro.fecha_inicio" (ngModelChange)="limpiarError()">
+              <input type="date" class="form-control" 
+                     [(ngModel)]="nuevoRegistro.fecha_inicio" 
+                     (keyup.enter)="guardarConEnter()"
+                     (ngModelChange)="limpiarError()">
             </div>
             <div class="form-group">
               <label>Fecha de Fin *</label>
-              <input type="date" class="form-control" [(ngModel)]="nuevoRegistro.fecha_fin" (ngModelChange)="limpiarError()">
+              <input type="date" class="form-control" 
+                     [(ngModel)]="nuevoRegistro.fecha_fin" 
+                     (keyup.enter)="guardarConEnter()"
+                     (ngModelChange)="limpiarError()">
             </div>
           </div>
           
-          <!-- Alerta dinámica de fechas incongruentes -->
           @if (errorFechas) {
             <span class="error-hint" style="display: block; text-align: center; margin-top: -10px; margin-bottom: 10px;">
               La fecha de fin debe ser posterior a la fecha de inicio.

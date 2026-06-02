@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, HostListener } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { CommonModule } from '@angular/common';
@@ -21,6 +21,21 @@ export class AdminComponent implements OnInit {
 
   ngOnInit(): void {
     this.rol = (this.authService.obtenerRol() || '').toUpperCase();
+
+    // 🔥 NUEVO: Si entran desde un celular, el menú arranca cerrado
+    if (window.innerWidth <= 768) {
+      this.isCollapsed = true;
+    }
+  }
+
+  // Opcional pero recomendado: Si giran el celular o achican la ventana del PC, se oculta
+  @HostListener('window:resize', ['$event'])
+  onResize(event: any) {
+    if (event.target.innerWidth <= 768) {
+      this.isCollapsed = true;
+    } else {
+      this.isCollapsed = false;
+    }
   }
 
   esPersonal(): boolean {
@@ -31,7 +46,6 @@ export class AdminComponent implements OnInit {
     this.isCollapsed = !this.isCollapsed;
   }
 
-  // 🔥 NUEVA FUNCIÓN: Cierra el menú solo si estamos en tamaño celular (768px o menos)
   cerrarMenuMovil(): void {
     if (window.innerWidth <= 768) {
       this.isCollapsed = true;

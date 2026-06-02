@@ -228,4 +228,12 @@ export class CajaComponent implements OnInit {
       }
     }
   }
+
+  // Verifica de forma estricta si el alumno realmente debe dinero
+  tieneAdeudo(alumno: any): boolean {
+    if (alumno.tiene_adeudo === true || alumno.tiene_adeudo === 'true') return true;
+    
+    // Convertimos el valor a número para evitar el bug del "0" en texto
+    return Number(alumno.tiene_adeudo) > 0;
+  }
 }

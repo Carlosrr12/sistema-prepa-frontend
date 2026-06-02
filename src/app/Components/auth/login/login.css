@@ -1,7 +1,7 @@
 /* =========================================
    CONTENEDOR GENERAL
    ========================================= */
-.login-wrapper {
+   .login-wrapper {
     height: 100vh;
     display: flex;
     justify-content: center;
@@ -86,6 +86,8 @@
     flex-direction: column;
 }
 
+.mobile-brand { display: none; } /* Oculto en escritorio */
+
 .login-form {
     flex: 1;
     display: flex;
@@ -140,25 +142,19 @@
     inset: 0; 
     border-radius: 14px; 
     padding: 2px; 
-    
-    /* El gradiente animado ahora está activo por defecto */
     background: linear-gradient(90deg, #3b82f6, #60a5fa, #2563eb, #8b5cf6, #3b82f6);
     background-size: 300% 100%;
     animation: stripeBorderAnim 3s linear infinite;
-    
-    /* Magia de CSS: recorta el centro para dejar solo un borde */
     -webkit-mask: 
         linear-gradient(#fff 0 0) content-box, 
         linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
-    
     pointer-events: none; 
     z-index: 4; 
     transition: filter 0.3s ease; 
 }
 
-/* Efecto al dar clic: le sube un poco el brillo para que notes que lo seleccionaste */
 .input-wrapper:focus-within::after {
     filter: brightness(1.3);
 }
@@ -169,14 +165,12 @@
     100% { background-position: 0% 50%; }
 }
 
-/* Iconos laterales */
 .icon-left {
     position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
     font-size: 14px; color: #64748b; pointer-events: none;
     z-index: 5; 
 }
 
-/* El input real */
 .input-wrapper input {
     width: 100%; height: 50px;
     padding-left: 45px; padding-right: 45px;
@@ -191,11 +185,8 @@
     transition: background 0.3s ease;
 }
 
-.input-wrapper input:focus {
-    background: rgba(15, 23, 42, 0.95);
-}
+.input-wrapper input:focus { background: rgba(15, 23, 42, 0.95); }
 
-/* Ajuste para el botón de mostrar contraseña */
 .btn-toggle-pass {
     position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
     background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 5px;
@@ -204,7 +195,7 @@
 .btn-toggle-pass:hover { color: #60a5fa; }
 
 /* =========================================
-   FIX AUTOCOMPLETADO (100% LIBRE DE BORDES BLANCOS)
+   FIX AUTOCOMPLETADO
    ========================================= */
 input:-webkit-autofill,
 input:-webkit-autofill:hover, 
@@ -233,7 +224,6 @@ input:-webkit-autofill:active {
 .remember-label input:checked + .custom-checkbox {
     background: #3b82f6; border-color: #3b82f6; box-shadow: 0 0 8px rgba(59, 130, 246, 0.4);
 }
-
 .remember-label input:checked + .custom-checkbox::after {
     content: ""; position: absolute; left: 5px; top: 1px;
     width: 4px; height: 9px; border: 2px solid white;
@@ -241,12 +231,9 @@ input:-webkit-autofill:active {
 }
 
 /* =========================================
-   ACCIONES (BOTON Y FOOTER AL FINAL)
+   ACCIONES
    ========================================= */
-.form-actions {
-    margin-top: auto; 
-    padding-top: 15px;
-}
+.form-actions { margin-top: auto; padding-top: 15px; }
 
 .btn-login {
     width: 100%; height: 50px;
@@ -257,9 +244,7 @@ input:-webkit-autofill:active {
     transition: all 0.25s ease;
 }
 
-.btn-login:hover:not(:disabled) {
-    transform: translateY(-2px); box-shadow: 0 10px 20px rgba(37, 99, 235, 0.35);
-}
+.btn-login:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(37, 99, 235, 0.35); }
 .btn-login:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .form-footer {
@@ -270,7 +255,7 @@ input:-webkit-autofill:active {
 .form-footer a:hover { color: #93c5fd; text-decoration: underline; }
 
 /* =========================================
-   ERRORES Y LOADER ESTILO APPLE
+   ERRORES Y LOADER
    ========================================= */
 .error-container { min-height: 45px; }
 .error-banner {
@@ -280,49 +265,54 @@ input:-webkit-autofill:active {
 }
 
 .fullscreen-loader {
-    position: fixed; inset: 0; 
-    background: rgba(2, 6, 23, 0.85); 
-    backdrop-filter: blur(8px); 
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(8px); 
     display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999;
 }
-
 .loader-circle {
     width: 44px; height: 44px; border-radius: 50%;
-    border: 3px solid rgba(255, 255, 255, 0.15); 
-    border-top-color: #ffffff; 
-    animation: appleSpin 0.9s cubic-bezier(0.5, 0, 0.5, 1) infinite; 
-    margin-bottom: 15px;
+    border: 3px solid rgba(255, 255, 255, 0.15); border-top-color: #ffffff; 
+    animation: appleSpin 0.9s cubic-bezier(0.5, 0, 0.5, 1) infinite; margin-bottom: 15px;
 }
-
-.fullscreen-loader p {
-    color: #f8fafc;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-}
-
-@keyframes appleSpin { 
-    to { transform: rotate(360deg); } 
-}
+.fullscreen-loader p { color: #f8fafc; font-weight: 500; letter-spacing: 0.5px; }
+@keyframes appleSpin { to { transform: rotate(360deg); } }
 
 /* =========================================
-   RESPONSIVO MÓVIL
+   MAGIA RESPONSIVA MÓVIL 🔥
    ========================================= */
 @media (max-width: 768px) {
-    .login-wrapper { padding: 15px; }
-    .login-card { flex-direction: column; max-width: 450px; min-height: auto; }
+    .login-wrapper { padding: 0; align-items: stretch; background: #0f172a; } /* Eliminamos fondo complejo en celular */
     
-    .login-divider {
-        display: block;
-        width: 85%; height: 2px; margin: 0 auto;
-        background: linear-gradient(to right, transparent, #3b82f6, #60a5fa, #3b82f6, transparent);
-        opacity: 0.8;
+    .login-card { 
+        flex-direction: column; 
+        max-width: 100%; 
+        min-height: 100vh; /* Ocupa toda la pantalla nativa */
+        border-radius: 0; 
+        border: none;
+        box-shadow: none;
+        background: transparent;
+    }
+    
+    /* Ocultamos elementos pesados decorativos */
+    .login-visual, .login-divider { display: none; }
+    
+    .login-form-container { 
+        padding: 40px 25px; 
+        justify-content: center; /* Centra el formulario verticalmente */
     }
 
-    .login-visual { min-height: 180px; padding: 30px 20px; align-items: center; justify-content: center; text-align: center; }
-    .visual-content h1 { font-size: 1.6rem; }
+    /* Mostramos el texto del nombre de la escuela de forma limpia */
+    .mobile-brand {
+        display: block;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    .mobile-brand h1 { color: #f8fafc; font-size: 1.8rem; font-weight: 800; margin: 0; letter-spacing: -0.5px;}
+    .mobile-brand p { color: #60a5fa; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; margin: 5px 0 0 0; letter-spacing: 1px;}
+
+    .form-header h2 { font-size: 1.5rem; }
+    .cap-icon { width: 55px; height: 55px; font-size: 1.4rem; }
     
-    .login-form-container { padding: 30px 25px; }
-    .form-header { margin-bottom: 15px; }
-    .cap-icon { width: 50px; height: 50px; font-size: 1.4rem; }
-    .form-actions { margin-top: 15px; }
+    .input-wrapper input { font-size: 1rem; /* Mejor lectura en celular */ }
+    
+    .form-actions { margin-top: 30px; }
 }
