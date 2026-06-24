@@ -1,4 +1,209 @@
-<div class="container-fluid mt-4 px-3 px-md-4 main-container">
+@if (rolActual === 'SISTEMAS') {
+  <div class="container-fluid mt-4 px-3 px-md-4 main-container">
+    
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
+      <div>
+        <h2 class="h2 fw-bold text-dark mb-1">
+          <i class="fas fa-user-tie text-primary me-2"></i> Personal Administrativo
+        </h2>
+        <p class="text-muted mb-0">Gestión de accesos, niveles de poder y cargos oficiales.</p>
+      </div>
+      <!-- Ya no requiere ngIf, toda la vista está protegida -->
+      <button class="btn btn-nuevo-personal" (click)="abrirModal()">
+        <i class="fas fa-plus"></i> Nuevo Registro
+      </button>
+    </div>
+
+    <div class="dropdown-backdrop" *ngIf="menuAbiertoId !== null" (click)="menuAbiertoId = null"></div>
+
+    <div class="card shadow-sm border-0 rounded-4 menu-flotante-fix">
+      <div class="card-body p-0">
+        <div class="table-responsive custom-table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="custom-thead">
+              <tr>
+                <th class="px-4 text-muted small text-uppercase fw-bold">Nombre Completo</th>
+                <th class="text-muted small text-uppercase fw-bold">Correo</th>
+                <th class="text-muted small text-uppercase fw-bold">Puesto</th>
+                <th class="text-muted small text-uppercase fw-bold text-center">Nivel</th>
+                <th class="text-muted small text-uppercase fw-bold text-center">Estado</th>
+                <th class="text-muted small text-uppercase fw-bold text-center">Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of personal; track user.id_usuario) {
+                <tr [ngClass]="{'fila-inactiva': user.estado === 'BAJA'}">
+                  <td class="px-4 text-dark">{{ user.nombre }}</td>
+                  <td class="text-dark">{{ user.correo }}</td>
+                  <td class="text-dark">{{ user.puesto }}</td>
+                  <td class="text-center">
+                    <span class="badge rounded-pill px-3 py-2 fw-semibold shadow-sm" [ngClass]="colorRolMap[user.rol]">
+                      {{ user.rol }}
+                    </span>
+                  </td>
+                  
+                  <td class="text-center">
+                    <span *ngIf="user.estado !== 'BAJA'" class="badge bg-success bg-opacity-10 text-success border border-success px-3 py-1 rounded-pill badge-activo">
+                      <i class="fas fa-check-circle me-1"></i> ACTIVO
+                    </span>
+                    <span *ngIf="user.estado === 'BAJA'" class="badge bg-danger bg-opacity-10 text-danger border border-danger px-3 py-1 rounded-pill badge-inactivo">
+                      <i class="fas fa-power-off me-1"></i> BAJA
+                    </span>
+                  </td>
+                  
+                  <td class="text-center position-relative">
+                    <button class="btn-three-dots" (click)="toggleMenu(user.id_usuario, $event)" title="Opciones">
+                      <i class="fa-solid fa-ellipsis-vertical"></i>
+                    </button>
+
+                    <div class="action-menu-dropdown shadow-sm" *ngIf="menuAbiertoId === user.id_usuario">
+                      
+                      <div class="action-item text-primary" *ngIf="user.estado !== 'BAJA'" (click)="editarUsuario(user); menuAbiertoId = null">
+                        <i class="fa-solid fa-pen-to-square me-2"></i> Editar
+                      </div>
+                      
+                      <div class="action-item" 
+                           [ngClass]="user.estado === 'BAJA' ? 'text-success' : 'text-secondary'" 
+                           (click)="cambiarEstado(user); menuAbiertoId = null">
+                        <i class="fa-solid fa-power-off me-2"></i> {{ user.estado === 'BAJA' ? 'Reactivar' : 'Dar de Baja' }}
+                      </div>
+
+                      <ng-container *ngIf="user.estado !== 'BAJA'">
+                        <div class="dropdown-divider my-1"></div>
+                        <div class="action-item text-warning" (click)="resetearPassword(user); menuAbiertoId = null">
+                          <i class="fa-solid fa-key me-2"></i> Cambiar Clave
+                        </div>
+                        <div class="action-item text-danger" (click)="eliminarPersonal(user.id_usuario); menuAbiertoId = null">
+                          <i class="fa-solid fa-trash-can me-2"></i> Eliminar
+                        </div>
+                      </ng-container>
+
+                    </div>
+                  </td>
+
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub-modal-overlay" *ngIf="mostrarModal">
+    <div class="sub-modal-box">
+      
+      <div class="sub-header py-3 px-4 d-flex justify-content-between align-items-center">
+        <h4 class="mb-0 fw-bold">
+          <i class="fas text-primary me-2" [ngClass]="modoEdicion ? 'fa-user-pen' : 'fa-user-plus'"></i> 
+          {{ modoEdicion ? 'Editar Personal' : 'Registrar Personal' }}
+        </h4>
+        <button class="close-btn" (click)="mostrarModal = false" title="Cerrar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="sub-body px-4 py-3">
+        
+        <div class="mb-3">
+          <label class="form-label fw-bold text-muted small mb-1">Nombre Completo *</label>
+          <input type="text" id="inputNombre" 
+                 class="form-control custom-input border-0 py-2" 
+                 [(ngModel)]="nuevoUsuario.nombre"
+                 (input)="validarNombre($event)"
+                 (keydown.enter)="correoInput.focus()"
+                 autocomplete="off"
+                 placeholder="Ej: Juan Perez">
+        </div>
+        
+        <div class="mb-3">
+          <label class="form-label fw-bold text-muted small mb-1">Correo Institucional *</label>
+          <input type="email" #correoInput 
+                 class="form-control custom-input border-0 py-2" 
+                 [(ngModel)]="nuevoUsuario.correo"
+                 (keydown.enter)="!modoEdicion ? passInput.focus() : guardarUsuario()"
+                 autocomplete="off"
+                 placeholder="ejemplo@gmail.com">
+        </div>
+
+        <div class="mb-3" *ngIf="!modoEdicion">
+          <label class="form-label fw-bold text-muted small mb-1">Contraseña Inicial *</label>
+          <div class="input-group-password">
+            <input [type]="verPassword ? 'text' : 'password'" #passInput 
+                   class="form-control custom-input border-0 py-2 pe-5" 
+                   [(ngModel)]="nuevoUsuario.password"
+                   (keydown.enter)="guardarUsuario()"
+                   autocomplete="new-password"
+                   placeholder="••••••••">
+            <button class="btn-ver-pass" (click)="verPassword = !verPassword" type="button">
+              <i class="fa-solid" [ngClass]="verPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+            </button>
+          </div>
+          <p class="mt-2 mb-0 small msg-requisitos" [ngClass]="esPasswordValido() ? 'text-success' : 'text-danger'">
+            <i class="fas" [ngClass]="esPasswordValido() ? 'fa-check-circle' : 'fa-info-circle'"></i>
+            Min. 6 caracteres, una Mayúscula, una Minúscula y un Número.
+          </p>
+        </div>
+
+        <div class="row g-3 mb-4 mt-1">
+          <div class="col-12 col-md-7 position-relative">
+            <label class="form-label fw-bold text-muted small text-primary mb-1 label-dropdown">📂 Cargo / Puesto</label>
+            <div class="dropdown-backdrop" *ngIf="dropdownAbierto" (click)="dropdownAbierto = false"></div>
+            <div class="custom-select-container" [class.active]="dropdownAbierto">
+              <div class="custom-select-display py-2" (click)="toggleDropdown()">
+                <span>{{ nuevoUsuario.puesto }}</span>
+                <i class="fas fa-chevron-down text-muted" [class.rotated]="dropdownAbierto"></i>
+              </div>
+              <div class="custom-options-menu shadow-sm" *ngIf="dropdownAbierto">
+                @for (p of puestosList; track p) {
+                  <div class="custom-option" [class.selected]="nuevoUsuario.puesto === p" (click)="seleccionarPuesto(p)">{{ p }}</div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-5 position-relative">
+            <label class="form-label fw-bold text-muted small text-primary mb-1 label-dropdown">🛡️ Nivel</label>
+            <div class="dropdown-backdrop" *ngIf="dropdownRolAbierto" (click)="dropdownRolAbierto = false"></div>
+            <div class="custom-select-container" [class.active]="dropdownRolAbierto">
+              <div class="custom-select-display py-2" (click)="toggleDropdownRol()">
+                <span>{{ nuevoUsuario.rol }}</span>
+                <i class="fas fa-chevron-down text-muted" [class.rotated]="dropdownRolAbierto"></i>
+              </div>
+              <div class="custom-options-menu shadow-sm" *ngIf="dropdownRolAbierto">
+                @for (r of rolesList; track r) {
+                  <div class="custom-option" [class.selected]="nuevoUsuario.rol === r" (click)="seleccionarRol(r)">{{ r }}</div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="d-flex justify-content-end gap-2 mt-1 pt-3 border-top modal-footer-custom">
+          <button class="btn btn-light fw-bold px-3 rounded-3" (click)="mostrarModal = false">Cancelar</button>
+          <button class="btn fw-bold px-4 rounded-3 btn-registro" (click)="guardarUsuario()" [disabled]="cargando">
+            {{ cargando ? 'Guardando...' : (modoEdicion ? 'Actualizar' : 'Registrar') }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+} @else {
+  <!-- PANTALLA DE ACCESO DENEGADO PARA ADMIN O LECTURA -->
+  <div class="container-fluid d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="text-center p-5 bg-white rounded-4 shadow-sm border border-light" style="max-width: 500px;">
+      <div class="mb-4">
+        <i class="fa-solid fa-shield-halved text-danger" style="font-size: 4.5rem; opacity: 0.9;"></i>
+      </div>
+      <h2 class="fw-bold text-dark mb-3">Acceso Restringido</h2>
+      <p class="text-muted" style="font-size: 1.1rem; line-height: 1.5;">
+        Por políticas de seguridad, solo el personal de nivel <b>SISTEMAS</b> tiene autorización para visualizar y gestionar esta sección.
+      </p>
+    </div>
+  </div>
+}
+
+<!-- <div class="container-fluid mt-4 px-3 px-md-4 main-container">
   
   <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
     <div>
@@ -20,7 +225,7 @@
         <table class="table table-hover align-middle mb-0">
           <thead class="custom-thead">
             <tr>
-              <!-- 🔥 CAMBIÉ fw-normal POR fw-bold EN TODOS LOS TÍTULOS 🔥 -->
+             
               <th class="px-4 text-muted small text-uppercase fw-bold">Nombre Completo</th>
               <th class="text-muted small text-uppercase fw-bold">Correo</th>
               <th class="text-muted small text-uppercase fw-bold">Puesto</th>
@@ -186,4 +391,4 @@
       </div>
     </div>
   </div>
-</div>
+</div> -->

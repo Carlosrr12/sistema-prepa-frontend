@@ -167,19 +167,25 @@
         }
 
         <label class="form-label">Concepto <span class="campo-requerido">*</span></label>
-        <input class="form-input mb-3" type="text"
+        <input #inputConcepto class="form-input mb-3" type="text"
                [(ngModel)]="nuevoCobro.concepto"
                (input)="nuevoCobro.concepto = nuevoCobro.concepto.toUpperCase()"
-               [placeholder]="categoriaActiva === 'EXT' ? 'Ej: MATEMÁTICAS I' : 'Ej: ABRIL - 6° SEM'">
+               [placeholder]="categoriaActiva === 'EXT' ? 'Ej: MATEMÁTICAS I' : 'Ej: ABRIL - 6° SEM'"
+               (keyup.enter)="inputMonto.focus()">
 
         <label class="form-label">Monto (MXN) <span class="campo-requerido">*</span></label>
-        <input class="form-input mb-3" type="number" [(ngModel)]="nuevoCobro.monto" placeholder="Ej: 450">
+        <input #inputMonto class="form-input mb-3" type="number" [(ngModel)]="nuevoCobro.monto" placeholder="Ej: 450"
+               (keyup.enter)="manejarEnterMonto()">
 
         @if (categoriaActiva === 'EXT') {
-          <label class="form-label">Oportunidad</label>
-          <div class="custom-dropdown mb-3" (click)="$event.stopPropagation()">
+          <label class="form-label">Oportunidad <span class="campo-requerido">*</span></label>
+          <div #dropOportunidad class="custom-dropdown mb-3" tabindex="0" style="outline: none;"
+               (click)="$event.stopPropagation()"
+               (keyup.enter)="intentarGuardarNuevoCobro()">
             <div class="dropdown-trigger" [class.open]="dropdownOportunidadAbierto" (click)="toggleDropdownOportunidad()">
-              <span>{{ nuevoCobro.oportunidad }}</span>
+              <span [style.color]="!nuevoCobro.oportunidad ? 'var(--text-sub)' : 'inherit'">
+                {{ nuevoCobro.oportunidad || '-- Selecciona Oportunidad --' }}
+              </span>
               <i class="fa-solid fa-chevron-down icon-chevron"></i>
             </div>
             <div class="dropdown-menu-custom" *ngIf="dropdownOportunidadAbierto">
@@ -193,14 +199,22 @@
         }
 
         <div class="sub-actions">
-          <button class="btn-light" (click)="modalAgregarVisible = false">Cancelar</button>
+          <button class="btn-light" 
+                  [disabled]="procesandoGuardar"
+                  (click)="modalAgregarVisible = false">Cancelar</button>
           
           <button class="btn-blue" 
-                  [disabled]="!nuevoCobro.concepto || nuevoCobro.monto <= 0"
-                  [style.opacity]="(!nuevoCobro.concepto || nuevoCobro.monto <= 0) ? '0.5' : '1'"
-                  [style.cursor]="(!nuevoCobro.concepto || nuevoCobro.monto <= 0) ? 'not-allowed' : 'pointer'"
+                  [disabled]="!nuevoCobro.concepto || nuevoCobro.monto <= 0 || (categoriaActiva === 'EXT' && !nuevoCobro.oportunidad) || procesandoGuardar"
+                  [style.opacity]="(!nuevoCobro.concepto || nuevoCobro.monto <= 0 || (categoriaActiva === 'EXT' && !nuevoCobro.oportunidad) || procesandoGuardar) ? '0.5' : '1'"
+                  [style.cursor]="(!nuevoCobro.concepto || nuevoCobro.monto <= 0 || (categoriaActiva === 'EXT' && !nuevoCobro.oportunidad) || procesandoGuardar) ? 'not-allowed' : 'pointer'"
                   (click)="guardarNuevoCobro()">
-            <i class="fa-solid fa-floppy-disk"></i> Guardar
+            
+            @if (procesandoGuardar) {
+              <i class="fa-solid fa-spinner fa-spin"></i> Procesando...
+            } @else {
+              <i class="fa-solid fa-floppy-disk"></i> Guardar
+            }
+
           </button>
         </div>
       </div>
@@ -215,14 +229,18 @@
         <label class="form-label">Concepto</label>
         <input class="form-input mb-3" type="text"
                [(ngModel)]="datosEdicion.concepto"
-               (input)="datosEdicion.concepto = datosEdicion.concepto.toUpperCase()">
+               (input)="datosEdicion.concepto = datosEdicion.concepto.toUpperCase()"
+               (keyup.enter)="guardarEdicion()">
 
         <label class="form-label">Monto Total del Concepto</label>
-        <input class="form-input mb-3" type="number" [(ngModel)]="datosEdicion.monto" placeholder="Ej: 450">
+        <input class="form-input mb-3" type="number" [(ngModel)]="datosEdicion.monto" placeholder="Ej: 450"
+               (keyup.enter)="guardarEdicion()">
 
         @if (datosEdicion.categoria === 'EEE') {
           <label class="form-label">Oportunidad</label>
-          <div class="custom-dropdown mb-3" (click)="$event.stopPropagation()">
+          <div class="custom-dropdown mb-3" tabindex="0" style="outline: none;" 
+               (click)="$event.stopPropagation()"
+               (keyup.enter)="guardarEdicion()">
             <div class="dropdown-trigger" [class.open]="dropdownOportunidadEditarAbierto" (click)="toggleDropdownOportunidadEditar()">
               <span>{{ datosEdicion.oportunidad }}</span>
               <i class="fa-solid fa-chevron-down icon-chevron"></i>
@@ -242,21 +260,31 @@
         @if (datosEdicion.pagado || datosEdicion.es_parcial) {
           <div class="edit-date-box">
             <label class="form-label text-dynamic-dark">Fecha de Cobro</label>
-            <input class="form-input mb-3" type="date" [(ngModel)]="datosEdicion.fecha">
+            <input class="form-input mb-3" type="date" [(ngModel)]="datosEdicion.fecha"
+                   (keyup.enter)="guardarEdicion()">
             <label class="form-label text-dynamic-dark">Folio(s) del Recibo</label>
-            <input class="form-input" type="text" [(ngModel)]="datosEdicion.folio">
+            <input class="form-input" type="text" [(ngModel)]="datosEdicion.folio"
+                   (keyup.enter)="guardarEdicion()">
           </div>
         }
 
         <div class="sub-actions">
-          <button class="btn-light" (click)="modalEditarVisible = false">Cerrar</button>
+          <button class="btn-light" 
+                  [disabled]="procesandoEdicion"
+                  (click)="modalEditarVisible = false">Cerrar</button>
           
           <button class="btn-blue" 
-                  [disabled]="!datosEdicion.concepto || datosEdicion.monto <= 0"
-                  [style.opacity]="(!datosEdicion.concepto || datosEdicion.monto <= 0) ? '0.5' : '1'"
-                  [style.cursor]="(!datosEdicion.concepto || datosEdicion.monto <= 0) ? 'not-allowed' : 'pointer'"
+                  [disabled]="!datosEdicion.concepto || datosEdicion.monto <= 0 || procesandoEdicion"
+                  [style.opacity]="(!datosEdicion.concepto || datosEdicion.monto <= 0 || procesandoEdicion) ? '0.5' : '1'"
+                  [style.cursor]="(!datosEdicion.concepto || datosEdicion.monto <= 0 || procesandoEdicion) ? 'not-allowed' : 'pointer'"
                   (click)="guardarEdicion()">
-            <i class="fa-solid fa-floppy-disk"></i> Actualizar
+            
+            @if (procesandoEdicion) {
+              <i class="fa-solid fa-spinner fa-spin"></i> Procesando...
+            } @else {
+              <i class="fa-solid fa-floppy-disk"></i> Actualizar
+            }
+
           </button>
         </div>
       </div>

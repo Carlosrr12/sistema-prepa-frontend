@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, inject, OnInit, HostListener } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, OnInit, HostListener, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -19,6 +19,10 @@ export class RegistrarPagoComponent implements OnInit {
 
   @Input() alumno: any = null;
   @Output() cerrar = new EventEmitter<void>();
+
+  @ViewChild('inputConcepto') inputConcepto!: ElementRef;
+  @ViewChild('inputMonto') inputMonto!: ElementRef;
+  @ViewChild('dropOportunidad') dropOportunidad!: ElementRef;
 
   rolActual: string = '';
 
@@ -41,17 +45,19 @@ export class RegistrarPagoComponent implements OnInit {
     { valor: 9,  nombre: 'Septiembre' }, { valor: 10, nombre: 'Octubre'    },
     { valor: 11, nombre: 'Noviembre'  }, { valor: 12, nombre: 'Diciembre'  }
   ];
-  oportunidades = ['1ra Oportunidad', '2da Oportunidad', '3ra Oportunidad'];
+  oportunidades = ['Reg. Oportunidad', '1ra Oportunidad', '2da Oportunidad', '3ra Oportunidad'];
 
   modalAgregarVisible: boolean = false;
   modalEditarVisible: boolean = false;
   modalPagarVisible: boolean = false;
   confirmDialog = { visible: false, titulo: '', mensaje: '', tipo: '', id: 0 };
 
-  // 🔥 VARIABLE ANTI DOBLE-CLIC
+  // 🔥 NUEVOS CANDADOS ANTI-DOBLE-CLIC
   procesandoPago: boolean = false;
+  procesandoGuardar: boolean = false;
+  procesandoEdicion: boolean = false;
 
-  nuevoCobro: any = { concepto: '', monto: 0, oportunidad: '1ra Oportunidad', mes: 1, anio: 2026 };
+  nuevoCobro: any = { concepto: '', monto: 0, oportunidad: '', mes: 1, anio: 2026 };
 
   datosEdicion: any = {
     id: 0,
@@ -61,7 +67,7 @@ export class RegistrarPagoComponent implements OnInit {
     folio: '',
     pagado: false,
     es_parcial: false,
-    oportunidad: '1ra Oportunidad',
+    oportunidad: '',
     categoria: ''
   };
 
@@ -70,6 +76,7 @@ export class RegistrarPagoComponent implements OnInit {
 
   abreviarOportunidad(op: string): string {
     const mapa: any = {
+      'Reg. Oportunidad': 'Reg. Op.',
       '1ra Oportunidad': '1ra Op.',
       '2da Oportunidad': '2da Op.',
       '3ra Oportunidad': '3ra Op.'
@@ -77,9 +84,6 @@ export class RegistrarPagoComponent implements OnInit {
     return mapa[op] || op;
   }
 
-  // ══════════════════════════════════════════════════════════════
-  //  HELPER CENTRAL DE SWEETALERT2 CON SOPORTE DE MODO OSCURO
-  // ══════════════════════════════════════════════════════════════
   private get esModoOscuro(): boolean {
     return (
       document.documentElement.getAttribute('data-theme') === 'dark' ||
@@ -89,7 +93,6 @@ export class RegistrarPagoComponent implements OnInit {
 
   private swal(opciones: SweetAlertOptions): Promise<any> {
     const oscuro = this.esModoOscuro;
-
     const merged: SweetAlertOptions = Object.assign(
       {} as SweetAlertOptions,
       {
@@ -111,11 +114,8 @@ export class RegistrarPagoComponent implements OnInit {
       } as SweetAlertOptions,
       opciones
     );
-
     return Swal.fire(merged);
   }
-
-  // ── Atajos semánticos ──────
 
   private swalWarning(titulo: string, texto: string): Promise<any> {
     return this.swal({
@@ -160,8 +160,6 @@ export class RegistrarPagoComponent implements OnInit {
     });
   }
 
-  // ══════════════════════════════════════════════════════════════
-
   ngOnInit() {
     this.rolActual = this.auth.obtenerRol() || '';
     if (this.alumno) {
@@ -187,7 +185,6 @@ export class RegistrarPagoComponent implements OnInit {
     this.dropdownOportunidadEditarAbierto = false;
   }
 
-  // ── Tabs Categorías ──────────────────────────────────────────
   cambiarCategoria(categoria: 'INS' | 'MEN' | 'EXT') {
     if (this.categoriaActiva !== categoria) {
       this.categoriaActiva = categoria;
@@ -198,7 +195,6 @@ export class RegistrarPagoComponent implements OnInit {
     }
   }
 
-  // ── Dropdowns ────────────────────────────────────────────────
   toggleDropdownSemestre() {
     this.dropdownSemestreAbierto = !this.dropdownSemestreAbierto;
     this.dropdownMesAbierto = false;
@@ -234,6 +230,8 @@ export class RegistrarPagoComponent implements OnInit {
   seleccionarOportunidad(op: string) {
     this.nuevoCobro.oportunidad = op;
     this.dropdownOportunidadAbierto = false;
+    // 🔥 ELIMINADO: this.intentarGuardarNuevoCobro(); 
+    // Ahora el usuario debe presionar Enter manualmente o hacer clic en guardar.
   }
 
   toggleDropdownOportunidadEditar() {
@@ -243,7 +241,6 @@ export class RegistrarPagoComponent implements OnInit {
     this.dropdownOportunidadAbierto = false;
   }
 
-  // ── Helpers ──────────────────────────────────────────────────
   esBajaOSuspendido(): boolean {
     if (!this.alumno || !this.alumno.estatus) return false;
     const estatus = this.alumno.estatus.toUpperCase();
@@ -312,16 +309,45 @@ export class RegistrarPagoComponent implements OnInit {
     this.nuevoCobro = {
       concepto: '',
       monto: '',
-      oportunidad: '1ra Oportunidad',
+      oportunidad: '',
       mes: hoy.getMonth() + 1,
       anio: hoy.getFullYear()
     };
     this.dropdownMesAbierto = false;
     this.dropdownOportunidadAbierto = false;
     this.modalAgregarVisible = true;
+
+    setTimeout(() => {
+      if (this.inputConcepto) {
+        this.inputConcepto.nativeElement.focus();
+      }
+    }, 100);
+  }
+
+  manejarEnterMonto() {
+    if (this.categoriaActiva === 'EXT' && this.dropOportunidad) {
+      this.dropOportunidad.nativeElement.focus();
+    } else {
+      this.intentarGuardarNuevoCobro();
+    }
+  }
+
+  intentarGuardarNuevoCobro() {
+    if (this.procesandoGuardar) return; // 🔥 Seguridad
+    if (!this.nuevoCobro.concepto || this.nuevoCobro.monto <= 0) return;
+    
+    if (this.categoriaActiva === 'EXT' && !this.nuevoCobro.oportunidad) {
+      this.dropOportunidad.nativeElement.focus(); 
+      this.dropdownOportunidadAbierto = true; 
+      return; 
+    }
+
+    this.guardarNuevoCobro();
   }
 
   guardarNuevoCobro() {
+    if (this.procesandoGuardar) return; // 🔥 Evitar peticiones dobles
+
     const concepto = (this.nuevoCobro.concepto || '').trim();
     const monto    = Number(this.nuevoCobro.monto);
 
@@ -333,6 +359,12 @@ export class RegistrarPagoComponent implements OnInit {
       this.swalWarning('Monto inválido', 'El monto del cargo debe ser mayor a $0.00 MXN.');
       return;
     }
+    if (this.categoriaActiva === 'EXT' && !this.nuevoCobro.oportunidad) {
+      this.swalWarning('Oportunidad requerida', 'Debes seleccionar la oportunidad (ej: 1ra Op, REG, etc.)');
+      return;
+    }
+
+    this.procesandoGuardar = true; // 🔥 Encendemos el loader
 
     const payload = {
       matricula:   this.alumno.matricula,
@@ -349,11 +381,13 @@ export class RegistrarPagoComponent implements OnInit {
 
     this.http.post(`${environment.apiUrl}/caja/crear`, payload).subscribe({
       next: () => {
+        this.procesandoGuardar = false; // 🔥 Apagamos loader
         this.modalAgregarVisible = false;
         this.cargarDatosIndividuales();
         this.swalSuccess('¡Cargo Agregado!', `El cargo <b>${concepto}</b> fue registrado correctamente.`);
       },
       error: (err) => {
+        this.procesandoGuardar = false; // 🔥 Apagamos loader
         this.swalError('Error al guardar', err.error?.error || 'No se pudo registrar el cargo. Intenta de nuevo.');
       }
     });
@@ -369,7 +403,7 @@ export class RegistrarPagoComponent implements OnInit {
       folio:       pago.folio || '',
       pagado:      pago.pagado,
       es_parcial:  pago.es_parcial,
-      oportunidad: pago.oportunidad || '1ra Oportunidad',
+      oportunidad: pago.oportunidad || 'Reg. Oportunidad',
       categoria:   pago.categoria
     };
     this.dropdownOportunidadEditarAbierto = false;
@@ -377,13 +411,22 @@ export class RegistrarPagoComponent implements OnInit {
   }
 
   guardarEdicion() {
+    if (this.procesandoEdicion) return; // 🔥 Seguridad anti-doble-clic
+
+    // Validaciones básicas antes de enviar
+    if (!this.datosEdicion.concepto || this.datosEdicion.monto <= 0) return;
+
+    this.procesandoEdicion = true; // 🔥 Encendemos loader
+
     this.http.put(`${environment.apiUrl}/caja/pago/${this.datosEdicion.id}`, this.datosEdicion).subscribe({
       next: () => {
+        this.procesandoEdicion = false;
         this.modalEditarVisible = false;
         this.cargarDatosIndividuales();
         this.swalSuccess('¡Registro Actualizado!', `Los cambios en <b>${this.datosEdicion.concepto}</b> se guardaron correctamente.`);
       },
       error: (err) => {
+        this.procesandoEdicion = false;
         this.swalError('Error al actualizar', err.error?.error || 'No se pudieron guardar los cambios. Intenta de nuevo.');
       }
     });
@@ -476,7 +519,6 @@ export class RegistrarPagoComponent implements OnInit {
 
   // ── Confirmar cobro físico ────────────────────────────────────
   confirmarCobroFisico() {
-    // 🔥 CANDADO DE SEGURIDAD PARA ENTER: Evita procesar múltiples veces
     if (this.procesandoPago) return;
 
     if (!this.datosCobro.monto_recibido || !this.datosCobro.fecha || !this.datosCobro.folio) {
@@ -487,7 +529,6 @@ export class RegistrarPagoComponent implements OnInit {
       return;
     }
 
-    // 🔥 BLOQUEAMOS EL BOTÓN Y EL ENTER
     this.procesandoPago = true;
 
     const payload = { 
@@ -499,7 +540,6 @@ export class RegistrarPagoComponent implements OnInit {
 
     this.http.post(`${environment.apiUrl}/caja/registrar`, payload).subscribe({
       next: (res: any) => {
-        // 🔥 DESBLOQUEAMOS EL BOTÓN AL TERMINAR
         this.procesandoPago = false;
         this.modalPagarVisible = false;
         this.cargarDatosIndividuales();
@@ -509,7 +549,6 @@ export class RegistrarPagoComponent implements OnInit {
         );
       },
       error: (err) => {
-        // 🔥 DESBLOQUEAMOS EL BOTÓN SI HAY ERROR PARA QUE PUEDAN CORREGIR
         this.procesandoPago = false;
         this.swalError(
           'Error al registrar',
@@ -521,14 +560,9 @@ export class RegistrarPagoComponent implements OnInit {
 
   // ── Helpers de estado ─────────────────────────────────────────
   getEstado(p: any): string {
-    // 1. Prioridad Máxima: Becas
     if (p.estado && p.estado.toUpperCase() === 'EXENTO') return 'exento'; 
-    
-    // 2. Prioridad Secundaria: Pagos Completos o Parciales
     if (p.pagado)    return 'pagado';
     if (p.es_parcial) return 'parcial';
-
-    // 3. Reglas de Deuda
     if (p.categoria === 'EEE' || p.categoria === 'EXT') return 'deuda';
 
     const semAlumno = Number(this.alumno?.semestre_actual || this.alumno?.semestre || 1);
@@ -562,14 +596,12 @@ export class RegistrarPagoComponent implements OnInit {
     let strFolio = String(folio);
 
     if (!mostrarMonto) {
-      // Si es pago completo, limpiamos y quitamos cualquier "($450)" que venga de la base de datos
       return strFolio.replace(/\(\$.*?\)/g, '').trim();
     } else {
-      // Si es un abono (múltiples o parcial), aseguramos que se vea la cantidad
       if (strFolio.includes('(')) {
-        return strFolio; // Ya traía la cantidad guardada
+        return strFolio; 
       }
-      return `${strFolio}($${monto})`; // Le agregamos la cantidad
+      return `${strFolio}($${monto})`; 
     }
   }
 }

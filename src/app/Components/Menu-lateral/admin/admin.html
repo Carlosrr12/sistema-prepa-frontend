@@ -79,17 +79,18 @@
           <span class="nav-text">Reportes</span>
         </a>
 
-        <div class="nav-section">CONFIGURACIÓN</div>
-
-        <a routerLink="/admin/usuarios"
-           routerLinkActive="active"
-           title="Personal"
-           (click)="cerrarMenuMovil()">
-          <i class="fa-solid fa-users-gear"></i>
-          <span class="nav-text">Personal</span>
-        </a>
-
         @if (rol === 'SISTEMAS') {
+          
+          <div class="nav-section">CONFIGURACIÓN</div>
+
+          <a routerLink="/admin/usuarios"
+             routerLinkActive="active"
+             title="Personal"
+             (click)="cerrarMenuMovil()">
+            <i class="fa-solid fa-users-gear"></i>
+            <span class="nav-text">Personal</span>
+          </a>
+
           <a routerLink="/admin/bitacora"
              routerLinkActive="active"
              class="menu-item-sistemas"
@@ -98,10 +99,9 @@
             <i class="fa-solid fa-shield-halved"></i>
             <span class="nav-text">Bitácora</span>
           </a>
+
         }
-
       }
-
     </nav>
 
   </aside>

@@ -229,11 +229,14 @@ export class CajaComponent implements OnInit {
     }
   }
 
-  // Verifica de forma estricta si el alumno realmente debe dinero
   tieneAdeudo(alumno: any): boolean {
     if (alumno.tiene_adeudo === true || alumno.tiene_adeudo === 'true') return true;
-    
-    // Convertimos el valor a número para evitar el bug del "0" en texto
     return Number(alumno.tiene_adeudo) > 0;
   }
+descargarAvisoAdeudo(matricula: string, event: Event) {
+    event.stopPropagation(); 
+    console.log('Generando reporte individual de adeudos para la matrícula:', matricula);
+    
+    // Al abrirlo en una pestaña nueva, mandamos el token en la URL para que Flask lo deje pasar
+  window.open(`${environment.apiUrl}/reportes/adeudo/${matricula}?jwt=${this.auth.obtenerToken()}`, '_blank');  }
 }

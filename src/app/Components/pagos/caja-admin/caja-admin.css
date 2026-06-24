@@ -175,7 +175,7 @@
 .action-hint i { color: #2563eb; }
 
 /* =========================================
-   TARJETAS DE ALUMNOS (MÁS COMPACTAS)
+   TARJETAS DE ALUMNOS Y BOTÓN DE ACCIONES
    ========================================= */
 .cards-stack { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 
@@ -207,7 +207,7 @@
   letter-spacing: 0.2px; word-break: break-word;
 }
 
-/* 🔥 ESTILOS DE PÍLDORAS */
+/* PÍLDORAS */
 .status-pill {
   display: flex; align-items: center; gap: 6px;
   padding: 3px 8px; border-radius: 20px;
@@ -216,14 +216,36 @@
 .pill-danger { background: rgba(220, 38, 38, 0.15); color: #ef4444; }
 .pill-success { background: rgba(22, 163, 74, 0.15); color: #4ade80; }
 .pill-baja { background: #e2e8f0; color: #475569; }
-
-/* 🎓 PÍLDORA EGRESADO */
 .pill-egresado { background: rgba(139, 92, 246, 0.15); color: #8b5cf6; }
 
 .meta-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .student-meta { font-size: .8rem; color: var(--text-sub); margin: 0; font-weight: 500; }
 
-/* Botón (Mismo para todos) */
+/* CONTENEDOR DE BOTONES */
+.card-actions-wrapper {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* BOTÓN DE PDF DE ADEUDO */
+.btn-pdf-adeudo {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.2);
+  color: #ef4444; font-weight: 700;
+  font-size: .8rem; padding: 8px 14px; border-radius: 8px;
+  cursor: pointer; transition: all .2s ease-in-out; white-space: nowrap;
+}
+.btn-pdf-adeudo:hover {
+  background: #dc2626;
+  color: white;
+  border-color: transparent;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(220, 38, 38, 0.2);
+}
+
+/* BOTÓN VER DETALLES */
 .btn-detail {
   display: flex; align-items: center; gap: 8px;
   background: #f1f5f9;
@@ -232,39 +254,34 @@
   font-size: .8rem; padding: 8px 14px; border-radius: 8px;
   cursor: pointer; transition: all .2s ease-in-out; white-space: nowrap;
 }
+
+/* Hover de la tarjeta sobre el botón (Indicador sutil) */
 .student-card:hover .btn-detail {
   background: #eff6ff; 
   color: #2563eb;
   border-color: #bfdbfe;
 }
-.student-card:hover .btn-detail i {
-  color: #2563eb;
+.student-card:hover .btn-detail i { color: #2563eb; }
+
+/* 🔥 NUEVO: Hover directo sobre el botón azul (Color sólido intenso) */
+.btn-detail:hover {
+  background-color: #2563eb !important;
+  color: white !important;
+  border-color: #2563eb !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+}
+.btn-detail:hover i {
+  color: white !important;
 }
 
-/* Baja */
-.card-baja {
-  background: #fcfcfc;
-  border: 1px solid #e2e8f0;
-  filter: saturate(0.5);
-  transition: all 0.3s ease;
-}
-.card-baja:hover {
-  filter: saturate(0.8);
-  border-color: #cbd5e1;
-  background: #ffffff;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-}
+/* Estados Especiales */
+.card-baja { background: #fcfcfc; border: 1px solid #e2e8f0; filter: saturate(0.5); transition: all 0.3s ease; }
+.card-baja:hover { filter: saturate(0.8); border-color: #cbd5e1; background: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
 .card-baja .student-name { color: #475569; }
 
-/* 🎓 TARJETA EGRESADO */
-.card-egresado {
-  background: #faf5ff; /* Púrpura muy sutil */
-  border: 1px solid #e9d5ff;
-}
-.card-egresado:hover {
-  border-color: #d8b4fe;
-  background: #ffffff;
-}
+.card-egresado { background: #faf5ff; border: 1px solid #e9d5ff; }
+.card-egresado:hover { border-color: #d8b4fe; background: #ffffff; }
 
 .animate-in { animation: slideUp .3s ease-out; }
 @keyframes slideUp {
@@ -282,14 +299,15 @@
   .gen-dropdown, .grupo-dropdown, .search-box { width: 100%; }
   
   .student-card { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .btn-detail { align-self: flex-start; width: 100%; justify-content: center; }
+  .card-actions-wrapper { width: 100%; justify-content: flex-start; }
+  .btn-detail, .btn-pdf-adeudo { flex: 1; justify-content: center; }
 }
 
-/* CELULARES */
+/* CELULARES COMPACTOS (OPTIMIZACIÓN NATIVA DE ESPACIO) */
 @media screen and (max-width: 480px) {
   .student-card {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) 38px !important;
+    grid-template-columns: minmax(0, 1fr) auto !important; 
     gap: 10px !important;
     align-items: center !important;
     padding: 10px 12px !important;
@@ -326,7 +344,7 @@
     position: relative !important;
     overflow: hidden !important;
   }
-  .status-pill i, .status-pill svg {
+  .status-pill i {
     position: absolute !important;
     top: 50% !important;
     left: 50% !important;
@@ -336,12 +354,10 @@
     line-height: 1 !important;
     display: block !important;
   }
-  .pill-danger i, .pill-danger svg { color: #ef4444 !important; }
-  .pill-success i, .pill-success svg { color: #16a34a !important; }
-  .pill-baja i, .pill-baja svg { color: #64748b !important; }
-  
-  /* 🔥 Icono de Egresado en Móvil */
-  .pill-egresado i, .pill-egresado svg { color: #8b5cf6 !important; }
+  .pill-danger i { color: #ef4444 !important; }
+  .pill-success i { color: #16a34a !important; }
+  .pill-baja i { color: #64748b !important; }
+  .pill-egresado i { color: #8b5cf6 !important; }
 
   .meta-row {
     display: block !important;
@@ -351,39 +367,45 @@
     min-width: 0 !important;
     width: 100% !important;
   }
-  .student-meta {
-    font-size: 0.75rem !important;
+  .student-meta { font-size: 0.75rem !important; }
+
+  .card-actions-wrapper {
+    display: flex !important;
+    gap: 6px !important;
   }
 
-  .btn-detail {
+  .btn-detail, .btn-pdf-adeudo {
     width: 38px !important;
     height: 38px !important;
     padding: 0 !important;
-    border: none !important;
-    background: #f1f5f9 !important;
     border-radius: 8px !important;
     font-size: 0 !important;
     position: relative !important;
     overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
-  .btn-detail i, .btn-detail svg {
+  
+  .btn-detail i, .btn-pdf-adeudo i {
     position: absolute !important;
     top: 50% !important;
     left: 50% !important;
     transform: translate(-50%, -50%) !important;
-    font-size: 1.15rem !important;
-    color: #475569 !important;
+    font-size: 1.1rem !important;
     margin: 0 !important;
     line-height: 1 !important;
     display: block !important;
   }
-  .student-card:hover .btn-detail {
-    background: var(--blue-main) !important;
-  }
-  .student-card:hover .btn-detail i,
-  .student-card:hover .btn-detail svg {
-    color: white !important;
-  }
+
+  .btn-detail i { color: #475569 !important; }
+  .btn-pdf-adeudo i { color: #ef4444 !important; }
+
+  .student-card:hover .btn-detail { background: var(--blue-main) !important; }
+  .student-card:hover .btn-detail i { color: white !important; }
+  
+  .btn-pdf-adeudo:hover { background: #dc2626 !important; }
+  .btn-pdf-adeudo:hover i { color: white !important; }
 }
 
 /* ========================================================
@@ -398,7 +420,6 @@
 :host-context([data-theme='dark']) .dropdown-trigger span { color: #ffffff !important; }
 :host-context([data-theme='dark']) .search-box input::placeholder { color: #64748b !important; opacity: 1 !important; }
 
-/* Foco / abierto */
 :host-context([data-theme='dark']) .dropdown-trigger.open,
 :host-context([data-theme='dark']) .search-box input:focus {
   border-color: var(--blue-main) !important;
@@ -406,7 +427,6 @@
 }
 :host-context([data-theme='dark']) .dropdown-trigger.open .icon-chevron { color: var(--blue-main) !important; }
 
-/* Menú dropdown oscuro */
 :host-context([data-theme='dark']) .dropdown-menu-custom {
   background: #1a2235 !important;
   border-color: #334155 !important;
@@ -439,7 +459,19 @@
 :host-context([data-theme='dark']) .student-card { background: #1e293b; border-color: #334155; }
 :host-context([data-theme='dark']) .btn-detail { background: #0f172a; color: #94a3b8; border-color: transparent; }
 
-/* Hover botón dark */
+/* Botón de PDF en Modo Oscuro */
+:host-context([data-theme='dark']) .btn-pdf-adeudo {
+  background-color: rgba(248, 113, 113, 0.08);
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.15);
+}
+:host-context([data-theme='dark']) .btn-pdf-adeudo:hover {
+  background-color: #ef4444;
+  color: white;
+  border-color: transparent;
+}
+
+/* Hover general de la tarjeta en modo oscuro */
 :host-context([data-theme='dark']) .student-card:hover .btn-detail {
   background: rgba(59, 130, 246, 0.2);
   color: #93c5fd;
@@ -449,18 +481,22 @@
   :host-context([data-theme='dark']) .student-card:hover .btn-detail i { color: #93c5fd; }
 }
 
-/* Bajas en Dark Mode */
-:host-context([data-theme='dark']) .card-baja { 
-  background: #161e30; 
-  border: 1px solid #2d3748; 
+/* 🔥 NUEVO: Hover directo sobre el botón "Ver Detalles" en modo oscuro */
+:host-context([data-theme='dark']) .btn-detail:hover {
+  background-color: #3b82f6 !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4) !important;
 }
-:host-context([data-theme='dark']) .card-baja .student-name { color: #94a3b8; }
-:host-context([data-theme='dark']) .pill-baja { 
-  background-color: rgba(71, 85, 105, 0.2) !important; 
-  color: #94a3b8 !important; 
+:host-context([data-theme='dark']) .btn-detail:hover i {
+  color: #ffffff !important;
 }
 
-/* 🔥 EGRESADOS EN DARK MODE */
+/* Bajas y Egresados en Modo Oscuro */
+:host-context([data-theme='dark']) .card-baja { background: #161e30; border: 1px solid #2d3748; }
+:host-context([data-theme='dark']) .card-baja .student-name { color: #94a3b8; }
+:host-context([data-theme='dark']) .pill-baja { background-color: rgba(71, 85, 105, 0.2) !important; color: #94a3b8 !important; }
+
 :host-context([data-theme='dark']) .card-egresado { background: #171527; border-color: #2e244c; }
 :host-context([data-theme='dark']) .card-egresado .student-name { color: #ddd6fe; }
 :host-context([data-theme='dark']) .pill-egresado { background-color: rgba(139, 92, 246, 0.15) !important; color: #a78bfa !important; }

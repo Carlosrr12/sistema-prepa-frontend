@@ -97,10 +97,21 @@
             </div>
           </div>
           
-          <button class="btn-detail">
-            <i class="fa-solid fa-file-invoice-dollar"></i>
-            Ver Detalles
-          </button>
+          <div class="card-actions-wrapper" (click)="$event.stopPropagation()">
+            
+            @if (tieneAdeudo(alumno) && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO' && alumno.estatus !== 'EGRESADO') {
+              <button class="btn-pdf-adeudo" (click)="descargarAvisoAdeudo(alumno.matricula, $event)" title="Descargar Aviso de Adeudo">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>Ver Pdf</span>
+              </button>
+            }
+
+            <button class="btn-detail" (click)="alumnoSeleccionado = alumno">
+              <i class="fa-solid fa-file-invoice-dollar"></i>
+              <span>Ver Detalles</span>
+            </button>
+          </div>
+
         </div>
       }
     </div>

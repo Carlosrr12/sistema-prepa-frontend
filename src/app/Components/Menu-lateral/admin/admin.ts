@@ -17,18 +17,16 @@ export class AdminComponent implements OnInit {
   private authService = inject(AuthService);
 
   rol: string = '';
-  isCollapsed: boolean = false;
+  
+  // 🔥 CORRECCIÓN: Ahora el menú SIEMPRE inicia colapsado al entrar al sistema
+  isCollapsed: boolean = true;
 
   ngOnInit(): void {
     this.rol = (this.authService.obtenerRol() || '').toUpperCase();
-
-    // 🔥 NUEVO: Si entran desde un celular, el menú arranca cerrado
-    if (window.innerWidth <= 768) {
-      this.isCollapsed = true;
-    }
   }
 
-  // Opcional pero recomendado: Si giran el celular o achican la ventana del PC, se oculta
+  // Si giran el celular o achican la ventana, nos aseguramos de que siga colapsado.
+  // (Si agrandan la ventana a tamaño monitor, se abrirá automáticamente para aprovechar el espacio)
   @HostListener('window:resize', ['$event'])
   onResize(event: any) {
     if (event.target.innerWidth <= 768) {
