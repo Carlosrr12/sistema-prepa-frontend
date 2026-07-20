@@ -43,16 +43,21 @@
         </div>
       </div>
 
-      <div class="search-box">
-        <i class="fa-solid fa-magnifying-glass search-icon"></i>
-        <input type="text" 
-               placeholder="Buscar por nombre o matrícula..." 
-               [(ngModel)]="textoBusqueda"
-               (ngModelChange)="onBusquedaChange()">
-        @if (textoBusqueda) {
-          <button class="clear-search-btn" (click)="limpiarBusqueda()"><i class="fa-solid fa-xmark"></i></button>
-        }
-      </div>
+      <form (submit)="$event.preventDefault(); searchInput.blur()" class="search-box">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          
+          <input #searchInput
+                 type="text" 
+                 name="historial_alumnos" 
+                 autocomplete="on" 
+                 placeholder="Buscar por nombre o matrícula..." 
+                 [(ngModel)]="textoBusqueda" 
+                 (ngModelChange)="onBusquedaChange()">
+                 
+          @if (textoBusqueda) {
+            <button type="button" class="clear-search-btn" (click)="limpiarBusqueda()"><i class="fa-solid fa-xmark"></i></button>
+          }
+        </form>
     </div>
   </div>
 
@@ -80,16 +85,16 @@
               <h2 class="student-name">{{ alumno.nombre }}</h2>
               
               <span class="status-pill" 
-                    [class.pill-danger]="tieneAdeudo(alumno) && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO' && alumno.estatus !== 'EGRESADO'" 
-                    [class.pill-success]="!tieneAdeudo(alumno) && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO' && alumno.estatus !== 'EGRESADO'"
+                    [class.pill-danger]="alumno.esDeudor && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO' && alumno.estatus !== 'EGRESADO'" 
+                    [class.pill-success]="!alumno.esDeudor && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO' && alumno.estatus !== 'EGRESADO'"
                     [class.pill-baja]="alumno.estatus === 'BAJA' || alumno.estatus === 'SUSPENDIDO'"
                     [class.pill-egresado]="alumno.estatus === 'EGRESADO'">
                 <i class="fa-solid" 
-                   [class.fa-circle-exclamation]="tieneAdeudo(alumno) && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO' && alumno.estatus !== 'EGRESADO'" 
-                   [class.fa-circle-check]="!tieneAdeudo(alumno) && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO' && alumno.estatus !== 'EGRESADO'"
+                   [class.fa-circle-exclamation]="alumno.esDeudor && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO' && alumno.estatus !== 'EGRESADO'" 
+                   [class.fa-circle-check]="!alumno.esDeudor && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO' && alumno.estatus !== 'EGRESADO'"
                    [class.fa-user-slash]="alumno.estatus === 'BAJA' || alumno.estatus === 'SUSPENDIDO'"
                    [class.fa-graduation-cap]="alumno.estatus === 'EGRESADO'"></i>
-                {{ alumno.estatus === 'EGRESADO' ? 'Egresado' : (alumno.estatus === 'BAJA' ? 'Baja' : (alumno.estatus === 'SUSPENDIDO' ? 'Suspendido' : (tieneAdeudo(alumno) ? 'Con Adeudo' : 'Al Corriente'))) }}
+                {{ alumno.estatus === 'EGRESADO' ? 'Egresado' : (alumno.estatus === 'BAJA' ? 'Baja' : (alumno.estatus === 'SUSPENDIDO' ? 'Suspendido' : (alumno.esDeudor ? 'Con Adeudo' : 'Al Corriente'))) }}
               </span>
             </div>
             <div class="meta-row">
@@ -99,7 +104,7 @@
           
           <div class="card-actions-wrapper" (click)="$event.stopPropagation()">
             
-            @if (tieneAdeudo(alumno) && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO' && alumno.estatus !== 'EGRESADO') {
+            @if (alumno.esDeudor && alumno.estatus !== 'BAJA' && alumno.estatus !== 'SUSPENDIDO' && alumno.estatus !== 'EGRESADO') {
               <button class="btn-pdf-adeudo" (click)="descargarAvisoAdeudo(alumno.matricula, $event)" title="Descargar Aviso de Adeudo">
                 <i class="fa-solid fa-file-pdf"></i>
                 <span>Ver Pdf</span>

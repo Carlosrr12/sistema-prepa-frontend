@@ -184,10 +184,16 @@
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px 16px;
-  display: flex; justify-content: space-between; align-items: center;
-  transition: all .2s ease-in-out;
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center;
   box-shadow: 0 1px 3px rgba(0,0,0,.02);
   cursor: pointer;
+  
+  /* 🔥 OPTIMIZACIÓN GPU: Transiciones directas y contenidas */
+  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, border-color 0.2s ease-out;
+  will-change: transform, box-shadow; 
+  contain: content; 
 }
 .student-card:hover {
   border-color: #93c5fd;

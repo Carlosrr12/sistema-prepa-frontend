@@ -94,13 +94,22 @@
           </div>
         </div>
 
-        <div class="search-box">
+        <!-- 🔥 Cambiamos el <div> por un <form> fantasma -->
+        <form action="javascript:void(0);" class="search-box">
           <i class="fa-solid fa-magnifying-glass search-icon"></i>
-          <input type="text" placeholder="Buscar por nombre o matrícula..." [(ngModel)]="textoBusqueda" (ngModelChange)="onBusquedaChange()">
+          
+          <input type="text" 
+                 name="historial_alumnos" 
+                 autocomplete="on" 
+                 placeholder="Buscar por nombre o matrícula..." 
+                 [(ngModel)]="textoBusqueda" 
+                 (ngModelChange)="onBusquedaChange()">
+                 
           @if (textoBusqueda) {
-            <button class="clear-search-btn" (click)="limpiarBusqueda()"><i class="fa-solid fa-xmark"></i></button>
+            <!-- 🔥 Importante: poner type="button" para que la X no intente recargar la página -->
+            <button type="button" class="clear-search-btn" (click)="limpiarBusqueda()"><i class="fa-solid fa-xmark"></i></button>
           }
-        </div>
+        </form>
 
       </div>
     </div>

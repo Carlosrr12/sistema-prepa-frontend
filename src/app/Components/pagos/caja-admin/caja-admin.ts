@@ -25,6 +25,9 @@ export class CajaComponent implements OnInit {
   private apiUrlCaja = `${environment.apiUrl}/caja/alumnos`;
 
   alumnos: any[] = [];
+  // 🔥 Optimización 1: Propiedad estática en lugar de Getter
+  alumnosFiltrados: any[] = []; 
+  
   alumnoSeleccionado: any = null;
   listaGeneraciones: any[] = [];
   gruposDinamicos: string[] = []; 
@@ -93,6 +96,9 @@ export class CajaComponent implements OnInit {
     this.filtroGrupo = valor;
     this.nombreGrupoSeleccionado = valor === '0' ? '-- Todos los Grupos --' : 'Grupo ' + valor;
     this.dropdownGrupoAbierto = false;
+    
+    // 🔥 Actualizamos filtros manualmente
+    this.actualizarFiltros();
   }
 
   cargarGeneraciones() {
@@ -119,7 +125,14 @@ export class CajaComponent implements OnInit {
     this.http.get<any[]>(url)
       .subscribe({
         next: (res: any[]) => {
-          this.alumnos = res;
+          
+          // 🔥 Optimización 2: Calculamos el adeudo UNA sola vez
+          this.alumnos = res.map(alumno => {
+            return {
+              ...alumno,
+              esDeudor: this.tieneAdeudo(alumno) 
+            };
+          });
           
           if (this.filtroGeneracion != 0) {
             const todosLosGrupos = this.alumnos.map(a => a.grupo).filter(g => g && g !== 'S/G');
@@ -137,6 +150,8 @@ export class CajaComponent implements OnInit {
             this.matriculaPendiente = null; 
           }
 
+          // 🔥 Procesamos los filtros justo al descargar
+          this.actualizarFiltros();
           this.cargando = false;
         },
         error: () => this.cargando = false
@@ -154,6 +169,8 @@ export class CajaComponent implements OnInit {
       
       this.buscarAlumnos();
     } else {
+      // 🔥 Desatamos filtros y autoselección
+      this.actualizarFiltros();
       this.autoSeleccionarSiEsUnico();
     }
   }
@@ -163,7 +180,8 @@ export class CajaComponent implements OnInit {
     this.onBusquedaChange();
   }
 
-  get alumnosFiltrados() {
+  // 🔥 Optimización 1 (El cerebro del rendimiento): Método dedicado para filtrar
+  private actualizarFiltros() {
     const busqueda = this.textoBusqueda.toLowerCase().trim();
     const terminos = busqueda ? busqueda.split(/\s+/) : [];
 
@@ -178,7 +196,7 @@ export class CajaComponent implements OnInit {
       return coincideGrupo && coincideBusqueda;
     });
     
-    return filtrados.sort((a, b) => {
+    this.alumnosFiltrados = filtrados.sort((a, b) => {
       const esBajaA = (a.estatus === 'BAJA' || a.estatus === 'SUSPENDIDO') ? 1 : 0;
       const esBajaB = (b.estatus === 'BAJA' || b.estatus === 'SUSPENDIDO') ? 1 : 0;
 
@@ -226,6 +244,8 @@ export class CajaComponent implements OnInit {
           this.nombreGenSeleccionada = genEncontrada.nombre;
         }
       }
+      // Re-sincronizamos
+      this.actualizarFiltros();
     }
   }
 
@@ -233,10 +253,9 @@ export class CajaComponent implements OnInit {
     if (alumno.tiene_adeudo === true || alumno.tiene_adeudo === 'true') return true;
     return Number(alumno.tiene_adeudo) > 0;
   }
-descargarAvisoAdeudo(matricula: string, event: Event) {
+
+  descargarAvisoAdeudo(matricula: string, event: Event) {
     event.stopPropagation(); 
-    console.log('Generando reporte individual de adeudos para la matrícula:', matricula);
-    
-    // Al abrirlo en una pestaña nueva, mandamos el token en la URL para que Flask lo deje pasar
-  window.open(`${environment.apiUrl}/reportes/adeudo/${matricula}?jwt=${this.auth.obtenerToken()}`, '_blank');  }
+    window.open(`${environment.apiUrl}/reportes/adeudo/${matricula}?jwt=${this.auth.obtenerToken()}`, '_blank');  
+  }
 }
